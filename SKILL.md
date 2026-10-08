@@ -3,7 +3,7 @@ slug: ct-datacheck
 displayName: Clinical Trial Data QC / 临床试验数据质控专家
 name: ct-datacheck
 cn_name: 临床试验数据质控专家
-version: 0.4.0
+version: 0.4.1
 required_commands: [python]
 summary: 在本地读取申办方保密数据集（SDTM/ADaM/raw），执行编辑检查、一致性/合理性核查与 CDISC 合规校验，产出带规则编号的 issue 清单与 QC 报告；数据零出域。
 license: MIT
@@ -64,9 +64,9 @@ permissions:
 
 详见 `references/units.md`（6 个单元：U1 导入数据集 → U2 编辑检查 → U3 CDISC 合规校验 → U4 合理性核查 → U5 生成 QC 报告 → U6 双编程 reconciliation）。每个单元登记输入/输出/依赖/AI 自治度/组合接口，供 agent 按需串联。
 
-### 3.1 方法论参考（v0.4.0 新增，扩展蓝本）
+### 3.1 方法论参考（v0.4.0 新增，v0.4.1 原文深读升级）
 
-- `references/cave_onc_contradiction_rules.md` — 跨域矛盾检测规则蓝本（CAVE-Onc 架构：20 类检出 = 19 确定性规则 + 1 Agent 类；含 DC.008+ 扩展候选映射与「错误注入-检出」回归测试模式）。
+- `references/cave_onc_contradiction_rules.md` — 跨域矛盾检测规则蓝本（CAVE-Onc 原文深读版：两层架构 111 SHACL shapes + 20 原型 A01–A20 / 9 约束模式、CORE/P21 跨域 0/10 与 Jaccard=0.004 互补性、subject-specific 检出判据、错误注入 + 对抗鲁棒性验证协议、4 个 protocol-dependent 原型配置化（A04/A07/A12/A20）、多模型交叉验证暴露术语歧义、Merkle 审计链指针；含 DC.008+ 扩展候选映射）。
 - `references/quality_issue_classification_pipeline.md` — 质控问题文本智能分类管线（法规→多级指标框架→LLM扩增→人工审核四步数据工程；encode-only 微调在紧耦合专业文本上更优的经验证据；空类别 LLM 补样与 Shap 可信度门槛）。
 
 ## 4. 技术栈
