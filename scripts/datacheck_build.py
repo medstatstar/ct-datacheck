@@ -77,7 +77,8 @@ CT_CHECKS_EXTENDED = [
     ('CM', 'CMREASOC', CT_CMREASOC, 'Warning'),
     ('DS', 'DSDECOD', {'COMPLETED', 'DEATH', 'ADVERSE EVENT', 'WITHDRAWAL BY SUBJECT',
                        'LOST TO FOLLOW-UP', 'PHYSICIAN DECISION', 'PROTOCOL DEVIATION',
-                       'LACK OF EFFICACY', 'STUDY TERMINATED BY SPONSOR', 'DISPOSITION EVENT'}, 'Warning'),
+                       'LACK OF EFFICACY', 'STUDY TERMINATED BY SPONSOR', 'DISPOSITION EVENT',
+                       'SCREEN FAILURE'}, 'Warning'),
 ]
 
 # ---------------------------------------------------------------------------
@@ -1820,7 +1821,7 @@ def rule_dc015_ds_decod_valid(datasets, issues, cfg=None):
     valid_decodes = {'COMPLETED', 'DEATH', 'ADVERSE EVENT', 'WITHDRAWAL BY SUBJECT',
                      'LOST TO FOLLOW-UP', 'LOST TO FOLLOW UP', 'PHYSICIAN DECISION',
                      'PROTOCOL DEVIATION', 'LACK OF EFFICACY', 'STUDY TERMINATED BY SPONSOR',
-                     'DISPOSITION EVENT'}
+                     'DISPOSITION EVENT', 'SCREEN FAILURE'}
     for r in datasets.get('DS', []):
         uid = r.get('USUBJID', '')
         decod = (r.get('DSDECOD', '') or '').strip().upper()

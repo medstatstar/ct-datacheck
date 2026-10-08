@@ -3,7 +3,7 @@ slug: ct-datacheck
 displayName: Clinical Trial Data QC / 临床试验数据质控专家
 name: ct-datacheck
 cn_name: 临床试验数据质控专家
-version: 0.2.0
+version: 0.4.0
 required_commands: [python]
 summary: 在本地读取申办方保密数据集（SDTM/ADaM/raw），执行编辑检查、一致性/合理性核查与 CDISC 合规校验，产出带规则编号的 issue 清单与 QC 报告；数据零出域。
 license: MIT
@@ -63,6 +63,11 @@ permissions:
 ## 3. 原子任务单元
 
 详见 `references/units.md`（6 个单元：U1 导入数据集 → U2 编辑检查 → U3 CDISC 合规校验 → U4 合理性核查 → U5 生成 QC 报告 → U6 双编程 reconciliation）。每个单元登记输入/输出/依赖/AI 自治度/组合接口，供 agent 按需串联。
+
+### 3.1 方法论参考（v0.4.0 新增，扩展蓝本）
+
+- `references/cave_onc_contradiction_rules.md` — 跨域矛盾检测规则蓝本（CAVE-Onc 架构：20 类检出 = 19 确定性规则 + 1 Agent 类；含 DC.008+ 扩展候选映射与「错误注入-检出」回归测试模式）。
+- `references/quality_issue_classification_pipeline.md` — 质控问题文本智能分类管线（法规→多级指标框架→LLM扩增→人工审核四步数据工程；encode-only 微调在紧耦合专业文本上更优的经验证据；空类别 LLM 补样与 Shap 可信度门槛）。
 
 ## 4. 技术栈
 
@@ -136,6 +141,8 @@ python scripts/domain_checks.py --data out/sdtm --out out/qc/domain_checks.json 
 
 - **v0.1.1（脚手架）**：`build_r()` 生成含 `# TODO` 占位的 R，真实核查甩给用户。
 - **v0.2.0（真实实现）**：默认 Python 确定性核查引擎（7 条 DC 规则）+ 回归测试；R/sdtmchecks 作为可选增强。
-- 后续待补：更多域（CM/DS/SV）的必备变量与 CT 项扩展（当前内置覆盖 DM/AE/LB/VS/EX）。
+- **v0.3.0（跨域规则落地，CHANGELOG 于 2026-10-08 补录）**：引擎从 7 条单域规则扩展至 DC.008/DC.009（零方差/完全重复，统一覆盖 ct-statrev DI001/DI002）+ DC.101–DC.110 跨域规则族；正文 §4 已先行反映，frontmatter/CHANGELOG 补同步。
+- **v0.4.0（方法论扩展蓝本）**：新增 §3.1 两份参考——跨域矛盾检测规则蓝本（CAVE-Onc，DC.008+ 候选映射）与质控问题分类管线（中国医药导刊 2026;28(6)）；均为增量兼容参考文档，不改引擎行为。
+- 后续待补：更多域（CM/DS/SV）的必备变量与 CT 项扩展（当前内置覆盖 DM/AE/LB/VS/EX）；DC.008+ 跨域时序/暴露一致性规则（见 §3.1 蓝本）。
 
-**版本**：v0.2.0 ｜ **更新**：2026-08-08 ｜ **License**：MIT ｜ **档位**：C（本地·不出域）
+**版本**：v0.4.0 ｜ **更新**：2026-10-08 ｜ **License**：MIT ｜ **档位**：C（本地·不出域）

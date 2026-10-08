@@ -1,5 +1,20 @@
 # CHANGELOG · ct-datacheck
 
+## 0.4.0 (2026-10-08) · 方法论扩展蓝本（公众号情报周报落地）
+
+- 新增 `references/cave_onc_contradiction_rules.md`：跨域矛盾检测规则蓝本（CAVE-Onc, PLOS ONE 2026, doi:10.1371/journal.pone.0350376）——「20 类检出 = 19 确定性规则 + 1 Agent 类」架构结论、DC.008+ 扩展候选映射（跨域时序/剂量-暴露/AE-LB 联动/结局-状态矛盾）、错误注入-检出回归测试模式（含 held-out 留出集）。
+- 新增 `references/quality_issue_classification_pipeline.md`：质控问题文本智能分类管线（中国医药导刊 2026;28(6):767-774）——四步数据工程（法规→多级指标框架→LLM扩增→人工审核）、encode-only 微调选型证据（Bert 一级 90.3%/二级 81.2%）、空类别 LLM 补样与 Shap 可信度门槛、三类失败模式规避清单。
+- SKILL.md 新增 §3.1 方法论参考小节 + §10 升级状态同步；纯增量参考文档，引擎代码零改动。
+- 同步修正版本失真：frontmatter 0.2.0 → 0.4.0（正文 §4 已实现 v0.3.0 但 frontmatter/CHANGELOG 从未同步，见下）。
+- **回归修复（既有缺陷，基线快照自带 6 个失败）**：测试断言追平引擎 v0.4.0 现状——注册表 7/17 → 21 单域 + 10 跨域 + CORE = 32；`test_rule_sets_partition` 纳入 core 子集；`test_all_issues_have_severity_and_rule_id` 允许 `CORE-` 前缀；fixture 补 `DOMAIN` 列（CORE-001 门控）、补 DS 必备变量（DSSEQ/DSDTC）、打破常数列（AESEQ/EXSEQ/EXDOSE/LBSEQ/LB/VS 变化）触发 DC.008 零方差门控。
+- **引擎 CT 白名单扩展**：DS DSDECOD 白名单（DC.007 `CT_CHECKS_EXTENDED` 与 DC.015 两处）新增 `SCREEN FAILURE`（CDISC SDTM CT DSDECOD 收录项，筛败 disposition 常见标准术语），消除合规样例误报。
+- 测试：93/93 全通过（原 87 通过 + 6 失败 → 修复后 93/93）。
+
+## 0.3.0 (2026-10-08 补录) · 跨域规则族落地（正文先行，文档未同步的补录）
+
+- 引擎扩展：新增 DC.008（零方差列）/ DC.009（完全重复记录），统一覆盖原 ct-statrev DI001/DI002 职责；新增 DC.101–DC.110 跨域规则族（死亡标志/死亡日期/AE 起止/死亡后记录/EX 剂量/给药与处置/DS 中断与 AE/DS 处置/DM 参考日期与 EX 暴露/SAE 标志一致性）。
+- 本次补录仅将 SKILL.md 正文 §4 已反映的实现登记入册；具体落地日期无记录，以补录日期为准。
+
 ## 0.2.0 (2026-08-08) · P0 真实实现：确定性 Python 核查引擎 + 回归测试
 - `scripts/datacheck_build.py` 重写：从「含 # TODO 占位的 R 生成」升级为**确定性 Python 核查引擎**（零依赖、可复现、可测）。
 - 实现 7 条可配置检查规则（§17.3 CG-ID/CORE-ID 风格编号）：
