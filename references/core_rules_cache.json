@@ -1,0 +1,280 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "source": "CDISC CORE Rules Engine (subset)",
+    "generated_date": "2026-08-11",
+    "description": "Top 30 高频 CDISC 合规规则子集（本地缓存，离线可用）"
+  },
+  "rules": [
+    {
+      "core_id": "CORE-001",
+      "check_type": "structure",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "DOMAIN 变量在所有域数据集中必须存在且非空"
+    },
+    {
+      "core_id": "CORE-002",
+      "check_type": "uniqueness",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "DM.USUBJID 必须唯一；其他域 (USUBJID, *SEQ) 组合必须唯一"
+    },
+    {
+      "core_id": "CORE-003",
+      "check_type": "consistency",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "所有域中的 USUBJID 必须存在于 DM 域"
+    },
+    {
+      "core_id": "CORE-004",
+      "check_type": "consistency",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "DM.RFSTDTC 必须为合法 ISO 8601 日期"
+    },
+    {
+      "core_id": "CORE-005",
+      "check_type": "consistency",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "DM.SEX 必须使用 CDISC 受控术语（M/F/U）"
+    },
+    {
+      "core_id": "CORE-006",
+      "check_type": "consistency",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "DM.BRTHDTC 必须早于 DM.RFSTDTC"
+    },
+    {
+      "core_id": "CORE-007",
+      "check_type": "cross_variable",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "AE.AESTDAT 必须存在且为合法 ISO 8601 日期"
+    },
+    {
+      "core_id": "CORE-008",
+      "check_type": "cross_variable",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "AE.AEENDAT 必须晚于或等于 AE.AESTDAT"
+    },
+    {
+      "core_id": "CORE-009",
+      "check_type": "controlled_terminology",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "AE.AESEV 必须使用 CDISC 受控术语（MILD/MODERATE/SEVERE/NA）"
+    },
+    {
+      "core_id": "CORE-010",
+      "check_type": "controlled_terminology",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "AE.AESER 必须使用 CDISC 受控术语（Y/N）"
+    },
+    {
+      "core_id": "CORE-011",
+      "check_type": "consistency",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "LB.LBTEST 与 LB.LBTESTCD 必须同时存在"
+    },
+    {
+      "core_id": "CORE-012",
+      "check_type": "consistency",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "VS.VSTEST 与 VS.VSTESTCD 必须同时存在"
+    },
+    {
+      "core_id": "CORE-013",
+      "check_type": "consistency",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "EX.EXTRT 必须存在且非空"
+    },
+    {
+      "core_id": "CORE-014",
+      "check_type": "cross_variable",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "EX.EXSTDTC 必须存在且为合法 ISO 8601 日期"
+    },
+    {
+      "core_id": "CORE-015",
+      "check_type": "cross_variable",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "EX.EXENDTC 必须晚于或等于 EX.EXSTDTC"
+    },
+    {
+      "core_id": "CORE-016",
+      "check_type": "consistency",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "DS.DSDECOD 必须存在且非空"
+    },
+    {
+      "core_id": "CORE-017",
+      "check_type": "consistency",
+      "severity": "Warning",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "DS.DSDTC 在 DS.DECOD 有值时不应为空"
+    },
+    {
+      "core_id": "CORE-018",
+      "check_type": "controlled_terminology",
+      "severity": "Warning",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "DS.DSDECOD 建议使用 CDISC 受控术语"
+    },
+    {
+      "core_id": "CORE-019",
+      "check_type": "consistency",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "CM.CMDECOD 必须存在且非空"
+    },
+    {
+      "core_id": "CORE-020",
+      "check_type": "cross_variable",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "CM.CMSTDTC 必须存在且为合法 ISO 8601 日期"
+    },
+    {
+      "core_id": "CORE-021",
+      "check_type": "cross_variable",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "CM.CMENDTC 若存在则必须晚于或等于 CM.CMSTDTC"
+    },
+    {
+      "core_id": "CORE-022",
+      "check_type": "cross_variable",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "SV.SVSTDTC 必须存在且为合法 ISO 8601 日期"
+    },
+    {
+      "core_id": "CORE-023",
+      "check_type": "cross_variable",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "SV.SVENDTC 若存在则必须晚于或等于 SV.SVSTDTC"
+    },
+    {
+      "core_id": "CORE-024",
+      "check_type": "controlled_terminology",
+      "severity": "Warning",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "LB.LBNRIND 建议使用 CDISC 受控术语（LOW/NORMAL/HIGH/ABNORMAL）"
+    },
+    {
+      "core_id": "CORE-025",
+      "check_type": "consistency",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "DM.DTHFL=Y 时 DM.DTHDTC 不应为空"
+    },
+    {
+      "core_id": "CORE-026",
+      "check_type": "cross_variable",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "DM.DTHDTC 若存在则必须为合法 ISO 8601 日期"
+    },
+    {
+      "core_id": "CORE-027",
+      "check_type": "cross_domain",
+      "severity": "Error",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "所有受试者级域（AE/LB/VS/EX/CM/DS/SV）中的 USUBJID 必须存在于 DM"
+    },
+    {
+      "core_id": "CORE-028",
+      "check_type": "consistency",
+      "severity": "Warning",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "DM.RFENDTC 不应早于 DM.RFSTDTC"
+    },
+    {
+      "core_id": "CORE-029",
+      "check_type": "controlled_terminology",
+      "severity": "Warning",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "DM.RACE 建议使用 CDISC 受控术语"
+    },
+    {
+      "core_id": "CORE-030",
+      "check_type": "controlled_terminology",
+      "severity": "Warning",
+      "standard": "SDTM",
+      "version": "3.4",
+      "substandard": "GENERAL",
+      "rule": "DM.ETHNIC 建议使用 CDISC 受控术语"
+    }
+  ]
+}

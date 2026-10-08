@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 104" width="100%">
+  <defs>
+    <!-- ct-* 系列通用：圆弧角方框柔和投影（C 档橙 #F08C00） -->
+    <filter id="logoShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#F08C00" flood-opacity="0.30"/>
+    </filter>
+  </defs>
+
+  <!-- 整体圆弧角方框（含柔和投影） -->
+  <rect x="-52" y="-52" width="104" height="104" rx="20" fill="#EEEDFE" stroke="#FBE0B8" stroke-width="0.5" transform="translate(52,52)" filter="url(#logoShadow)"/>
+
+  <!-- 左上角统一文字（ct-* 系列通用，C 档橙） -->
+  <g transform="translate(7,13)">
+    <text font-family="'Arial Black','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="900" font-style="italic" fill="#F08C00" stroke="#F08C00" stroke-width="0.25" paint-order="stroke" stroke-linejoin="round">Clinical</text>
+    <text y="12" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="900" font-style="italic" fill="#F08C00" stroke="#F08C00" stroke-width="0.25" paint-order="stroke" stroke-linejoin="round">Trial</text>
+  </g>
+
+  <!-- 中央业务图形：放大镜查数据 + 勾/叉清单，寓意本地质控核查 -->
+  <g stroke="#F08C00" stroke-width="0.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="42" cy="50" r="13"/>
+    <line x1="51" y1="59" x2="61" y2="69" stroke-width="3"/>
+    <path d="M70 45 l3.5 3.5 l6 -7" stroke-width="2.2"/>
+    <path d="M70 60 l8 8 M78 60 l-8 8" stroke-width="2.2"/>
+  </g>
+</svg>
