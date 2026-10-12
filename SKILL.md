@@ -3,7 +3,7 @@ slug: ct-datacheck
 displayName: Clinical Trial Data QC / 临床试验数据质控专家
 name: ct-datacheck
 cn_name: 临床试验数据质控专家
-version: 0.4.1
+version: 0.4.2
 required_commands: [python]
 summary: 在本地读取申办方保密数据集（SDTM/ADaM/raw），执行编辑检查、一致性/合理性核查与 CDISC 合规校验，产出带规则编号的 issue 清单与 QC 报告；数据零出域。
 license: MIT
@@ -68,6 +68,14 @@ permissions:
 
 - `references/cave_onc_contradiction_rules.md` — 跨域矛盾检测规则蓝本（CAVE-Onc 原文深读版：两层架构 111 SHACL shapes + 20 原型 A01–A20 / 9 约束模式、CORE/P21 跨域 0/10 与 Jaccard=0.004 互补性、subject-specific 检出判据、错误注入 + 对抗鲁棒性验证协议、4 个 protocol-dependent 原型配置化（A04/A07/A12/A20）、多模型交叉验证暴露术语歧义、Merkle 审计链指针；含 DC.008+ 扩展候选映射）。
 - `references/quality_issue_classification_pipeline.md` — 质控问题文本智能分类管线（法规→多级指标框架→LLM扩增→人工审核四步数据工程；encode-only 微调在紧耦合专业文本上更优的经验证据；空类别 LLM 补样与 Shap 可信度门槛）。
+
+### 3.2 AI 自动化 edit-check 模板参考（Beaconcure Verify 借鉴 · 2026-10-12 情报落地）
+依据 Beaconcure Verify（智药邦 2023；被 Pfizer/Phastar 等 Top 药企/CRO 采用）的 AI 驱动 TLF 验证自动化，沉淀可复用 **edit-check 模板库**参考，目标替代双人独立编程（double programming）手动验证：
+- **四类 AI 检查**：① Format Checks（标题/脚注/格式/结构）② Reference Checks（对照 mock shell 与 LoT/ToC）③ Within-Table Checks（表内算术与层级）④ Cross-Table Checks（跨表一致性）。
+- **ADaM 一致性**：把统计输出自动验证对照 ADaM 数据集，并反向工程抽取结果元数据链接到对应 ADaM 列/值，实现 Table vs ADaM 校验（呼应 DC.101–DC.110 跨域家族）。
+- **独立 AI 复核 + HITL**：生成一份「独立 AI 产出的 TLF」与人工结果对照找差异；用 Metadata Curator 做 human-in-the-loop 校验，沉淀可追溯结构化元数据（呼应 ct-base `references/ai_asset_metadata.md`）。
+- **治理**：全量操作写入不可变审计日志，支持 inspection-ready 与跨研究仪表盘（可并入本技能 `audit_trail` 思路）。
+- **映射建议**：Format/Reference 类可挂在域级自检（`domain_checks.py`）；Within/Cross-Table 类可由 DC.101–DC.110 跨域规则扩展承载；ADaM 一致性校验可作为 **DC.111+ 候选**（待立项）。
 
 ## 4. 技术栈
 
@@ -145,4 +153,4 @@ python scripts/domain_checks.py --data out/sdtm --out out/qc/domain_checks.json 
 - **v0.4.0（方法论扩展蓝本）**：新增 §3.1 两份参考——跨域矛盾检测规则蓝本（CAVE-Onc，DC.008+ 候选映射）与质控问题分类管线（中国医药导刊 2026;28(6)）；均为增量兼容参考文档，不改引擎行为。
 - 后续待补：更多域（CM/DS/SV）的必备变量与 CT 项扩展（当前内置覆盖 DM/AE/LB/VS/EX）；DC.008+ 跨域时序/暴露一致性规则（见 §3.1 蓝本）。
 
-**版本**：v0.4.0 ｜ **更新**：2026-10-08 ｜ **License**：MIT ｜ **档位**：C（本地·不出域）
+**版本**：v0.4.2 ｜ **更新**：2026-10-12 ｜ **License**：MIT ｜ **档位**：C（本地·不出域）

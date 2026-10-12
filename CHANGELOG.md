@@ -1,5 +1,14 @@
 # CHANGELOG · ct-datacheck
 
+## 0.4.2 (2026-10-12) · AI 自动化 edit-check 模板参考（Beaconcure Verify 借鉴）
+
+> 依据 2026-10-12 公众号情报周报（D 组）对 Beaconcure Verify 的深读，新增可复用 edit-check 模板库参考。纯参考文档变更，引擎代码零改动，DC.001–DC.110 行为不变。
+
+- **§3.2 AI 自动化 edit-check 模板参考**：四类 AI 检查（Format / Reference / Within-Table / Cross-Table）+ ADaM 一致性校验（Table vs ADaM 反向工程抽取结果元数据）+ 独立 AI 复核 + HITL 元数据校验 + 不可变审计日志（inspection-ready）。
+- **映射建议**：Format/Reference 挂 `domain_checks.py`；Within/Cross-Table 由 DC.101–DC.110 扩展；ADaM 一致性作为 **DC.111+ 候选**（待立项）。
+- 呼应 ct-base `references/ai_asset_metadata.md` 的 AI 资产元数据治理。
+- frontmatter 版本 0.4.1 → 0.4.2（正文底版本行 v0.4.0 → v0.4.2，修正既有版本失真）。
+
 ## 0.4.1 (2026-10-08) · CAVE-Onc 一手原文深读升级（/ct-update 文献驱动落地）
 
 - `references/cave_onc_contradiction_rules.md` 重写升级：情报源从公众号二手解读升级为 PLOS ONE 原文（peer-reviewed），补全——两层架构全貌（111 SHACL shapes = 85 CORE 移植 + 8 RECIST + 18 原型专属；L2 概率层被主动砍掉的决策证据）、20 原型 A01–A20 / 9 约束模式结构、CORE 8/20 / P21 6/20 / 跨域 0/10 与 Jaccard=0.004 互补性、subject-specific 检出判据、错误注入 + 对抗鲁棒性（删行 10–50% 不增误报）验证协议、4 个 protocol-dependent 原型（A04/A07/A12/A20）按协议配置化的落地形态（规则级 config + QC 报告标注）、多模型交叉验证（≥2 模型全一致才自动采纳、分歧转人工、「可辩护歧义」文档化）、Merkle 哈希链审计存储指针（归 ct-submission）。
