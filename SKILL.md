@@ -3,11 +3,11 @@ slug: ct-datacheck
 displayName: Clinical Trial Data QC / 临床试验数据质控专家
 name: ct-datacheck
 cn_name: 临床试验数据质控专家
-version: 0.4.2
+version: 0.5.0
 required_commands: [python]
-summary: 在本地读取申办方保密数据集（SDTM/ADaM/raw），执行编辑检查、一致性/合理性核查与 CDISC 合规校验，产出带规则编号的 issue 清单与 QC 报告；数据零出域。
+summary: 在本地读取申办方保密数据集（SDTM/ADaM/raw），执行编辑检查、一致性/合理性核查与 CDISC 合规校验，产出带规则编号的 issue 清单与 QC 报告；另设 CRA 面向监查支持模式（SDV 清单/SDR 九环节/SAE 24h 时效/LPLV）。数据零出域。
 license: MIT
-description: "Runs configurable edit/consistency/plausibility and CDISC compliance checks (missing/range/uniqueness/logic/date/CT, rule IDs DC.001–DC.007) on local sponsor confidential datasets (SDTM/ADaM/raw), producing a rule-ID-tagged issue list and QC report; defaults to a deterministic, zero-dependency, tested Python engine, with an optional sdtmchecks R engine. Data never leaves the machine. / 在本地读取申办方保密数据集（SDTM/ADaM/raw），执行可配置检查规则（缺失值/范围/唯一性/逻辑/日期/CDISC 受控术语，规则编号 DC.001–DC.007），产出带规则编号与严重级的 issue 清单与 QC 报告；默认确定性 Python 引擎，零依赖、可复现、含回归测试；可选 sdtmchecks R 引擎。数据零出域。"
+description: "Runs configurable edit/consistency/plausibility and CDISC compliance checks (missing/range/uniqueness/logic/date/CT, rule IDs DC.001–DC.007) on local sponsor confidential datasets (SDTM/ADaM/raw), producing a rule-ID-tagged issue list and QC report; plus a CRA-facing monitoring support mode (SDV checklist / SDR nine-stage review / SAE 24h timeliness / LPLV). Defaults to a deterministic, zero-dependency, tested Python engine, with an optional sdtmchecks R engine. Data never leaves the machine. / 在本地读取申办方保密数据集（SDTM/ADaM/raw），执行可配置检查规则（缺失值/范围/唯一性/逻辑/日期/CDISC 受控术语，规则编号 DC.001–DC.007），产出带规则编号与严重级的 issue 清单与 QC 报告；另设 CRA 面向监查支持模式（SDV 核查清单 / SDR 九环节评审 / SAE 24h 报告时效 / 末例末次访视 LPLV）。默认确定性 Python 引擎，零依赖、可复现、含回归测试；可选 sdtmchecks R 引擎。数据零出域。"
 triggers:
   - "数据质控"
   - "数据核查"
@@ -121,10 +121,33 @@ python scripts/domain_checks.py --data out/sdtm --out out/qc/domain_checks.json 
 - **独立校验工具**：`python scripts/validate_rules.py --rules spec.json` —— 合法通过（退出 0），非法报错（退出 1），不依赖主流程。
 - **`--list-rules` Markdown 文档**：`python scripts/datacheck_build.py --list-rules` 以 Markdown 输出全部内置规则（含每条 `id` / `name` / `type` / `severity` / `description`）；亦可 `python scripts/list_rules.py --rules spec.json --out <DIR>` 把含用户自定义规则的文档写出到 `<DIR>/rules_doc.md`。
 
+### 5.2 监查支持模式（`--monitor-mode` · CRA 面向 · v0.5.0）
+
+CRA（临床监查员）与 DM 看同一份受试者级数据，但产出物不同：DM 要 issue 清单，CRA 要**可执行的核查队列**。`--monitor-mode` 把数据集转成监查视角产物（`scripts/monitor_build.py`，只读数据集、零联网、确定性）：
+
+```bash
+python scripts/datacheck_build.py --data data/sdtm --monitor-mode --out out/monitor
+python scripts/datacheck_build.py --data data/sdtm --monitor-mode \
+    --sae-log sae_report_log.csv --as-of 2026-10-17 --out out/monitor
+```
+
+| 检查面 | 内容 | 确定性说明 |
+|---|---|---|
+| **MN.001** SAE 24h 报告时效 | SAE 起病→申办方报告 >24h 记 Error（ICH-GCP E6(R2) 4.11 通行 SOP） | 需 `--sae-log`（USUBJID/AESTDTC/RPTDTC）；缺日志或 RPTDTC 显式记 Warning「无法核查」，**不脑补** |
+| **MN.002** SAE 起病日期缺失 | SAE 记录缺 AESTDTC → Error（时效无从谈起） | 纯字段存在性 |
+| **MN.003** LPLV | 末例末次访视 = 各受试者末次研究日期最大值（DM.RFENDTC 优先，回退 EX/AE/LB/VS/DS 记录日期）+ 收口状态（ACTIVE ≤90 天 / LIKELY_CLOSED >90 天） | 部分日期（YYYY/YYYY-MM）参与比较并标注精度；`--as-of` 固定参考日期保证可复现 |
+| **MN.004** SDV 关键字段 | AE/LB/VS/EX 关键字段（如 AESER/AESTDTC、LBORRES/LBDTC、EXDOSE/EXSTDTC）缺失 → 核查队列 `sdv_checklist.csv` | 字段清单写死在 `SDV_CRITICAL_VARS`，可按申办方 SOP 改 |
+| **MN.005** SDR 九环节 | 源数据评审九环节报告骨架，数据可推导项（受试者数/AE 数/SAE 数/LPLV/SDV 待核数）自动填充，人核项标 `manual` | 报告定位待核项，**不替代 CRA 的源数据核查本身** |
+
+产出：`monitor_issues.csv`（全量 MN issue）、`sdv_checklist.csv`（SDV 核查队列）、`monitor_report.json`、`monitor_report.md`（含九环节）。有 Error 时退出码 1。
+
+**边界（与 DM 质控的分工）**：`--monitor-mode` 只读数据集、只定位待核项，不做任何数据修改；编辑检查/跨域一致性仍走默认 DC 规则流。受众隔离靠子命令，不稀释 DM 定位。
+
 ## 6. 测试与验证（§17.2 / §17.3）
 
 - `tests/test_datacheck.py`：消费自带合成数据集 fixture（零真实 PII，符合 ct-base §17.5），逐条验证 DC.001–DC.007 在植入缺陷的数据上均能命中、且干净数据集零 issue。
-- 运行：`C:\Tools\anaconda3\python.exe tests/test_datacheck.py`
+- `tests/test_monitor.py`（v0.5.0 新增）：MN.001–MN.005 回归——SAE 时效（窗口内/超时/缺日志/缺 RPTDTC）、LPLV 计算与收口判定、SDV 关键字段、SDR 九环节完整性、CLI 端到端（含退出码语义）。
+- 运行：`C:\Tools\anaconda3\python.exe tests/test_datacheck.py` 与 `C:\Tools\anaconda3\python.exe tests/test_monitor.py`
 - 也可消费 `ct-synthdata` 生成的合成 SDTM 作回归基线。
 
 ## 7. 上下游与协作
@@ -151,6 +174,23 @@ python scripts/domain_checks.py --data out/sdtm --out out/qc/domain_checks.json 
 - **v0.2.0（真实实现）**：默认 Python 确定性核查引擎（7 条 DC 规则）+ 回归测试；R/sdtmchecks 作为可选增强。
 - **v0.3.0（跨域规则落地，CHANGELOG 于 2026-10-08 补录）**：引擎从 7 条单域规则扩展至 DC.008/DC.009（零方差/完全重复，统一覆盖 ct-statrev DI001/DI002）+ DC.101–DC.110 跨域规则族；正文 §4 已先行反映，frontmatter/CHANGELOG 补同步。
 - **v0.4.0（方法论扩展蓝本）**：新增 §3.1 两份参考——跨域矛盾检测规则蓝本（CAVE-Onc，DC.008+ 候选映射）与质控问题分类管线（中国医药导刊 2026;28(6)）；均为增量兼容参考文档，不改引擎行为。
+- **v0.5.0（监查支持模式，2026-10-17）**：新增 `scripts/monitor_build.py` + `--monitor-mode` 子命令——CRA 面向的 SDV 清单 / SDR 九环节 / SAE 24h 时效 / LPLV（MN.001–MN.005）；只读数据集、零联网、确定性；`tests/test_monitor.py` 17 用例全绿，主套件 93 用例回归通过。动机：SkillHub 竞品扫描发现 CRA 监查执行层被外部技能占据，而 ct-* 链条缺运营执行层；决策为并入本技能而非新建（SDV/SDR 与数据核查同层、同档安全模型）。
 - 后续待补：更多域（CM/DS/SV）的必备变量与 CT 项扩展（当前内置覆盖 DM/AE/LB/VS/EX）；DC.008+ 跨域时序/暴露一致性规则（见 §3.1 蓝本）。
 
 **版本**：v0.4.2 ｜ **更新**：2026-10-12 ｜ **License**：MIT ｜ **档位**：C（本地·不出域）
+
+---
+
+## AI 生成治理（ct-base §22）
+
+> 本技能受 `ct-base/BASE.md §22`（AI 生成资产治理，2026-10-18 新增）约束。来源依据：`ct-base/references/cdisc2026_ai_challenge.md`。本技能是 §22.3（三层 QC + LINEAGE + 可复现）的核心承载。
+
+| §22 义务 | 适用项 | 本技能状态 |
+|---|---|---|
+| §22.3 三层 QC + LINEAGE + 可复现 | T1 形态 / T2 合规 / T3 跨域 | 🟢 已对齐思路——单域规则（DC.001–DC.009）+ 跨域规则族（DC.101–DC.110）对应 T2/T3；形态检查（行数/SEQ 唯一/表头）对应 T1；确定性引擎保证可复现 |
+| §22.3 LINEAGE 追溯 | cell 级溯源 | 🟡 部分——`ai_asset_metadata.md` 呼应可追溯结构化元数据；DC 规则输出须补"每条 finding → 规则编号 + 标准出处"LINEAGE（对标 `lineage.json`） |
+| §22.3 诚实分类 | data_bug / gap / harness | 🟡 规划——失败项须按"真 bug / 推导未实现 / 校验假阳性"三类标注，禁止把假阳性包装成合规通过 |
+| §22.1 HITL 闸门 | 独立 AI 复核 + 人工 | 🟢 已部分——§4 已有独立 AI 复核 + Metadata Curator human-in-the-loop |
+| §22.5 ALCOA+ 审计 | basis + processDefinitionVersion | 🟡 部分——`ai_asset_metadata.md` 已呼应；须补 `basis` 字段 |
+
+**红线**：QC 失败项不得静默；确定性校验（同输入同输出）是底线（§22.7）。
