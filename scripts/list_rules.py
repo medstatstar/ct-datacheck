@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 list_rules.py -- 导出全部规则（内置 DC/CORE 规则 + 用户自定义 CORE 风格规则）为
-Markdown 文档。零依赖、离线可用（C 档·不出域）。
+Markdown 文档。零依赖、离线可用（B 档·不出域）。
 
 用法：
   python scripts/list_rules.py                      # 打印到 stdout

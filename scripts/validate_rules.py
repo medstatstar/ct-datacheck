@@ -3,7 +3,7 @@
 """
 validate_rules.py -- 校验自定义规则 JSON 是否符合 references/rule_schema.json。
 
-零依赖、离线可用（C 档·不出域）。
+零依赖、离线可用（B 档·不出域）。
 
 支持三种输入形态（向后兼容 --rules 既有配置覆盖用法）：
   1. 规则数组：[{...}, {...}]

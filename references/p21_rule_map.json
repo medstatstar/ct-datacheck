@@ -1,0 +1,264 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "generated": "2026-10-19",
+    "source": "ct-base/references/pinnacle21_validation_rules/SDTM.json (Certara Pinnacle 21 Community 公开规则库, 2026-10-14 抓取)",
+    "note": "DC/CORE → P21 精选语义映射；confidence=exact 语义同构 / related 相关不等同；P21 无对应规则的 DC 条目如实留空，不编造编号。"
+  },
+  "map": {
+    "DC.001": [
+      {
+        "code": "SD0056",
+        "confidence": "exact"
+      },
+      {
+        "code": "SD0002",
+        "confidence": "exact"
+      }
+    ],
+    "DC.002": [
+      {
+        "code": "SD0083",
+        "confidence": "exact"
+      },
+      {
+        "code": "SD0005",
+        "confidence": "related"
+      }
+    ],
+    "DC.003": [
+      {
+        "code": "SD1504",
+        "confidence": "related"
+      }
+    ],
+    "DC.004": [
+      {
+        "code": "SD0003",
+        "confidence": "related"
+      }
+    ],
+    "DC.005": [
+      {
+        "code": "SD0003",
+        "confidence": "exact"
+      },
+      {
+        "code": "SD1011",
+        "confidence": "exact"
+      }
+    ],
+    "DC.006": [
+      {
+        "code": "SD0064",
+        "confidence": "exact"
+      }
+    ],
+    "DC.007": [
+      {
+        "code": "CT2001",
+        "confidence": "related"
+      },
+      {
+        "code": "CT2002",
+        "confidence": "related"
+      }
+    ],
+    "DC.103": [
+      {
+        "code": "SD0080",
+        "confidence": "related"
+      }
+    ],
+    "DC.105": [
+      {
+        "code": "SD0014",
+        "confidence": "related"
+      },
+      {
+        "code": "SD0035",
+        "confidence": "related"
+      }
+    ],
+    "DC.101": [
+      {
+        "code": "SD1256",
+        "confidence": "exact"
+      },
+      {
+        "code": "SD1253",
+        "confidence": "related"
+      }
+    ],
+    "DC.110": [
+      {
+        "code": "SD0090",
+        "confidence": "related"
+      },
+      {
+        "code": "SD0091",
+        "confidence": "related"
+      },
+      {
+        "code": "SD0009",
+        "confidence": "related"
+      }
+    ],
+    "CORE": [
+      {
+        "code": "SD0064",
+        "confidence": "related"
+      },
+      {
+        "code": "CT2001",
+        "confidence": "related"
+      }
+    ]
+  },
+  "snapshot": {
+    "SD0056": {
+      "code": "SD0056",
+      "message": "SDTM Required variable not found",
+      "severity_fda": "N/A",
+      "severity_pmda": "Reject",
+      "severity_nmpa": "N/A",
+      "standard": "SDTM"
+    },
+    "SD0002": {
+      "code": "SD0002",
+      "message": "Null value in variable marked as Required",
+      "severity_fda": "N/A",
+      "severity_pmda": "Reject",
+      "severity_nmpa": "N/A",
+      "standard": "SDTM"
+    },
+    "SD0083": {
+      "code": "SD0083",
+      "message": "Duplicate USUBJID in DM within STUDYID",
+      "severity_fda": "N/A",
+      "severity_pmda": "Error",
+      "severity_nmpa": "N/A",
+      "standard": "SDTM"
+    },
+    "SD0005": {
+      "code": "SD0005",
+      "message": "Duplicate value for --SEQ variable",
+      "severity_fda": "N/A",
+      "severity_pmda": "Error",
+      "severity_nmpa": "N/A",
+      "standard": "SDTM"
+    },
+    "SD1504": {
+      "code": "SD1504",
+      "message": "--VALTRG value is outside of --VALMIN - --VALMAX range",
+      "severity_fda": "N/A",
+      "severity_pmda": "",
+      "severity_nmpa": "",
+      "standard": "SDTM"
+    },
+    "SD0003": {
+      "code": "SD0003",
+      "message": "Invalid ISO 8601 value for variable",
+      "severity_fda": "N/A",
+      "severity_pmda": "Error",
+      "severity_nmpa": "N/A",
+      "standard": "SDTM"
+    },
+    "SD1011": {
+      "code": "SD1011",
+      "message": "Invalid ISO 8601 value for variable",
+      "severity_fda": "N/A",
+      "severity_pmda": "Error",
+      "severity_nmpa": "N/A",
+      "standard": "SDTM"
+    },
+    "SD0064": {
+      "code": "SD0064",
+      "message": "Subject is not present in DM domain",
+      "severity_fda": "N/A",
+      "severity_pmda": "Reject",
+      "severity_nmpa": "N/A",
+      "standard": "SDTM"
+    },
+    "CT2001": {
+      "code": "CT2001",
+      "message": "Variable value not found in non-extensible codelist",
+      "severity_fda": "N/A",
+      "severity_pmda": "Reject",
+      "severity_nmpa": "",
+      "standard": "SDTM"
+    },
+    "CT2002": {
+      "code": "CT2002",
+      "message": "Variable value not found in extensible codelist",
+      "severity_fda": "N/A",
+      "severity_pmda": "Warning",
+      "severity_nmpa": "",
+      "standard": "SDTM"
+    },
+    "SD0080": {
+      "code": "SD0080",
+      "message": "AE start date is after the latest Disposition date",
+      "severity_fda": "N/A",
+      "severity_pmda": "Warning",
+      "severity_nmpa": "",
+      "standard": "SDTM"
+    },
+    "SD0014": {
+      "code": "SD0014",
+      "message": "Negative value for --DOSE",
+      "severity_fda": "N/A",
+      "severity_pmda": "Error",
+      "severity_nmpa": "N/A",
+      "standard": "SDTM"
+    },
+    "SD0035": {
+      "code": "SD0035",
+      "message": "Missing value for --DOSU when --DOSE, --DOSTXT or --DOSTOT is provided",
+      "severity_fda": "N/A",
+      "severity_pmda": "Error",
+      "severity_nmpa": "N/A",
+      "standard": "SDTM"
+    },
+    "SD1256": {
+      "code": "SD1256",
+      "message": "DTHFL does not equal 'Y' when DS.DSDECOD = 'DEATH'",
+      "severity_fda": "N/A",
+      "severity_pmda": "Error",
+      "severity_nmpa": "N/A",
+      "standard": "SDTM"
+    },
+    "SD1253": {
+      "code": "SD1253",
+      "message": "DTHFL does not equal 'Y' when DD record is present",
+      "severity_fda": "N/A",
+      "severity_pmda": "Error",
+      "severity_nmpa": "N/A",
+      "standard": "SDTM"
+    },
+    "SD0090": {
+      "code": "SD0090",
+      "message": "AESDTH is not 'Y' when AEOUT='FATAL'",
+      "severity_fda": "N/A",
+      "severity_pmda": "Warning",
+      "severity_nmpa": "N/A",
+      "standard": "SDTM"
+    },
+    "SD0091": {
+      "code": "SD0091",
+      "message": "AEOUT is not 'FATAL' when AESDTH='Y'",
+      "severity_fda": "N/A",
+      "severity_pmda": "Error",
+      "severity_nmpa": "N/A",
+      "standard": "SDTM"
+    },
+    "SD0009": {
+      "code": "SD0009",
+      "message": "No qualifiers set to 'Y' when AE is Serious",
+      "severity_fda": "N/A",
+      "severity_pmda": "Warning",
+      "severity_nmpa": "N/A",
+      "standard": "SDTM"
+    }
+  }
+}

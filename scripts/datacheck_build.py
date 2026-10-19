@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-datacheck_build.py -- ct-datacheck 本地数据质控核查引擎（C 档·本地·不出域）
+datacheck_build.py -- ct-datacheck 本地数据质控核查引擎（B 档·本地·不出域）
 
 真实实现（v0.3.0）：
   默认用**确定性 Python 核查引擎**，对本地 SDTM/ADaM/raw 数据集执行可配置检查规则。
@@ -35,12 +35,18 @@ import csv
 import json
 import math
 import argparse
+import hashlib
+import uuid
+from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-_SAFE_PATH_RE = re.compile(r'^[A-Za-z0-9_./:\\\-]+$')
+# 路径白名单：字母 / 数字 / 下划线 / 点 / 斜杠 / 冒号 / 连字符 / 波浪号。
+# 波浪号用于 Windows 8.3 短名（如 C:\Users\WINTON~1\...）——v0.5.0 CHANGELOG 声称
+# 已支持但正则漏加，导致含 8.3 短名的路径被误拒；v0.6.0 修复（根因：字符集缺 ~）。
+_SAFE_PATH_RE = re.compile(r'^[A-Za-z0-9_~./:\\\-]+$')
 
 R_PKGS = ["sdtmchecks", "xportr", "haven", "readxl"]
 
@@ -114,6 +120,7 @@ CLINICAL_RANGES = {
 # ---------------------------------------------------------------------------
 # CORE 规则缓存文件路径（可选）
 CORE_RULES_CACHE_PATH = os.path.join(HERE, '..', 'references', 'core_rules_cache.json')
+P21_RULE_MAP_PATH = os.path.join(HERE, '..', 'references', 'p21_rule_map.json')
 
 # 默认 CORE 规则子集（Top 30 高频规则）
 CORE_RULES_DEFAULT = [
@@ -376,11 +383,304 @@ def _max_date(dates):
     return max(cand, key=_norm_date) if cand else ''
 
 
-def _add(issues, rule_id, domain, usubjid, variable, severity, message):
+def _add(issues, rule_id, domain, usubjid, variable, severity, message,
+         value='', finding_class=None):
     issues.append({
         'rule_id': rule_id, 'domain': domain, 'usubjid': usubjid,
         'variable': variable, 'severity': severity, 'message': message,
+        'value': value, 'finding_class': finding_class or '',
     })
+
+
+# ---------------------------------------------------------------------------
+# LINEAGE / 诚实分类 / 审计（ct-base §22.3 / §22.5 · 2026-10-19 落地）
+# ---------------------------------------------------------------------------
+SKILL_VERSION = '0.5.0'
+
+# 规则 → 标准出处登记表。standard=权威标准；ref=库内参考 / 规则说明。
+# 诚实纪律：无权威标准直接对应者，ref 显式写明依据（通行做法 / 库内参考），不得留空；
+# CORE-* 不静态复制，运行时从 references/core_rules_cache.json 解析，防缓存漂移。
+RULE_PROVENANCE = {
+    'CORE': {'standard': 'CDISC CORE', 'ref': 'references/core_rules_cache.json（规则运行时按 core_id 逐条解析）'},
+    'DC.001': {'standard': 'SDTMIG v3.4', 'ref': 'Required 变量约定（各域必备变量非空）'},
+    'DC.002': {'standard': 'SDTMIG v3.4', 'ref': 'Key 变量约定（USUBJID 主键 / (USUBJID,*SEQ) 唯一）'},
+    'DC.003': {'standard': '临床通行做法', 'ref': 'references/clinical_ranges.json（--rules 可按 SOP 覆盖）'},
+    'DC.004': {'standard': '一致性规则通行做法', 'ref': '结束日期 ≥ 开始日期（蓝本 references/cave_onc_contradiction_rules.md）'},
+    'DC.005': {'standard': 'SDTMIG v3.4 / ISO 8601', 'ref': '日期变量格式约定（YYYY / YYYY-MM / YYYY-MM-DD）'},
+    'DC.006': {'standard': 'SDTMIG v3.4', 'ref': 'USUBJID 参照完整性（子域受试者须存在于 DM）'},
+    'DC.007': {'standard': 'CDISC SDTM CT', 'ref': '受控术语封闭码表检查（CT 本地内置）'},
+    'DC.008': {'standard': '数据完整性通行做法', 'ref': '原 ct-statrev DI001 职责并入（ct-base §17.9 去重决议）'},
+    'DC.009': {'standard': '数据完整性通行做法', 'ref': '原 ct-statrev DI002 职责并入（ct-base §17.9 去重决议）'},
+    'DC.010': {'standard': 'SDTMIG v3.4', 'ref': 'CM 域 CMDECOD 必备约定'},
+    'DC.011': {'standard': 'SDTMIG v3.4 / ISO 8601', 'ref': 'CM 域 CMSTDTC 日期格式'},
+    'DC.012': {'standard': '一致性规则通行做法', 'ref': 'CM 域 CMINDC 文本有效性'},
+    'DC.013': {'standard': 'SDTMIG v3.4', 'ref': 'DS 域 DSDECOD 与 DSDTC 配对'},
+    'DC.014': {'standard': '一致性规则通行做法', 'ref': 'DS 域日期一致性'},
+    'DC.015': {'standard': 'SDTMIG v3.4', 'ref': 'DS 域 (USUBJID,DSSEQ) 唯一'},
+    'DC.016': {'standard': 'SDTMIG v3.4', 'ref': 'SV 域必备变量约定'},
+    'DC.017': {'standard': '一致性规则通行做法', 'ref': 'SV 域日期逻辑'},
+    'DC.018': {'standard': 'SDTMIG v3.4', 'ref': 'SV 域主键唯一'},
+    'DC.019': {'standard': '统计通行方法', 'ref': 'IQR 离群检测（references/rule_maturity.md）'},
+    'DC.020': {'standard': '统计通行方法', 'ref': 'z-score 离群检测（references/rule_maturity.md）'},
+    'DC.021': {'standard': '临床通行做法', 'ref': 'references/clinical_ranges.json'},
+    'DC.101': {'standard': '一致性规则通行做法', 'ref': '死亡标志三方一致（DM.DTHFL ↔ AE.AEOUT ↔ DS.DSDECOD）'},
+    'DC.102': {'standard': '一致性规则通行做法', 'ref': '死亡日期三源比对（DM / DS / AE）'},
+    'DC.103': {'standard': '一致性规则通行做法', 'ref': 'AE 起止对照参考起始日与死亡日期'},
+    'DC.104': {'standard': '一致性规则通行做法', 'ref': '死亡日期之后的 EX/LB/VS 记录'},
+    'DC.105': {'standard': '一致性规则通行做法', 'ref': 'EX 剂量数值性 / EXOCCUR / 单位 / 区间'},
+    'DC.106': {'standard': '一致性规则通行做法', 'ref': '末次给药 vs 终止日；ARMCD vs 暴露'},
+    'DC.107': {'standard': '一致性规则通行做法', 'ref': 'AEACN=DRUG WITHDRAWN ↔ DS 因 AE 中断'},
+    'DC.108': {'standard': '一致性规则通行做法', 'ref': 'DS 处置缺失 / 多条终止 / 矛盾处置 / 日期早于参考起始日'},
+    'DC.109': {'standard': '一致性规则通行做法', 'ref': 'DM RFXSTDTC/RFXENDTC ↔ EX 首/末次给药'},
+    'DC.110': {'standard': '一致性规则通行做法', 'ref': 'AESER ↔ AEOUT=FATAL ↔ AESDTH 判定'},
+}
+
+# §22.3 诚实分类：gap = 启发式 / 推导未实现 / 需人工判读；未列出的确定性规则默认 data_bug。
+RULE_DEFAULT_CLASS = {'DC.019': 'gap', 'DC.020': 'gap', 'DC.021': 'gap'}
+
+_CORE_CACHE_MEMO = None
+_P21_MAP_MEMO = None
+
+
+def _p21_map():
+    """DC/CORE → P21 精选映射（references/p21_rule_map.json，缺失时返回空表不报错）。"""
+    global _P21_MAP_MEMO
+    if _P21_MAP_MEMO is None:
+        try:
+            with open(P21_RULE_MAP_PATH, encoding='utf-8') as f:
+                _P21_MAP_MEMO = json.load(f)
+        except (OSError, ValueError):
+            _P21_MAP_MEMO = {}
+    return _P21_MAP_MEMO
+
+
+def p21_refs(rule_id):
+    """返回 [(code, confidence), ...]；无映射返回空列表（不编造 P21 编号）。"""
+    return [(e.get('code'), e.get('confidence', '')) for e in _p21_map().get('map', {}).get(rule_id, [])]
+
+
+def _core_cache_by_id():
+    global _CORE_CACHE_MEMO
+    if _CORE_CACHE_MEMO is None:
+        try:
+            with open(CORE_RULES_CACHE_PATH, encoding='utf-8') as f:
+                cache = json.load(f)
+            _CORE_CACHE_MEMO = {r.get('core_id', ''): r for r in cache.get('rules', [])}
+        except (OSError, ValueError):
+            _CORE_CACHE_MEMO = {}
+    return _CORE_CACHE_MEMO
+
+
+def resolve_rule_provenance(rule_id):
+    """LINEAGE：规则编号 → 标准出处（CORE-* 运行时从缓存解析，不静态复制）。"""
+    if rule_id in RULE_PROVENANCE:
+        return dict(RULE_PROVENANCE[rule_id])
+    if rule_id.startswith('CORE'):
+        entry = _core_cache_by_id().get(rule_id)
+        if entry:
+            return {
+                'standard': 'CDISC CORE · {} v{}'.format(entry.get('standard', ''),
+                                                         entry.get('version', '')),
+                'ref': '{} · core_id={}（references/core_rules_cache.json）'.format(
+                    entry.get('substandard', ''), rule_id),
+                'cache': True,
+            }
+    return {'standard': '', 'ref': '⚠️ 出处未登记（官方核实）'}
+
+
+def classify_finding(rule_id, check_type=None):
+    """§22.3 诚实分类：data_bug=数据真问题；gap=启发式 / 推导未实现，需人工判读。"""
+    if rule_id.startswith('CORE'):
+        if check_type is None:
+            check_type = _core_cache_by_id().get(rule_id, {}).get('check_type')
+        return 'data_bug' if check_type in ('structure', 'uniqueness', 'consistency') else 'gap'
+    return RULE_DEFAULT_CLASS.get(rule_id, 'data_bug')
+
+
+def enrich_issues(issues):
+    """为每条 issue 补 LINEAGE / 诚实分类字段（不覆盖规则显式传入的值）。"""
+    for i in issues:
+        if not i.get('finding_class'):
+            i['finding_class'] = classify_finding(i['rule_id'])
+        if not i.get('rule_ref'):
+            prov = resolve_rule_provenance(i['rule_id'])
+            ref = prov.get('standard', '')
+            if prov.get('ref'):
+                ref = (ref + ' · ' if ref else '') + prov['ref']
+            refs = p21_refs(i['rule_id'])
+            if refs:
+                p21_str = '｜P21: ' + ', '.join(
+                    '{}({})'.format(c, conf) if conf else str(c) for c, conf in refs)
+                ref = (ref + ' ' if ref else '') + p21_str
+            i['rule_ref'] = ref[:200]
+        if 'value' not in i:
+            i['value'] = ''
+    return issues
+
+
+# 规则集版本摘要在 RULES 定义后计算（见文件尾部 RULESET_DIGEST）
+
+
+def _sha256_of(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(65536), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def write_lineage(path, issues, datasets, rule_ids):
+    """§22.3 LINEAGE：cell 级溯源导出（domain/variable/usubjid → 规则 → 标准出处）。"""
+    ds_meta = [{'domain': dom, 'rows': len(datasets[dom])} for dom in sorted(datasets)]
+    items = []
+    for i in issues:
+        prov = resolve_rule_provenance(i['rule_id'])
+        items.append({
+            'cell': {'domain': i['domain'], 'variable': i['variable'],
+                     'usubjid': i['usubjid'], 'value': i.get('value', '')},
+            'finding_class': i.get('finding_class', ''),
+            'severity': i['severity'],
+            'rule': {'rule_id': i['rule_id'],
+                     'name': RULES.get(i['rule_id'], (None, '', ''))[1],
+                     'message': i['message']},
+            'source': {'standard': prov.get('standard', ''), 'ref': prov.get('ref', ''),
+                       'p21': [{'code': c, 'confidence': conf}
+                               for c, conf in p21_refs(i['rule_id'])]},
+        })
+    doc = {
+        'artifact': 'lineage', 'artifact_version': '1.0',
+        'skill': 'ct-datacheck', 'skill_version': SKILL_VERSION,
+        'generated_at': datetime.now(timezone.utc).isoformat(),
+        'engine': {'name': 'deterministic rule engine', 'runtime': 'python stdlib',
+                   'model_name': 'rule engine (no LLM)', 'model_version': RULESET_DIGEST,
+                   'deterministic': True, 'seed': None},
+        'input_data_quality': {'datasets': ds_meta, 'domains_checked': sorted(datasets)},
+        'human_review': {'required': True, 'status': 'pending',
+                         'note': 'Error 级发现须人工确认后方可锁库；gap 类需人工判读'},
+        'lineage': items,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(doc, f, ensure_ascii=False, indent=2)
+
+
+def append_audit_event(path, issues, datasets, rule_ids, args=None, mode='datacheck',
+                       description_override=None):
+    """§22.5 ALCOA+ 审计侧车：按 ct-base assets/audit_event.schema.json 追加一条事件。"""
+    events = []
+    if os.path.exists(path):
+        try:
+            with open(path, encoding='utf-8') as f:
+                loaded = json.load(f)
+            if isinstance(loaded, list):
+                events = loaded
+        except ValueError:
+            events = []
+    input_files = []
+    data_dir = getattr(args, 'data', None) if args is not None else None
+    if data_dir and os.path.isdir(data_dir):
+        for fn in sorted(os.listdir(data_dir)):
+            if not fn.lower().endswith('.csv'):
+                continue
+            fp = os.path.join(data_dir, fn)
+            try:
+                input_files.append({'file': fn, 'sha256': _sha256_of(fp),
+                                    'bytes': os.path.getsize(fp)})
+            except OSError:
+                input_files.append({'file': fn, 'sha256': '', 'bytes': 0})
+    n_err = sum(1 for i in issues if i.get('severity') == 'Error')
+    if mode == 'datacheck':
+        action, step, artifacts = 'run-datacheck', 'U2/U3/U4', \
+            ['qc_issues.csv', 'qc_report.json', 'lineage.json', 'audit_trail.json']
+    elif mode == 'checklist':
+        action, step, artifacts = 'run-cde44-checklist', 'U8', \
+            ['cde44_checklist.csv', 'cde44_checklist.json', 'cde44_checklist.md',
+             'audit_trail.json']
+    else:
+        action, step, artifacts = 'run-monitor', 'U7', \
+            ['monitor_issues.csv', 'monitor_report.json', 'monitor_report.md',
+             'sdv_checklist.csv', 'audit_trail.json']
+    if description_override is not None:
+        description = description_override
+    else:
+        description = '确定性核查引擎运行（{}）；规则 {} 条，发现 {} 项（Error {}）'.format(
+            mode, len(rule_ids or []), len(issues), n_err)
+    event = {
+        'eventId': uuid.uuid4().hex,
+        'timestamp': datetime.now(timezone.utc).isoformat(),
+        'actorId': 'ct-datacheck/cli',
+        'actorType': 'script',
+        'actorRole': 'validator',
+        'action': action,
+        'description': description,
+        'entity': 'sdtm_datasets',
+        'namespace': 'ct-datacheck',
+        'stepId': step,
+        'basis': '确定性规则引擎（ruleset {}）；规则出处见 issue rule_ref / lineage.json'.format(
+            RULESET_DIGEST) if mode != 'checklist' else
+            '确定性清单核查（E4/E8，ruleset {}）；依据 references/cde44_checklist.md '
+            '与 ct-base references/cde_44_electronic_data_checklist.md'.format(RULESET_DIGEST),
+        'basisRef': ['references/cde44_checklist.md', 'ct-base/BASE.md §22.5'] if mode == 'checklist'
+        else ['references/rule_maturity.md', 'references/core_rules_cache.json',
+              'references/p21_rule_map.json',
+              'ct-base/BASE.md §22.3', 'ct-base/BASE.md §22.5'],
+        'processDefinitionVersion': 'ct-datacheck v' + SKILL_VERSION,
+        'inputSnapshot': {'files': input_files, 'domains': sorted(datasets),
+                          'rules_executed': rule_ids or []},
+        'outputSnapshot': {'issue_count': len(issues), 'error_count': n_err,
+                           'artifacts': artifacts},
+        'verdict': 'auto',
+        'controlMode': 'CM0',
+    }
+    events.append(event)
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(events, f, ensure_ascii=False, indent=2)
+
+
+def _backfill_monitor_audit(args):
+    """monitor 模式运行后：从 monitor_issues.csv 统计并回写审计侧车（§22.5）。"""
+    out_dir = getattr(args, 'out', None) or 'out/monitor'
+    iss_path = os.path.join(out_dir, 'monitor_issues.csv')
+    issues, domains, rule_ids = [], {}, []
+    if os.path.exists(iss_path):
+        try:
+            with open(iss_path, newline='', encoding='utf-8') as f:
+                for row in csv.DictReader(f):
+                    issues.append({'severity': row.get('severity', '')})
+                    if row.get('domain'):
+                        domains.setdefault(row['domain'], [])
+                    rid = row.get('rule_id', '')
+                    if rid and rid not in rule_ids:
+                        rule_ids.append(rid)
+        except OSError:
+            pass
+    audit_path = os.path.join(out_dir, 'audit_trail.json')
+    append_audit_event(audit_path, issues, domains, rule_ids, args=args, mode='monitor')
+
+
+def _backfill_checklist_audit(args, argv):
+    """checklist 模式运行后：从 cde44_checklist.json 统计并回写审计侧车（§22.5）。"""
+    out_dir = argv[argv.index('--out') + 1] if '--out' in argv else 'out/cde44'
+    cl_path = os.path.join(out_dir, 'cde44_checklist.json')
+    if not os.path.isfile(cl_path):
+        return
+    try:
+        with open(cl_path, encoding='utf-8') as f:
+            doc = json.load(f)
+    except (OSError, ValueError):
+        return
+    counts = doc.get('counts', {}) or {}
+    datasets = {d: [] for d in (doc.get('datasets') or [])}
+    desc = 'CDE 44 号（2026）E4/E8 清单核查；状态分布 ' + \
+           '｜'.join('{}={}'.format(k, counts.get(k, 0))
+                     for k in ('PASS', 'GAP', 'WARNING', 'UNAVAILABLE', 'N-A'))
+    # 单一审计链：用户指定 --audit 时追加到该主审计追踪；否则写清单输出目录
+    audit_path = getattr(args, 'audit', None) or os.path.join(out_dir, 'audit_trail.json')
+    append_audit_event(audit_path, [], datasets,
+                       ['C44.E4.1', 'C44.E8.1', 'C44.E8.2'],
+                       args=args, mode='checklist',
+                       description_override=desc)
 
 
 # ---------------------------------------------------------------------------
@@ -1340,27 +1640,43 @@ def rule_core_validate(datasets, issues, cfg=None):
         sev = rule.get('severity', 'Warning')
 
         if rule_type == 'structure' and 'DOMAIN' in str(rule.get('rule', '')):
-            # CORE-001: DOMAIN 变量存在性
+            # CORE-001: DOMAIN 变量存在性。SUPPxx 域按 SDTMIG v3.4 结构携带
+            # RDOMAIN（指向母域）而非 DOMAIN——黄金夹具（CDISCPilot01 SUPPLB）
+            # 暴露过逐行误报：无 DOMAIN 列的域每行都被记 Error。按域结构选变量。
             for dom, rows in datasets.items():
+                var = 'RDOMAIN' if dom.upper().startswith('SUPP') else 'DOMAIN'
                 for r in rows:
-                    if _is_blank(r.get('DOMAIN', '')):
+                    if _is_blank(r.get(var, '')):
                         _add(issues, rid, dom, r.get('USUBJID', ''),
-                             'DOMAIN', sev, rule.get('rule', ''))
+                             var, sev, rule.get('rule', ''))
         elif rule_type == 'uniqueness' and 'USUBJID' in str(rule.get('rule', '')):
-            # CORE-002: USUBJID 唯一性
+            # CORE-002: USUBJID 唯一性。DM 主键唯一由 DC.002 承担（跳过）；
+            # 其他域按规则本意 (USUBJID, *SEQ) 组合判重——事件/发现域同一受试者
+            # 多条记录属正常（CDISCPilot01 的 SE/DS 曾触发裸 USUBJID 误报）。
+            # SUPPxx 无 SEQ，键为 (USUBJID, IDVAR, IDVARVAL, QNAM)（含 QNAM 方为
+            # 完整键：同一 IDVARVAL 可挂多个补充限定词）；无键可判的域跳过。
             for dom, rows in datasets.items():
-                if dom == 'DM':
+                if dom == 'DM' or not rows:
+                    continue
+                cols = rows[0].keys()
+                if dom.upper().startswith('SUPP'):
+                    key_vars = ('USUBJID', 'IDVAR', 'IDVARVAL', 'QNAM')
+                else:
+                    seq_var = dom.upper() + 'SEQ'
+                    key_vars = ('USUBJID', seq_var) if seq_var in cols else None
+                if not key_vars or any(k not in cols for k in key_vars):
                     continue
                 seen = {}
                 for r in rows:
-                    uid = r.get('USUBJID', '')
-                    if _is_blank(uid):
+                    key = tuple(r.get(k, '') for k in key_vars)
+                    if all(_is_blank(v) for v in key):
                         continue
-                    seen[uid] = seen.get(uid, 0) + 1
-                for uid, c in seen.items():
+                    seen[key] = seen.get(key, 0) + 1
+                for key, c in seen.items():
                     if c > 1:
-                        _add(issues, rid, dom, uid, 'USUBJID', 'Warning',
-                             f"USUBJID 出现 {c} 次")
+                        _add(issues, rid, dom, key[0], '+'.join(key_vars), sev,
+                             '键 {}={} 出现 {} 次'.format('+'.join(key_vars),
+                                                       '+'.join(key), c))
         elif rule_type == 'consistency' and 'BRTHDTC' in str(rule.get('rule', '')):
             # CORE-006: BRTHDTC < RFSTDTC
             for r in datasets.get('DM', []):
@@ -1494,6 +1810,14 @@ RULE_SETS = {
 
 DEFAULT_RULE_IDS = RULE_SETS['all']
 
+# 规则集版本摘要（确定性 digest：规则清单 + 出处登记表 + P21 映射的 sha256 前 12 位）。
+# 置于 RULES 定义之后——RULE_PROVENANCE / RULES / _p21_map 均已就位。
+RULESET_DIGEST = hashlib.sha256(json.dumps(
+    {'rules': {rid: [RULES[rid][1], RULES[rid][2]] for rid in sorted(RULES)},
+     'provenance': RULE_PROVENANCE,
+     'p21_map': _p21_map().get('map', {})},
+    ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()[:12]
+
 
 # ---------------------------------------------------------------------------
 # 规则成熟度与回扫命令（借鉴论文 AI-209 方法论）
@@ -1618,7 +1942,7 @@ def load_cfg(rules_path):
 
 
 def run_checks(datasets, rule_ids=None, cfg=None):
-    """对 datasets（{domain: rows}）运行选定规则，返回 issue 清单。"""
+    """对 datasets（{domain: rows}）运行选定规则，返回 issue 清单（已补 LINEAGE/分类字段）。"""
     issue_list = []
     ids = rule_ids or DEFAULT_RULE_IDS
     for rid in ids:
@@ -1626,7 +1950,7 @@ def run_checks(datasets, rule_ids=None, cfg=None):
         if func is None:
             continue
         func(datasets, issue_list, cfg=cfg)
-    return issue_list
+    return enrich_issues(issue_list)
 
 
 def build_datasets_from_dir(data_dir):
@@ -1645,7 +1969,7 @@ def build_datasets_from_dir(data_dir):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="ct-datacheck 本地数据质控核查（C 档·不出域）")
+    ap = argparse.ArgumentParser(description="ct-datacheck 本地数据质控核查（B 档·不出域）")
     ap.add_argument("--data", help="待核查数据集目录（含 sdtm_dm.csv 等）或单个 CSV")
     ap.add_argument("--rules", help="自定义核查配置 JSON（可选，覆盖内置规则）", default=None)
     ap.add_argument("--out", default="out/qc", help="QC 报告输出目录")
@@ -1656,13 +1980,59 @@ def main():
     ap.add_argument("--list-rules", action="store_true", help="仅列出全部规则编号、说明与默认严重级")
     ap.add_argument("--list-maturity", action="store_true", help="列出规则成熟度分布（借鉴论文 AI-209 四级模型）")
     ap.add_argument("--rescan", action="store_true", help="对已生成 qc_issues.csv 全量回扫（find→scan all→fix all→validate→log）")
+    ap.add_argument("--monitor-mode", action="store_true",
+                    help="监查支持模式（CRA 面向）：SDV 清单 / SDR 九环节 / SAE 24h 时效 / LPLV，"
+                         "转交 scripts/monitor_build.py 执行（只读数据集，不跑 DC 规则）")
+    ap.add_argument("--sae-log", help="SAE 报告日志 CSV（USUBJID,AESTDTC,RPTDTC），仅 --monitor-mode 使用", default=None)
+    ap.add_argument("--as-of", help="参考日期 YYYY-MM-DD（仅 --monitor-mode；默认今天）", default=None)
+    ap.add_argument("--cde44-checklist", action="store_true",
+                    help="CDE 44 号（2026）E4/E8 合规核查清单（设备来源域元数据存在性 + "
+                         "审计追踪周期评审），转交 scripts/checklist_build.py 执行（只读数据集）")
+    ap.add_argument("--audit", help="audit_trail.json 路径（仅 --cde44-checklist；"
+                                    "缺省时 E8 项记 UNAVAILABLE）", default=None)
     ap.add_argument("--install", action="store_true", help="仅打印 R 包（sdtmchecks 可选引擎）安装命令")
+    ap.add_argument("--no-lineage", action="store_true",
+                    help="不导出 lineage.json（默认导出；LINEAGE 溯源，ct-base §22.3）")
+    ap.add_argument("--no-audit", action="store_true",
+                    help="不写 audit_trail.json 审计侧车（默认写；ALCOA+，ct-base §22.5）")
     args = ap.parse_args()
 
     if args.install:
         print('在本地 R 中执行：')
         print('install.packages(c("' + '", "'.join(R_PKGS) + '"))')
         return
+
+    if args.monitor_mode:
+        if not args.data:
+            ap.error("--monitor-mode 需要 --data 指定数据集目录")
+        from monitor_build import main as monitor_main
+        argv = ['--data', args.data, '--out', args.out]
+        if args.sae_log:
+            argv += ['--sae-log', args.sae_log]
+        if args.as_of:
+            argv += ['--as-of', args.as_of]
+        if args.preview:
+            argv.append('--preview')
+        rc = monitor_main(argv)
+        if not args.no_audit:
+            _backfill_monitor_audit(args)
+        sys.exit(rc)
+
+    if args.cde44_checklist:
+        if not args.data:
+            ap.error("--cde44-checklist 需要 --data 指定数据集目录")
+        from checklist_build import main as checklist_main
+        argv = ['--data', args.data]
+        # 未显式指定 --out 时用清单专属目录，避免与 QC 产物混写
+        argv += ['--out', args.out if '--out' in sys.argv else 'out/cde44']
+        if args.audit:
+            argv += ['--audit', args.audit]
+        if args.preview:
+            argv.append('--preview')
+        rc = checklist_main(argv)
+        if not args.no_audit and rc in (0, 1):
+            _backfill_checklist_audit(args, argv)
+        sys.exit(rc)
 
     if args.list_rules:
         from list_rules import build_markdown, _builtin_rows, _user_rows
@@ -1723,8 +2093,18 @@ def main():
 
     iss_path = os.path.join(args.out, "qc_issues.csv")
     _write_csv(iss_path, issues,
-               ['rule_id', 'domain', 'usubjid', 'variable', 'severity', 'message'])
+               ['rule_id', 'domain', 'usubjid', 'variable', 'severity',
+                'finding_class', 'rule_ref', 'value', 'message'])
     print(f"[完成] QC issue 清单已写出：{iss_path}")
+    if not args.no_lineage:
+        lineage_path = os.path.join(args.out, "lineage.json")
+        write_lineage(lineage_path, issues, datasets, rule_ids)
+        print("[完成] LINEAGE 已写出：{}（规则 {} 条 · ruleset {}）".format(
+            lineage_path, len(rule_ids or DEFAULT_RULE_IDS), RULESET_DIGEST))
+    if not args.no_audit:
+        audit_path = os.path.join(args.out, "audit_trail.json")
+        append_audit_event(audit_path, issues, datasets, rule_ids, args=args, mode='datacheck')
+        print(f"[完成] 审计侧车已写出：{audit_path}")
     print(f"[统计] 数据集 {list(datasets.keys())} | issue 合计 {len(issues)} "
           f"(Error={n_err} Warning={n_warn})")
     print(f"[合理性评分] {score}/100")

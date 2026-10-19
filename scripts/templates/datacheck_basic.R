@@ -1,5 +1,5 @@
 # =============================================================================
-# datacheck_basic.R -- ct-datacheck 可选 R 工作流模板（C 档·本地·不出域）
+# datacheck_basic.R -- ct-datacheck 可选 R 工作流模板（B 档·本地·不出域）
 #
 # 本文件为「真实实现示意」：展示 sdtmchecks + xportr 的质控核查主线。
 # 注意：sdtmchecks 的精确函数签名随版本演进，下方 check_* 调用为**示意性骨架**，

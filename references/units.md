@@ -11,15 +11,17 @@
 | **U4 合理性核查** | 缺失/异常值/离群检测策略 | 可疑数据标记 | U1 | 🟨 | → U5 |
 | **U5 生成 QC 报告** | 上述 issue 汇总 | issue 清单（按 domain/severity）+ QC 报告（脱敏） | U2/U3/U4 | 🟨 | → ct-analysis/ct-tlf |
 | **U6 (可选) 双编程 reconciliation** | 两份独立产出 | 差异对比表 | U5 | 🟨 | — |
+| **U7 (可选) 监查支持 `--monitor-mode`** | 同上数据集（只读）+ 可选 SAE 报告日志 | SDV 核查队列 + SDR 九环节 + SAE 24h 时效 + LPLV（MN.001–MN.005） | U1 | 🟨 | → CRA 监查报告（不替代源数据核查本身） |
+| **U8 (可选) CDE 44 合规清单 `--cde44-checklist`** | 同上数据集（只读）+ 可选 audit_trail.json | E4 设备元数据存在性 + E8 审计侧车完整性 / 周期评审异常检出（cde44_checklist.csv/json/md） | U1 | 🟨 | → 检查前合规自证（GAP/WARNING 人工评审闭环） |
 
 ## 设计要点
 
 - **U3 优先包装 CORE（cdisc-rules-engine）**：行业验证的一致性规则引擎；R 侧 `sdtmchecks` 补 SDTM 域特定规则。
 - **规则来源**：内置通用规则 + P21 社区子集；允许用户 `--rules` 导入申办方自定义 SOP 规则文件。
-- **U5 报告脱敏**：默认仅留 USUBJID 伪名，隐藏直接标识符（C 档强制）。
+- **U5 报告脱敏**：默认仅留 USUBJID 伪名，隐藏直接标识符（B 档强制）。
 
 ## 开放问题
 
-- 是否内置 P21 规则子集（需注意许可）？
-- 中英受控术语（CT）版本如何本地内置（C 档不检索，必须本地术语表）。
+- P21 规则映射：ct-base 已落地 Pinnacle 21 公开校验规则全集 1770 条（`ct-base/references/pinnacle21_validation_rules/`），本技能经 `references/p21_rule_map.json` 建立 DC → P21 rule ID 出处映射，issue 输出可带 P21 / CORE 编号。
+- 中英受控术语（CT）版本如何本地内置（B 档不检索，必须本地术语表）。
 - 双编程 reconciliation（U6）默认开启还是按需？

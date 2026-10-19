@@ -22,8 +22,16 @@ adapters/coze_project/
 **/refiner_contract.md
 **/coze_system_prompt_v*.md
 **/ops.md
-tests/
+tests/out/
+tests/results/
+tests/*_run/
+tests/fixtures/
 scripts/tests/
+
+# ── publish_inject 注入件（ct-base 单一真相源，发布期重新注入；不入 git）──
+adapters/coze_kernel.py
+.ctbase_injected.json
+*.ctbase_bak_*
 
 # ── 补齐双份 ignore 差异项（2026-08-29）──
 *.py[cod]
