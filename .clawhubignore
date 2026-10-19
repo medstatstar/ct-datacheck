@@ -34,6 +34,9 @@ adapters/coze_kernel.py
 .ctbase_injected.json
 *.ctbase_bak_*
 
+# ── 工作台内部资产（§16.12：整目录不进发布包）──
+workbench/
+
 # ── 补齐双份 ignore 差异项（2026-08-29）──
 *.py[cod]
 *.swp
