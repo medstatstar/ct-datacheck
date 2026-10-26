@@ -1,5 +1,25 @@
 # CHANGELOG · ct-datacheck
 
+## 0.6.1 — 2026-10-26 · §22.22 DVP 自动测试闭环 + §22.27 ML 质控（规划层）
+
+- **§22.22 P0·g DVP 驱动的逻辑核查自动测试闭环**（SKILL.md §9）：DVP→逻辑核查→测试用例→自动测试；规划态——用例生成+执行↓≥60%、人工↓≥50%、DVP 覆盖率≥95%（太美 iDM 2026-10-22）。
+- **§22.27 P2·b ML 数据质量监测增强信号检测**：规划态——ML 异常模式识别补充确定性规则，监测中心效应/数据漂移/系统性录入错误；须预定义假阳性率上限、警报阈值、升级路径（NCI/Zenodo 2026-10-18）。
+- **版本同步**：SKILL.md `version: 0.6.0` → `0.6.1`。
+
+## 仅工作台（不进发布包）· 2026-10-23 工作台 UI 规范对齐整改
+
+> 范围：仅 `workbench/`（§16.12 内部资产，整目录排除出发布包）；引擎 / scripts / tests / adapters 零改动，技能版本号不变（仍 v0.6.0，工作台展示版本同步取 `workbench.config.json` version）。
+> 依据：ct-base `references/workbench_ui.md`（§4.5 字号令牌 / §5.2 顶栏控件基线 2026-10-23 修订 / §5.6.3 细节 / §7.2 传输 / §13.1 元数据）；验证 = `_wb_audit.py` 机检 + Playwright 无头浏览器。
+
+- **A 字号令牌化**：index.html 内联样式 28 处裸 `font-size:<px>` 全部替换为 `var(--wb-fs-*)`（16→lg；20/21→xl；14→sm；11/11.5→2xs；12/12.5/12.8/13/13.5→xs；含 1 处行内 style）；唯一保留裸值为 `@media (max-width:768px)` 内 `input,select,textarea{font-size:16px}`——iOS 聚焦自动放大页面的功能性特例（非排版梯度），带中文注释并按规范置于媒体块首行。
+- **B 七档令牌定义**：`tokens.css` `:root` 补全 `--wb-fs-2xl/xl/lg/base/sm/xs/2xs`（24/21/16/15/14/13/11px），注释口径与 ct-registry 参考实现一致。
+- **C 顶栏按钮基线**：`header.top` 更名为 `.wb-topbar`；语言钮改类选择器 `.wb-lang` 并设 `min-height:34px; padding:6px 11px; font-size:var(--wb-fs-sm)`；新增 `.wb-topbar .wb-btn` 家族基线规则（内容区全局 `.wb-btn` 40px/8px 12px 不动，状态 pill 33px 不动）；补 `.wb-lang:focus` / `.wb-topbar .wb-btn:focus` 品牌光环。
+- **D 页脚**：定为「ct-datacheck 工作台 v0.6.0 · 基于ct系列技能统一框架构建」；i18n 字典 `footerMeta` 中英同步（en: built on the ct-series unified skill framework）。
+- **E logo-box / F 聚焦光环 / K favicon / L 窄屏 ≥44px**：基线已合规，维持不动；**G 视图淡入**关键帧对齐家族规范（`wbFade` 起始 opacity 0 + `.18s ease`）。
+- **H bug 图标：N/A**——本页为纯静态只读展示页，无反馈/bug 按钮；按牵头规格标注 N/A（补反馈钮需配套两段式弹窗 JS，超出本次「只做 CSS/HTML 整改」范围；后续如补，参考 ct-registry `#wb-bug` 与规范气泡路径 `M4 4h16v12H7l-3 3V4Z`）。
+- **I gzip / J app.config.json：N/A**——静态页无 server.py / app.config.json / publish-kit。
+- **验证**：`_wb_audit.py ct-datacheck` 由 A/B/C/D/H FAIL → 除 N/A（H/I/J）外全 OK；Playwright 无头加载 console/pageerror 为零，顶栏语言钮实测高 34px、页脚中英双语渲染正确，视图切换 / 语言切换 / 规则表渲染（32 行）冒烟通过；临时截图验证后已删除。
+
 ## 0.6.0 (2026-10-19) · AI 资产治理落地 + P21 映射 + CDE 44 E4/E8 清单 + 黄金夹具回归
 
 > 依据 ct-base 登记项推进：§22 AI 生成资产治理（LINEAGE / 诚实分类 / ALCOA+ 审计）、Pinnacle 21 映射、CDE 44 号（2026）E4/E8 承接条目、CDISCPilot01 黄金夹具。均为增量兼容：DC.001–DC.110 判定逻辑不变，新增溯源与合规维度。

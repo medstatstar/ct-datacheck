@@ -3,7 +3,7 @@ slug: ct-datacheck
 displayName: Clinical Trial Data QC / 临床试验数据质控专家
 name: ct-datacheck
 cn_name: 临床试验数据质控专家
-version: 0.6.0
+version: 0.6.1
 required_commands: [python]
 summary: 在本地读取申办方保密数据集（SDTM/ADaM/raw），执行编辑检查、一致性/合理性核查与 CDISC 合规校验，产出带规则编号的 issue 清单与 QC 报告；另设 CRA 面向监查支持模式（SDV 清单/SDR 九环节/SAE 24h 时效/LPLV）与 CDE 44 号（2026）E4/E8 合规核查清单（设备来源域元数据存在性/审计追踪周期评审）。数据零出域。
 license: MIT
