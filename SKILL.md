@@ -193,6 +193,8 @@ python scripts/datacheck_build.py --data data/sdtm --cde44-checklist --audit out
 | §22.3 诚实分类 | data_bug / gap / harness | 🟢 已落地——每条 finding 带 `finding_class`（确定性规则默认 data_bug；IQR/z-score/临床范围等启发式标 gap；harness 类由运行级审计事件承载，不预置规则） |
 | §22.1 HITL 闸门 | 独立 AI 复核 + 人工 | 🟢 已部分——§4 已有独立 AI 复核 + Metadata Curator human-in-the-loop |
 | §22.5 ALCOA+ 审计 | basis + processDefinitionVersion | 🟢 已落地——`audit_trail.json` 按 `audit_event.schema.json` 追加事件（basis/basisRef/processDefinitionVersion/输入 sha256 快照/controlMode=CM0），测试断言 schema 必填字段与非越界字段 |
+| §22.22 DVP 自动测试闭环 | DVP→逻辑核查→测试用例→自动测试 | 🟡 规划——DVP 解析与逻辑核查生成已覆盖；🔴 须补自动测试用例生成 + EDC 自动执行 + 测试报告生成闭环（目标：用例生成+执行↓≥60%、人工↓≥50%、DVP 覆盖率≥95%）|
+| §22.27 ML 数据质控增强 | ML 异常模式识别补充确定性规则 | 🔴 规划——部署 ML 监测识别中心效应/数据漂移/系统性录入错误（精神/慢病 RCT 优先）；须预定义假阳性率上限、警报阈值、升级路径|
 | §22.6 Control Mode | CM0–CM4 | 🟢 确定性校验步骤按 §22.6 默认 CM0（audit 事件 controlMode 字段） |
 
 **红线**：QC 失败项不得静默；确定性校验（同输入同输出）是底线（§22.7）。
