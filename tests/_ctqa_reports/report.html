@@ -1,0 +1,471 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>ct-datacheck · ctqa 测试报告</title><style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+color:#12324e;background:linear-gradient(180deg,#f6f9fc,#eef4fa)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:23px;margin:0 0 4px}
+.sub{color:#6b8299;font-size:13px;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px;margin:18px 0}
+.card{background:#fff;border:1px solid #dbe6f0;border-radius:12px;padding:13px 15px;
+box-shadow:0 1px 3px rgba(16,42,67,.06)}
+.card .n{font-size:25px;font-weight:800;line-height:1.2}
+.card .l{font-size:12px;color:#6b8299}
+.verdict{display:inline-block;padding:3px 12px;border-radius:20px;font-weight:800;font-size:13px}
+.suite{margin-bottom:24px}
+.suite>h2{font-size:15px;margin:20px 0 8px;padding-left:10px;border-left:4px solid #1c6dd0}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #dbe6f0;
+border-radius:10px;overflow:hidden}
+th,td{border-bottom:1px solid #eaf0f6;padding:8px 10px;text-align:left;font-size:13px;vertical-align:top}
+th{background:#f2f7fc;font-weight:700;color:#40556b}
+.tag{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.pass{background:#d7f5e6;color:#0d6b3f}.fail{background:#fbdcdc;color:#a02020}
+.warn{background:#fdf0d6;color:#8a5a08}.skip{background:#e8eef4;color:#5b7286}
+.error{background:#f3d5f0;color:#7a1a70}
+.sev{display:inline-block;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:800;color:#fff}
+.P0{background:#b91c1c}.P1{background:#d97706}.P2{background:#0369a1}.P3{background:#64748b}
+.detail{color:#5b7286;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;
+white-space:pre-wrap;word-break:break-all}
+.loc{color:#1c6dd0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px}
+.sug{color:#0d6b3f;font-size:12px}
+</style></head><body><div class="wrap">
+<h1>ct-datacheck · 自动化测试报告</h1>
+<div class="sub">生成于 2026-11-13 12:39:37 · 耗时 79.6s · 配置 C:\Users\Wintone\.workbuddy\skills\ct-datacheck\ctqa.config.json</div>
+<div style="margin:6px 0 14px"><span class="verdict" style="background:#a020201a;color:#a02020">
+红灯 · 禁止交付</span></div>
+<div class="cards">
+<div class="card"><div class="n" style="color:#0d6b3f">416</div><div class="l">通过</div></div>
+<div class="card"><div class="n" style="color:#a02020">1</div><div class="l">失败</div></div>
+<div class="card"><div class="n" style="color:#8a5a08">1</div><div class="l">告警</div></div>
+<div class="card"><div class="n" style="color:#5b7286">1</div><div class="l">跳过</div></div>
+<div class="card"><div class="n" style="color:#7a1a70">0</div><div class="l">用例异常</div></div>
+<div class="card"><div class="n">419</div><div class="l">用例总数</div></div>
+</div>
+<div class="suite"><h2>静态结构与契约 <span style="font-weight:400;color:#6b8299;font-size:12px">[W0] 79418 ms · PASS 13 / FAIL 1 / SKIP 0</span></h2><table><tr><th style="width:56px">结果</th><th style="width:76px">编号</th><th>用例</th><th style="width:48px">级别</th><th>详情 / 定位 / 建议</th></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W0-001</td><td>工作台入口存在且非空</td><td></td><td><div class="detail">仅 46860 字节</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W0-002</td><td>外链资源无 404</td><td></td><td><div class="detail">1 个资源齐备</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W0-003</td><td>id 唯一性</td><td></td><td><div class="detail">22 个 id</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W0-004</td><td>i18n zh/en 键对齐</td><td></td><td><div class="detail">zh 48 / en 48 键</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W0-005</td><td>无硬编码凭据</td><td></td><td><div class="detail">未发现</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W0-006</td><td>无裸 px 字号</td><td></td><td><div class="detail">全部走令牌</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W0-007</td><td>CSS 变量在 tokens.css 中有定义</td><td></td><td><div class="detail">52 个 --wb-* 变量齐确定义在 tokens.css</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W0-008</td><td>内联处理器函数已定义</td><td></td><td><div class="detail">3 个处理器齐备</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W0-009</td><td>wbSmokeCheck 挂载点齐备</td><td></td><td><div class="detail">未使用 wbSmokeCheck（可选能力，跳过）</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W0-010</td><td>tokens.css 外链</td><td></td><td><div class="detail">外链 [&#x27;tokens.css&#x27;]</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div></td></tr>
+<tr><td><span class="tag warn">WARN</span></td><td>W0-011</td><td>页面含内联 &lt;style&gt; 块</td><td></td><td><div class="detail">共 1 处；页面私有样式可内联，但 tokens.css / wb-list.css 必须外链</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W0-012</td><td>文件无 BOM</td><td></td><td><div class="detail">无 BOM</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W0-013</td><td>en 字典无中文残留</td><td></td><td><div class="detail">en 字典无中文</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W0-014</td><td>data-i18n 键引用有效性</td><td></td><td><div class="detail">52 个 data-i18n 键全部有效</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div></td></tr>
+<tr><td><span class="tag fail">FAIL</span></td><td>W0-015</td><td>JS 字符串无中文残留</td><td><span class="sev P1">P1</span></td><td><div class="detail">44 处静态 JS 字符串含中文（另有 4 处动态模板待复核）：L367 {&quot;id&quot;:&quot;CORE&quot;,&quot;name&quot;:&quot;CORE 规则引擎 CDISC 合规校验&quot;,&quot;sev&quot;:&quot; | L368 {&quot;id&quot;:&quot;DC.001&quot;,&quot;name&quot;:&quot;缺失值检查（必备变量缺失）&quot;,&quot;sev&quot;:&quot;Error | L369 {&quot;id&quot;:&quot;DC.002&quot;,&quot;name&quot;:&quot;唯一性检查（主键 / (USUBJID,SEQ) 唯一 | L370 {&quot;id&quot;:&quot;DC.003&quot;,&quot;name&quot;:&quot;范围检查（数值超出合理区间）&quot;,&quot;sev&quot;:&quot;Erro | L371 {&quot;id&quot;:&quot;DC.004&quot;,&quot;name&quot;:&quot;逻辑一致性（结束日期 ≥ 开始日期）&quot;,&quot;sev&quot;:&quot;</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div><div class="sug">-> 这些字符串不会被 T() 替换，英文界面下会原样显示。改为 I18N 键；若属日志/词表/有意设计，加入 config.static.cjk_allow</div></td></tr>
+</table></div>
+<div class="suite"><h2>静态代码分析 <span style="font-weight:400;color:#6b8299;font-size:12px">[W1] 79295 ms · PASS 6 / FAIL 0 / SKIP 0</span></h2><table><tr><th style="width:56px">结果</th><th style="width:76px">编号</th><th>用例</th><th style="width:48px">级别</th><th>详情 / 定位 / 建议</th></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-001</td><td>语法检查全部通过</td><td></td><td><div class="detail">4 Python + 4 JS 文件</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-002</td><td>i18n 用到的 key 都在 zh 表内</td><td></td><td><div class="detail">28 个使用 key 齐备</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-003</td><td>i18n zh/en 覆盖一致</td><td></td><td><div class="detail">zh 28 / en 28 键一致</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-004</td><td>DOM id 引用均有定义</td><td></td><td><div class="detail">已引用 13 个</div><div class="loc">C:\Users\Wintone\.workbuddy\skills\ct-datacheck\workbench\index.html</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-005</td><td>后端事件均被前端接收</td><td></td><td><div class="detail">后端传输层 0 / 前端传输层 0</div></td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-006</td><td>前端事件分支均可达</td><td></td><td><div class="detail">前端业务层 0 / CLI 业务 0</div></td></tr>
+</table></div>
+<div class="suite"><h2>规则引擎 / Monitor / Checklist / 引擎 API / 出处分辨 / Coze 后端（pytest 逐条） <span style="font-weight:400;color:#6b8299;font-size:12px">[W1] 77883 ms · PASS 397 / FAIL 0 / SKIP 0</span></h2><table><tr><th style="width:56px">结果</th><th style="width:76px">编号</th><th>用例</th><th style="width:48px">级别</th><th>详情 / 定位 / 建议</th></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-001</td><td>test_checklist.TestE4Metadata::test_custom_domains_and_regex</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-002</td><td>test_checklist.TestE4Metadata::test_empty_records_not_pass</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-003</td><td>test_checklist.TestE4Metadata::test_gap_when_no_metadata_var</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-004</td><td>test_checklist.TestE4Metadata::test_na_when_domain_absent</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-005</td><td>test_checklist.TestE4Metadata::test_pass_when_metadata_var_present</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-006</td><td>test_checklist.TestE8AuditTrail::test_gap_on_duplicate_event_id</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-007</td><td>test_checklist.TestE8AuditTrail::test_gap_on_missing_field</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-008</td><td>test_checklist.TestE8AuditTrail::test_pass_when_complete_and_unique</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-009</td><td>test_checklist.TestE8AuditTrail::test_unavailable_when_none</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-010</td><td>test_checklist.TestE8PeriodicReview::test_no_warning_when_ratio_high_but_abs_small</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-011</td><td>test_checklist.TestE8PeriodicReview::test_no_warning_when_zero_prev</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-012</td><td>test_checklist.TestE8PeriodicReview::test_pass_stable_trend</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-013</td><td>test_checklist.TestE8PeriodicReview::test_unavailable_no_events</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-014</td><td>test_checklist.TestE8PeriodicReview::test_unavailable_single_run</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-015</td><td>test_checklist.TestE8PeriodicReview::test_warning_on_spike</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-016</td><td>test_checklist.TestRunChecklist::test_status_distribution</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-017</td><td>test_checklist.TestCli::test_cli_exit_1_on_gap</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-018</td><td>test_checklist.TestCli::test_cli_preview_writes_nothing</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-019</td><td>test_checklist.TestCli::test_cli_requires_data</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-020</td><td>test_checklist.TestCli::test_cli_writes_three_artifacts</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-021</td><td>test_checklist.TestCli::test_main_delegation_writes_cde44_and_audit</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-022</td><td>test_checklist.TestCli::test_markdown_has_summary_and_table</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-023</td><td>test_core_rules.TestCore001DomainVar::test_domain_var_value_mismatched_not_checked</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-024</td><td>test_core_rules.TestCore001DomainVar::test_normal_domain_blank_domain_fires</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-025</td><td>test_core_rules.TestCore001DomainVar::test_normal_domain_clean</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-026</td><td>test_core_rules.TestCore001DomainVar::test_supp_domain_blank_rdomain_fires</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-027</td><td>test_core_rules.TestCore001DomainVar::test_supp_domain_with_rdomain_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-028</td><td>test_core_rules.TestCore002KeyUniqueness::test_dm_handled_by_dc002</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-029</td><td>test_core_rules.TestCore002KeyUniqueness::test_domain_without_seq_skipped</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-030</td><td>test_core_rules.TestCore002KeyUniqueness::test_duplicate_key_pair_fires</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-031</td><td>test_core_rules.TestCore002KeyUniqueness::test_event_domain_multiple_records_same_subject_ok</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-032</td><td>test_core_rules.TestCore002KeyUniqueness::test_rules_registry_intact</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-033</td><td>test_core_rules.TestCore002KeyUniqueness::test_supp_duplicate_full_key_fires</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-034</td><td>test_core_rules.TestCore002KeyUniqueness::test_supp_full_key_distinct_qnam_ok</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-035</td><td>test_coze_client.TestEnvelopeContract::test_account_billing_injected_only_when_present</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-036</td><td>test_coze_client.TestEnvelopeContract::test_actions_same_source_as_engine_api</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-037</td><td>test_coze_client.TestEnvelopeContract::test_build_envelope_locale</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-038</td><td>test_coze_client.TestEnvelopeContract::test_build_envelope_six_fields</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-039</td><td>test_coze_client.TestEnvelopeContract::test_build_envelope_unknown_action</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-040</td><td>test_coze_client.TestKernelDelegation::test_assess_contract_drift_heal</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-041</td><td>test_coze_client.TestKernelDelegation::test_query_origin_delegated</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-042</td><td>test_coze_client.TestKernelDelegation::test_rate_limit_env_zero_skips_sleep</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-043</td><td>test_coze_client.TestKernelDelegation::test_sanitize_no_mutation</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-044</td><td>test_coze_client.TestKernelDelegation::test_sanitize_strips_pii</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-045</td><td>test_coze_client.TestKernelDelegation::test_skill_version_from_skill_md</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-046</td><td>test_coze_client.TestRunStates::test_authorized_then_unreachable_is_error_state</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-047</td><td>test_coze_client.TestRunStates::test_blocked_fail_closed_when_kernel_missing</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-048</td><td>test_coze_client.TestRunStates::test_blocked_state_no_authorization</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-049</td><td>test_coze_client.TestRunStates::test_data_boundary_in_meta_every_state</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-050</td><td>test_coze_client.TestRunStates::test_mock_all_actions</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-051</td><td>test_coze_client.TestRunStates::test_mock_state</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-052</td><td>test_coze_client.TestRunStates::test_no_token_or_payload_leak_in_error</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-053</td><td>test_coze_client.TestRunStates::test_unconfigured_state</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-054</td><td>test_coze_client.TestModuleHelpers::test_coze_available_states</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-055</td><td>test_coze_client.TestModuleHelpers::test_family_endpoint_doc</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-056</td><td>test_coze_client.TestModuleHelpers::test_get_backend_singleton</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-057</td><td>test_coze_client.TestModuleHelpers::test_run_local_passthrough</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-058</td><td>test_coze_client.TestKernelAbsentDegradation::test_kernel_importable</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-059</td><td>test_coze_client.TestFailClosedNoKernel::test_blocked_when_kernel_missing</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-060</td><td>test_coze_client.TestFailClosedNoKernel::test_build_envelope_still_ok</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-061</td><td>test_coze_client.TestFailClosedNoKernel::test_mock_still_works</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-062</td><td>test_coze_client.TestFailClosedNoKernel::test_query_origin_fallback</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-063</td><td>test_coze_client.TestFailClosedNoKernel::test_sanitize_passthrough</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-064</td><td>test_coze_client.TestFailClosedNoKernel::test_skill_version_fallback</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-065</td><td>test_coze_client.TestFailClosedNoKernel::test_unconfigured_still_unconfigured</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-066</td><td>test_datacheck.TestDc001Missing::test_clean_no_issue</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-067</td><td>test_datacheck.TestDc001Missing::test_missing_required_fires</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-068</td><td>test_datacheck.TestDc002Uniqueness::test_dup_seq</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-069</td><td>test_datacheck.TestDc002Uniqueness::test_dup_usubjid</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-070</td><td>test_datacheck.TestDc002Uniqueness::test_unique_ok</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-071</td><td>test_datacheck.TestDc003Range::test_age_in_range</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-072</td><td>test_datacheck.TestDc003Range::test_age_out_of_range</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-073</td><td>test_datacheck.TestDc004Logic::test_end_after_start_ok</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-074</td><td>test_datacheck.TestDc004Logic::test_end_before_start</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-075</td><td>test_datacheck.TestDc005Date::test_invalid_date</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-076</td><td>test_datacheck.TestDc005Date::test_valid_partial_date</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-077</td><td>test_datacheck.TestDc006Referential::test_orphan_subject</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-078</td><td>test_datacheck.TestDc006Referential::test_present_ok</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-079</td><td>test_datacheck.TestDc007CT::test_aesev_violation</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-080</td><td>test_datacheck.TestDc007CT::test_sex_violation</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-081</td><td>test_datacheck.TestDc007CT::test_valid_ct_ok</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-082</td><td>test_datacheck.TestRunChecks::test_all_rules_on_dirty_data</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-083</td><td>test_datacheck.TestRunChecks::test_clean_dataset_zero_issues</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-084</td><td>test_datacheck.TestRunChecks::test_rule_ids_filter</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-085</td><td>test_datacheck.TestHelpers::test_is_valid_date</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-086</td><td>test_datacheck.TestHelpers::test_norm_date</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-087</td><td>test_datacheck.TestHelpers::test_rule_registry</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-088</td><td>test_datacheck.TestEndToEnd::test_cli_style_run</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-089</td><td>test_datacheck.TestCrossHelpers::test_cmp_partial_precision_aware</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-090</td><td>test_datacheck.TestCrossHelpers::test_col_present</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-091</td><td>test_datacheck.TestCrossHelpers::test_date_precision</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-092</td><td>test_datacheck.TestCrossHelpers::test_death_index_and_date</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-093</td><td>test_datacheck.TestCrossHelpers::test_disposition_index</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-094</td><td>test_datacheck.TestCrossHelpers::test_exposure_index</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-095</td><td>test_datacheck.TestDc101DeathFlag::test_clean_no_issue</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-096</td><td>test_datacheck.TestDc101DeathFlag::test_dm_dead_but_no_ae_no_ds_evidence</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-097</td><td>test_datacheck.TestDc101DeathFlag::test_ds_death_but_dthfl_not_y</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-098</td><td>test_datacheck.TestDc101DeathFlag::test_fatal_ae_but_dthfl_not_y</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-099</td><td>test_datacheck.TestDc101DeathFlag::test_missing_dthfl_column_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-100</td><td>test_datacheck.TestDc102DeathDate::test_ae_date_mismatch</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-101</td><td>test_datacheck.TestDc102DeathDate::test_clean_no_issue</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-102</td><td>test_datacheck.TestDc102DeathDate::test_dm_ds_date_mismatch</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-103</td><td>test_datacheck.TestDc102DeathDate::test_partial_date_not_flagged</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-104</td><td>test_datacheck.TestDc103AeDates::test_ae_after_death</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-105</td><td>test_datacheck.TestDc103AeDates::test_ae_start_before_reference</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-106</td><td>test_datacheck.TestDc103AeDates::test_aeendtc_before_aestdtc</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-107</td><td>test_datacheck.TestDc103AeDates::test_clean_no_issue</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-108</td><td>test_datacheck.TestDc103AeDates::test_partial_dates_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-109</td><td>test_datacheck.TestDc104PostDeath::test_clean_no_issue</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-110</td><td>test_datacheck.TestDc104PostDeath::test_dosing_after_death</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-111</td><td>test_datacheck.TestDc104PostDeath::test_lab_after_death</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-112</td><td>test_datacheck.TestDc104PostDeath::test_no_death_no_issue</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-113</td><td>test_datacheck.TestDc105ExDose::test_clean_no_issue</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-114</td><td>test_datacheck.TestDc105ExDose::test_missing_dose_value</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-115</td><td>test_datacheck.TestDc105ExDose::test_missing_unit</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-116</td><td>test_datacheck.TestDc105ExDose::test_no_exdose_column_skipped</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-117</td><td>test_datacheck.TestDc105ExDose::test_non_numeric_dose</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-118</td><td>test_datacheck.TestDc105ExDose::test_not_occurred_but_positive_dose</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-119</td><td>test_datacheck.TestDc105ExDose::test_not_occurred_zero_dose_ok</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-120</td><td>test_datacheck.TestDc105ExDose::test_range_override_via_cfg</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-121</td><td>test_datacheck.TestDc105ExDose::test_zero_dose_while_dosed</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-122</td><td>test_datacheck.TestDc106ExDisposition::test_clean_no_issue</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-123</td><td>test_datacheck.TestDc106ExDisposition::test_dosing_after_reference_end</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-124</td><td>test_datacheck.TestDc106ExDisposition::test_dosing_after_study_termination</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-125</td><td>test_datacheck.TestDc106ExDisposition::test_screen_failure_with_dosing</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-126</td><td>test_datacheck.TestDc106ExDisposition::test_treated_arm_without_exposure</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-127</td><td>test_datacheck.TestDc107DsAeDiscontinuation::test_death_disposition_is_compatible</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-128</td><td>test_datacheck.TestDc107DsAeDiscontinuation::test_ds_ae_discontinuation_without_ae_record</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-129</td><td>test_datacheck.TestDc107DsAeDiscontinuation::test_ds_ae_discontinuation_without_aeacn</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-130</td><td>test_datacheck.TestDc107DsAeDiscontinuation::test_no_ds_domain_skipped</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-131</td><td>test_datacheck.TestDc107DsAeDiscontinuation::test_withdrawn_but_unrelated_disposition</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-132</td><td>test_datacheck.TestDc107DsAeDiscontinuation::test_withdrawn_without_disposition</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-133</td><td>test_datacheck.TestDc108DsDisposition::test_clean_no_issue</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-134</td><td>test_datacheck.TestDc108DsDisposition::test_completed_and_death_conflict</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-135</td><td>test_datacheck.TestDc108DsDisposition::test_disposition_before_reference_start</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-136</td><td>test_datacheck.TestDc108DsDisposition::test_multiple_terminal_dispositions</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-137</td><td>test_datacheck.TestDc108DsDisposition::test_subject_without_disposition</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-138</td><td>test_datacheck.TestDc109DmRefVsEx::test_blank_reference_with_exposure</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-139</td><td>test_datacheck.TestDc109DmRefVsEx::test_clean_no_issue</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-140</td><td>test_datacheck.TestDc109DmRefVsEx::test_falls_back_to_rfstdtc_when_no_rfx</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-141</td><td>test_datacheck.TestDc109DmRefVsEx::test_rfxendtc_mismatch</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-142</td><td>test_datacheck.TestDc109DmRefVsEx::test_rfxstdtc_mismatch</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-143</td><td>test_datacheck.TestDc110SaeFlags::test_aesdth_y_but_outcome_not_fatal</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-144</td><td>test_datacheck.TestDc110SaeFlags::test_clean_no_issue</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-145</td><td>test_datacheck.TestDc110SaeFlags::test_fatal_but_not_serious</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-146</td><td>test_datacheck.TestDc110SaeFlags::test_no_criteria_columns_skipped</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-147</td><td>test_datacheck.TestDc110SaeFlags::test_nonserious_with_criteria_y</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-148</td><td>test_datacheck.TestDc110SaeFlags::test_serious_without_criteria</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-149</td><td>test_datacheck.TestCrossDomainIntegration::test_all_issues_have_severity_and_rule_id</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-150</td><td>test_datacheck.TestCrossDomainIntegration::test_clean_full_study_zero_issues</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-151</td><td>test_datacheck.TestCrossDomainIntegration::test_cross_cfg_defaults_have_expected_keys</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-152</td><td>test_datacheck.TestCrossDomainIntegration::test_cross_cfg_override_end_to_end</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-153</td><td>test_datacheck.TestCrossDomainIntegration::test_cross_rules_isolated_run</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-154</td><td>test_datacheck.TestCrossDomainIntegration::test_dirty_study_hits_expected_rules</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-155</td><td>test_datacheck.TestCrossDomainIntegration::test_missing_domains_no_crash_no_noise</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-156</td><td>test_datacheck.TestCrossDomainIntegration::test_rule_sets_partition</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-157</td><td>test_datacheck.TestCrossDomainIntegration::test_single_domain_rules_unchanged</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-158</td><td>test_datacheck.TestCrossDomainCli::test_cli_rule_set_cross</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-159</td><td>test_dc_a_route.TestRegistryWiring::test_new_rules_registered</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-160</td><td>test_dc_a_route.TestRegistryWiring::test_no_adam_or_sdtm_semantic_ids</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-161</td><td>test_dc_a_route.TestRegistryWiring::test_quality_rule_set</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-162</td><td>test_dc_a_route.TestDC111PostDeathCM::test_cm_after_death</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-163</td><td>test_dc_a_route.TestDC111PostDeathCM::test_cm_before_death_not_flagged</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-164</td><td>test_dc_a_route.TestDC111PostDeathCM::test_partial_date_not_comparable_no_hit</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-165</td><td>test_dc_a_route.TestDC112PostDeathSV::test_sv_after_death</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-166</td><td>test_dc_a_route.TestDC112PostDeathSV::test_sv_before_death_clean</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-167</td><td>test_dc_a_route.TestDC113AEPreExposure::test_ae_before_first_dose</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-168</td><td>test_dc_a_route.TestDC113AEPreExposure::test_ae_on_or_after_dose_clean</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-169</td><td>test_dc_a_route.TestDC113AEPreExposure::test_no_exposure_no_hit</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-170</td><td>test_dc_a_route.TestDC201EmptyDataset::test_all_blank_rows</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-171</td><td>test_dc_a_route.TestDC201EmptyDataset::test_clean</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-172</td><td>test_dc_a_route.TestDC201EmptyDataset::test_empty_domain</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-173</td><td>test_dc_a_route.TestDC202InvalidChars::test_clean</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-174</td><td>test_dc_a_route.TestDC202InvalidChars::test_fullwidth_digits</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-175</td><td>test_dc_a_route.TestDC202InvalidChars::test_zero_width_char</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-176</td><td>test_dc_a_route.TestDC203NumericPrecision::test_cfg_override</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-177</td><td>test_dc_a_route.TestDC203NumericPrecision::test_excess_decimals</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-178</td><td>test_dc_a_route.TestDC203NumericPrecision::test_integers_and_short_decimals_clean</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-179</td><td>test_dc_a_route.TestCleanRunsQuietOnNewFamily::test_quality_rule_set_zero_issues</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-180</td><td>test_dc_coze_routing.TestEnvelopeContract::test_sdtm_route_response_shape</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-181</td><td>test_dc_coze_routing.TestEnvelopeContract::test_adam_route_response_shape</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-182</td><td>test_dc_coze_routing.TestEnvelopeContract::test_default_skill_is_sdtm_legacy</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-183</td><td>test_dc_coze_routing.TestEnvelopeContract::test_unknown_skill_rejected</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-184</td><td>test_dc_coze_routing.TestDatacheckRoute::test_datacheck_is_routed</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-185</td><td>test_dc_coze_routing.TestDatacheckRoute::test_list_rules_shape</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-186</td><td>test_dc_coze_routing.TestDatacheckRoute::test_six_actions_dispatch[run_checks-params0]</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-187</td><td>test_dc_coze_routing.TestDatacheckRoute::test_six_actions_dispatch[run_monitor-params1]</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-188</td><td>test_dc_coze_routing.TestDatacheckRoute::test_six_actions_dispatch[run_cde44_checklist-params2]</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-189</td><td>test_dc_coze_routing.TestDatacheckRoute::test_six_actions_dispatch[structure_check-params3]</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-190</td><td>test_dc_coze_routing.TestDatacheckRoute::test_six_actions_dispatch[list_rules-params4]</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-191</td><td>test_dc_coze_routing.TestDatacheckRoute::test_six_actions_dispatch[ruleset_digest-params5]</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-192</td><td>test_dc_coze_routing.TestDatacheckRoute::test_run_checks_real_findings</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-193</td><td>test_dc_coze_routing.TestDatacheckRoute::test_unknown_action_rejected</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-194</td><td>test_dc_coze_routing.TestDatacheckRoute::test_missing_closure_fails_loudly</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-195</td><td>test_dc_coze_routing.TestDatacheckRoute::test_engine_closure_in_sync</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-196</td><td>test_dc_cross_rules.TestDC101DeathFlagConsistency::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-197</td><td>test_dc_cross_rules.TestDC101DeathFlagConsistency::test_trigger_fatal_ae_without_dm_flag</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-198</td><td>test_dc_cross_rules.TestDC102DeathDateConsistency::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-199</td><td>test_dc_cross_rules.TestDC102DeathDateConsistency::test_partial_year_equal_not_mismatch</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-200</td><td>test_dc_cross_rules.TestDC102DeathDateConsistency::test_trigger_date_mismatch</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-201</td><td>test_dc_cross_rules.TestDC103AEDateConsistency::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-202</td><td>test_dc_cross_rules.TestDC103AEDateConsistency::test_trigger_ae_after_death</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-203</td><td>test_dc_cross_rules.TestDC103AEDateConsistency::test_trigger_ae_end_before_start</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-204</td><td>test_dc_cross_rules.TestDC104PostDeathRecords::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-205</td><td>test_dc_cross_rules.TestDC104PostDeathRecords::test_trigger_ex_after_death</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-206</td><td>test_dc_cross_rules.TestDC105ExDose::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-207</td><td>test_dc_cross_rules.TestDC105ExDose::test_trigger_dose_exceed_range_warning</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-208</td><td>test_dc_cross_rules.TestDC105ExDose::test_trigger_dosed_zero</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-209</td><td>test_dc_cross_rules.TestDC105ExDose::test_trigger_non_numeric_dose</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-210</td><td>test_dc_cross_rules.TestDC106ExDisposition::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-211</td><td>test_dc_cross_rules.TestDC106ExDisposition::test_trigger_last_dose_after_terminal</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-212</td><td>test_dc_cross_rules.TestDC106ExDisposition::test_trigger_untreated_arm_with_dose</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-213</td><td>test_dc_cross_rules.TestDC107DsAeDiscontinuation::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-214</td><td>test_dc_cross_rules.TestDC107DsAeDiscontinuation::test_trigger_ds_ae_disc_without_ae</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-215</td><td>test_dc_cross_rules.TestDC107DsAeDiscontinuation::test_trigger_withdrawn_without_ds</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-216</td><td>test_dc_cross_rules.TestDC108DsDisposition::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-217</td><td>test_dc_cross_rules.TestDC108DsDisposition::test_trigger_completed_and_death</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-218</td><td>test_dc_cross_rules.TestDC108DsDisposition::test_trigger_no_ds_record</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-219</td><td>test_dc_cross_rules.TestDC109DmRefVsEx::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-220</td><td>test_dc_cross_rules.TestDC109DmRefVsEx::test_trigger_ref_mismatch</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-221</td><td>test_dc_cross_rules.TestDC109DmRefVsEx::test_trigger_ref_missing_with_exposure</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-222</td><td>test_dc_cross_rules.TestDC110SaeFlagConsistency::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-223</td><td>test_dc_cross_rules.TestDC110SaeFlagConsistency::test_trigger_fatal_without_ser</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-224</td><td>test_dc_cross_rules.TestDC110SaeFlagConsistency::test_trigger_ser_without_criteria</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-225</td><td>test_dc_cross_rules.TestCrossIndexHelpers::test_death_index_only_enrolled_with_evidence</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-226</td><td>test_dc_cross_rules.TestCrossIndexHelpers::test_disposition_index_terminal</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-227</td><td>test_dc_cross_rules.TestCrossIndexHelpers::test_exposure_index_first_last</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-228</td><td>test_dc_envelope_cfg.TestEnvelopeRunChecks::test_cross_rule_actually_triggered</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-229</td><td>test_dc_envelope_cfg.TestEnvelopeRunChecks::test_returns_ok_with_issues</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-230</td><td>test_dc_envelope_cfg.TestEnvelopeRunChecks::test_rule_set_cross</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-231</td><td>test_dc_envelope_cfg.TestEnvelopeRunChecks::test_rule_subset_only</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-232</td><td>test_dc_envelope_cfg.TestEnvelopeRunMonitor::test_ok_structure</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-233</td><td>test_dc_envelope_cfg.TestEnvelopeRunCde44::test_ok_counts</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-234</td><td>test_dc_envelope_cfg.TestEnvelopeMeta::test_list_rules_completeness</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-235</td><td>test_dc_envelope_cfg.TestEnvelopeMeta::test_ruleset_digest_stable</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-236</td><td>test_dc_envelope_cfg.TestEnvelopeErrorPaths::test_error_envelope_no_data_leak</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-237</td><td>test_dc_envelope_cfg.TestEnvelopeErrorPaths::test_invalid_cfg_type</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-238</td><td>test_dc_envelope_cfg.TestEnvelopeErrorPaths::test_invalid_rule_set</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-239</td><td>test_dc_envelope_cfg.TestEnvelopeErrorPaths::test_missing_datasets</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-240</td><td>test_dc_envelope_cfg.TestEnvelopeErrorPaths::test_unknown_action</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-241</td><td>test_dc_envelope_cfg.TestEnvelopeErrorPaths::test_unknown_rule_id</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-242</td><td>test_dc_envelope_cfg.TestCrossCfgOverride::test_ae_fatal_outcomes_override</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-243</td><td>test_dc_envelope_cfg.TestCrossCfgOverride::test_ex_dose_range_override</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-244</td><td>test_dc_monitor_checklist.TestMN001SaeTimeliness::test_breach_when_late</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-245</td><td>test_dc_monitor_checklist.TestMN001SaeTimeliness::test_clean_within_deadline</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-246</td><td>test_dc_monitor_checklist.TestMN001SaeTimeliness::test_run_monitor_includes_mn001</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-247</td><td>test_dc_monitor_checklist.TestMN001SaeTimeliness::test_unavailable_without_sae_log</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-248</td><td>test_dc_monitor_checklist.TestMN002SaeOnsetMissing::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-249</td><td>test_dc_monitor_checklist.TestMN002SaeOnsetMissing::test_trigger_missing_onset</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-250</td><td>test_dc_monitor_checklist.TestMN003Lplv::test_lplv_computed</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-251</td><td>test_dc_monitor_checklist.TestMN003Lplv::test_lplv_unavailable_without_dates</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-252</td><td>test_dc_monitor_checklist.TestMN003Lplv::test_run_monitor_includes_lplv</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-253</td><td>test_dc_monitor_checklist.TestMN004Sdv::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-254</td><td>test_dc_monitor_checklist.TestMN004Sdv::test_trigger_missing_sdv_field</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-255</td><td>test_dc_monitor_checklist.TestMN005Sdr::test_sdr_counts</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-256</td><td>test_dc_monitor_checklist.TestMN005Sdr::test_sdr_nine_stages</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-257</td><td>test_dc_monitor_checklist.TestC44E4Metadata::test_gap_when_no_metadata</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-258</td><td>test_dc_monitor_checklist.TestC44E4Metadata::test_na_when_domain_absent</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-259</td><td>test_dc_monitor_checklist.TestC44E4Metadata::test_pass_when_metadata_present</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-260</td><td>test_dc_monitor_checklist.TestC44E8AuditTrail::test_gap_with_missing_field</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-261</td><td>test_dc_monitor_checklist.TestC44E8AuditTrail::test_pass_with_complete_events</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-262</td><td>test_dc_monitor_checklist.TestC44E8AuditTrail::test_unavailable_without_audit</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-263</td><td>test_dc_monitor_checklist.TestC44E8PeriodicReview::test_pass_on_stable</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-264</td><td>test_dc_monitor_checklist.TestC44E8PeriodicReview::test_unavailable_with_single_run</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-265</td><td>test_dc_monitor_checklist.TestC44E8PeriodicReview::test_warning_on_anomaly_spike</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-266</td><td>test_dc_registry_integrity.TestWiredFunctionIdentity::test_dc010_018_wired_as_expected</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-267</td><td>test_dc_registry_integrity.TestWiredFunctionIdentity::test_severity_matches_provenance</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-268</td><td>test_dc_registry_integrity.TestStaleFunctionsAreDead::test_stale_functions_defined_but_unused</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-269</td><td>test_dc_registry_integrity.TestStaleFunctionsAreDead::test_stale_functions_not_wired</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-270</td><td>test_dc_registry_integrity.TestRuleProvenanceConsistency::test_provenance_exists_for_all_rules</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-271</td><td>test_dc_registry_integrity.TestRuleProvenanceConsistency::test_ruleset_digest_stable</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-272</td><td>test_dc_single_rules.TestCleanFixtureZeroFalsePositive::test_clean_covers_all_single_rules</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-273</td><td>test_dc_single_rules.TestCleanFixtureZeroFalsePositive::test_clean_zero_issues</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-274</td><td>test_dc_single_rules.TestDC001MissingRequired::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-275</td><td>test_dc_single_rules.TestDC001MissingRequired::test_trigger_missing_age</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-276</td><td>test_dc_single_rules.TestDC002Uniqueness::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-277</td><td>test_dc_single_rules.TestDC002Uniqueness::test_trigger_ae_seq_dup</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-278</td><td>test_dc_single_rules.TestDC002Uniqueness::test_trigger_dm_usubjid_dup</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-279</td><td>test_dc_single_rules.TestDC003Range::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-280</td><td>test_dc_single_rules.TestDC003Range::test_trigger_age_out_of_range</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-281</td><td>test_dc_single_rules.TestDC004LogicOrder::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-282</td><td>test_dc_single_rules.TestDC004LogicOrder::test_trigger_rfend_before_rfstd</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-283</td><td>test_dc_single_rules.TestDC005DateFormat::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-284</td><td>test_dc_single_rules.TestDC005DateFormat::test_trigger_invalid_date</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-285</td><td>test_dc_single_rules.TestDC006Referential::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-286</td><td>test_dc_single_rules.TestDC006Referential::test_trigger_orphan_subject</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-287</td><td>test_dc_single_rules.TestDC007CT::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-288</td><td>test_dc_single_rules.TestDC007CT::test_trigger_invalid_aeser</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-289</td><td>test_dc_single_rules.TestDC007CT::test_trigger_invalid_sex</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-290</td><td>test_dc_single_rules.TestDC008ZeroVariance::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-291</td><td>test_dc_single_rules.TestDC008ZeroVariance::test_trigger_constant_numeric</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-292</td><td>test_dc_single_rules.TestDC009FullDuplicate::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-293</td><td>test_dc_single_rules.TestDC009FullDuplicate::test_trigger_full_dup</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-294</td><td>test_dc_single_rules.TestDC010CM::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-295</td><td>test_dc_single_rules.TestDC010CM::test_trigger_missing_cmdecod</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-296</td><td>test_dc_single_rules.TestDC011CMDate::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-297</td><td>test_dc_single_rules.TestDC011CMDate::test_trigger_invalid_cmstdtc</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-298</td><td>test_dc_single_rules.TestDC012CMIndc::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-299</td><td>test_dc_single_rules.TestDC012CMIndc::test_trigger_short_cmindc</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-300</td><td>test_dc_single_rules.TestDC013DSConsistency::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-301</td><td>test_dc_single_rules.TestDC013DSConsistency::test_trigger_decoded_without_date</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-302</td><td>test_dc_single_rules.TestDC014DSSeq::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-303</td><td>test_dc_single_rules.TestDC014DSSeq::test_trigger_dsseq_dup</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-304</td><td>test_dc_single_rules.TestDC015DSDecod::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-305</td><td>test_dc_single_rules.TestDC015DSDecod::test_trigger_invalid_decoded</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-306</td><td>test_dc_single_rules.TestDC016SVDate::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-307</td><td>test_dc_single_rules.TestDC016SVDate::test_trigger_svend_before_svstd</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-308</td><td>test_dc_single_rules.TestDC017SVStdy::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-309</td><td>test_dc_single_rules.TestDC017SVStdy::test_trigger_svstdy_out_of_range</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-310</td><td>test_dc_single_rules.TestDC018SVEndtc::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-311</td><td>test_dc_single_rules.TestDC018SVEndtc::test_trigger_svendtc_missing</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-312</td><td>test_dc_single_rules.TestDC019IQROutlier::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-313</td><td>test_dc_single_rules.TestDC019IQROutlier::test_min_rows_guard</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-314</td><td>test_dc_single_rules.TestDC019IQROutlier::test_trigger_iqr_outlier</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-315</td><td>test_dc_single_rules.TestDC020ZscoreOutlier::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-316</td><td>test_dc_single_rules.TestDC020ZscoreOutlier::test_trigger_zscore_outlier</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-317</td><td>test_dc_single_rules.TestDC021ClinicalRange::test_clean_no_false_positive</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-318</td><td>test_dc_single_rules.TestDC021ClinicalRange::test_trigger_hgb_out_of_range</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-319</td><td>test_dc_single_rules.TestDC021ClinicalRange::test_trigger_sysbp_out_of_range</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-320</td><td>test_dc_vendored_consistency.TestFileLevel::test_engine_file_identical</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-321</td><td>test_dc_vendored_consistency.TestFileLevel::test_build_file_identical</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-322</td><td>test_dc_vendored_consistency.TestRuntimeLevel::test_run_envelope_equivalent</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-323</td><td>test_dc_vendored_consistency.TestContractLevel::test_rules_wiring_identical</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-324</td><td>test_dc_workbench_server.TestWorkbenchGet::test_health</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-325</td><td>test_dc_workbench_server.TestWorkbenchGet::test_config</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-326</td><td>test_dc_workbench_server.TestWorkbenchGet::test_rules</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-327</td><td>test_dc_workbench_server.TestWorkbenchGet::test_ruleset_digest</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-328</td><td>test_dc_workbench_server.TestWorkbenchCheck::test_check_returns_structure</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-329</td><td>test_dc_workbench_server.TestWorkbenchCheck::test_check_broken_triggers_issue</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-330</td><td>test_dc_workbench_server.TestWorkbenchMonitorCde44::test_monitor</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-331</td><td>test_dc_workbench_server.TestWorkbenchMonitorCde44::test_cde44</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-332</td><td>test_dc_workbench_server.TestWorkbenchMisc::test_bug_report_no_data_echo</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-333</td><td>test_dc_workbench_server.TestWorkbenchMisc::test_export_returns_zip</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-334</td><td>test_dc_workbench_server.TestWorkbenchMisc::test_invalid_payload_400_no_leak</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-335</td><td>test_engine_api.TestRunChecksEquivalence::test_all_rules_equivalent</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-336</td><td>test_engine_api.TestRunChecksEquivalence::test_cfg_override_merges_builtin</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-337</td><td>test_engine_api.TestRunChecksEquivalence::test_rule_ids_lowercase_normalized_like_cli</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-338</td><td>test_engine_api.TestRunChecksEquivalence::test_rule_ids_subset_equivalent</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-339</td><td>test_engine_api.TestRunChecksEquivalence::test_rule_set_selects_subset</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-340</td><td>test_engine_api.TestRunChecksErrors::test_cfg_not_dict</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-341</td><td>test_engine_api.TestRunChecksErrors::test_dataset_rows_not_list</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-342</td><td>test_engine_api.TestRunChecksErrors::test_datasets_empty</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-343</td><td>test_engine_api.TestRunChecksErrors::test_datasets_missing</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-344</td><td>test_engine_api.TestRunChecksErrors::test_rule_ids_not_list</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-345</td><td>test_engine_api.TestRunChecksErrors::test_rule_ids_unknown</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-346</td><td>test_engine_api.TestRunChecksErrors::test_rule_set_unknown</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-347</td><td>test_engine_api.TestEnvelopeEnvelopeLevel::test_envelope_not_dict</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-348</td><td>test_engine_api.TestEnvelopeEnvelopeLevel::test_error_envelope_schema</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-349</td><td>test_engine_api.TestEnvelopeEnvelopeLevel::test_internal_exception_no_stack_no_data</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-350</td><td>test_engine_api.TestEnvelopeEnvelopeLevel::test_params_not_dict</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-351</td><td>test_engine_api.TestEnvelopeEnvelopeLevel::test_unknown_action</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-352</td><td>test_engine_api.TestRunMonitorAndChecklistEquivalence::test_cde44_audit_events_not_list</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-353</td><td>test_engine_api.TestRunMonitorAndChecklistEquivalence::test_cde44_checklist_equivalent</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-354</td><td>test_engine_api.TestRunMonitorAndChecklistEquivalence::test_cde44_device_domains_absent_ok</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-355</td><td>test_engine_api.TestRunMonitorAndChecklistEquivalence::test_cde44_device_domains_not_list</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-356</td><td>test_engine_api.TestRunMonitorAndChecklistEquivalence::test_cde44_metadata_vars_bad_regex</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-357</td><td>test_engine_api.TestRunMonitorAndChecklistEquivalence::test_monitor_equivalent</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-358</td><td>test_engine_api.TestRunMonitorAndChecklistEquivalence::test_monitor_sae_log</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-359</td><td>test_engine_api.TestRunMonitorAndChecklistEquivalence::test_monitor_sae_log_not_list</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-360</td><td>test_engine_api.TestListRulesAndDigest::test_actions_enum_matches_dispatch</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-361</td><td>test_engine_api.TestListRulesAndDigest::test_list_rules</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-362</td><td>test_engine_api.TestListRulesAndDigest::test_ruleset_digest_deterministic</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-363</td><td>test_engine_api.TestRunLocal::test_local_digest</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-364</td><td>test_engine_api.TestRunLocal::test_local_run_checks_equivalent</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-365</td><td>test_engine_api.TestRunLocal::test_local_unknown_action</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-366</td><td>test_lineage.TestProvenance::test_all_rules_have_provenance</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-367</td><td>test_lineage.TestProvenance::test_core_provenance_from_cache</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-368</td><td>test_lineage.TestProvenance::test_ruleset_digest_deterministic</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-369</td><td>test_lineage.TestProvenance::test_unknown_rule_marks_official_verify</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-370</td><td>test_lineage.TestClassify::test_core_by_check_type</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-371</td><td>test_lineage.TestClassify::test_deterministic_rules_are_data_bug</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-372</td><td>test_lineage.TestClassify::test_enrich_backward_compatible</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-373</td><td>test_lineage.TestClassify::test_heuristic_rules_are_gap</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-374</td><td>test_lineage.TestEndToEnd::test_append_is_append_only</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-375</td><td>test_lineage.TestEndToEnd::test_audit_schema_fields</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-376</td><td>test_lineage.TestEndToEnd::test_lineage_json</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-377</td><td>test_lineage.TestEndToEnd::test_qc_issues_columns</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-378</td><td>test_lineage.TestOptOut::test_no_lineage_no_audit</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-379</td><td>test_monitor.TestIsoParsing::test_datetime</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-380</td><td>test_monitor.TestIsoParsing::test_full_and_partial</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-381</td><td>test_monitor.TestMn001SaeTimeliness::test_breach_flagged</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-382</td><td>test_monitor.TestMn001SaeTimeliness::test_missing_rptdtc_warning</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-383</td><td>test_monitor.TestMn001SaeTimeliness::test_no_log_unavailable</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-384</td><td>test_monitor.TestMn001SaeTimeliness::test_within_deadline_no_issue</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-385</td><td>test_monitor.TestMn002SaeOnset::test_missing_onset_error</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-386</td><td>test_monitor.TestMn002SaeOnset::test_non_sae_ignored</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-387</td><td>test_monitor.TestMn003Lplv::test_likely_closed</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-388</td><td>test_monitor.TestMn003Lplv::test_max_date_wins</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-389</td><td>test_monitor.TestMn003Lplv::test_no_dates_unavailable</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-390</td><td>test_monitor.TestMn004Sdv::test_complete_no_rows</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-391</td><td>test_monitor.TestMn004Sdv::test_missing_critical_field</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-392</td><td>test_monitor.TestRunMonitorIntegration::test_end_to_end</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-393</td><td>test_monitor.TestRunMonitorIntegration::test_nine_stage_codes</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-394</td><td>test_monitor.TestCli::test_cli_clean_exit_zero</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-395</td><td>test_monitor.TestCli::test_cli_end_to_end</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-396</td><td>test_pilot01_regression.TestPilot01Regression::test_adversarial_deletion_does_not_inflate_errors</td><td></td><td>—</td></tr>
+<tr><td><span class="tag pass">PASS</span></td><td>W1-397</td><td>test_pilot01_regression.TestPilot01Regression::test_baseline_matches</td><td></td><td>—</td></tr>
+</table></div>
+<div class="suite"><h2>CLI 契约（零后端行为判据） <span style="font-weight:400;color:#6b8299;font-size:12px">[W1_CLI] 4 ms · PASS 0 / FAIL 0 / SKIP 1</span></h2><table><tr><th style="width:56px">结果</th><th style="width:76px">编号</th><th>用例</th><th style="width:48px">级别</th><th>详情 / 定位 / 建议</th></tr>
+<tr><td><span class="tag skip">SKIP</span></td><td>W1_CLI-001</td><td>W1_CLI 未配置</td><td></td><td><div class="detail">在 ctqa.config.json 添加 w1_cli 节启用（参考 w1_cli.py 顶部注释）</div></td></tr>
+</table></div>
+</div></body></html>

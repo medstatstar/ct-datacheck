@@ -1,235 +1,401 @@
 # Clinical Trial Data QC Expert (ct-datacheck)
 
-- **English guide** → [README.md](https://github.com/medstatstar/ct-datacheck/blob/main/README.md) · **中文指南** → [README_zh-CN.md](https://github.com/medstatstar/ct-datacheck/blob/main/README_zh-CN.md)
+- **English guide** → [README.md](https://github.com/medstatstar/ct-datacheck/blob/main/README.md) · **中文指南** → [README\_zh-CN.md](https://github.com/medstatstar/ct-datacheck/blob/main/README_zh-CN.md)
 
 <div align="center">
-  <img src="assets/icon.svg" width="240" height="240" alt="ct-datacheck logo"/>
+  <img src="assets/icon.svg" width="240" height="240" alt="ct-datacheck icon"/>
 </div>
 
-> **Tier: B (confidential input · processed locally · no egress)** | Lifecycle stage: ⑤ Data management · quality control
+> **Tier: B (confidential input · local processing · no egress)** ｜ Lifecycle stage: ⑤ Data Management · Quality Control (pipeline gatekeeper)
 
-Reads sponsor confidential datasets (SDTM / ADaM / raw) **locally** and runs configurable edit checks (single-domain DC.001–DC.009 + cross-domain DC.101–DC.110 + CORE), domain-level structural self-checks and CDISC compliance validation, producing a rule-ID-tagged issue list and QC report. Also supports a CRA-facing monitoring support mode (SDV checklist / SDR nine-stage review / SAE 24h timeliness / LPLV) and a CDE Guideline No.44 (2026) E4/E8 compliance checklist (device-sourced domain metadata presence / audit-trail periodic review). **Everything is processed locally; confidential subject-level data never leaves the boundary.**
+Reads sponsor-confidential datasets locally (SDTM / ADaM / raw), runs configurable edit checks (**DC.001–DC.021 single-domain + DC.101–DC.110 cross-domain + CORE**), domain-level structure self-inspection and CDISC compliance validation, producing issue lists and QC reports where every finding carries a rule ID and severity; plus a CRA-facing monitoring-support mode (**MN.001–MN.005**: SDV checklists / SDR nine-section review / SAE 24h reporting timeliness / LPLV) and the CDE Notice No. 44 (2026) E4/E8 compliance checklist (device-source-domain metadata presence / audit-trail periodic review). **Everything runs locally; subject-level confidential data never leaves the machine. Sitting in the middle of the ct-sdtm → ct-datacheck → ct-adam pipeline, it is the data-quality gate between standardization and analysis.**
 
 ---
 
 ## How to Use This Skill
 
-This is a **Tier B skill**: the skill package is **not publicly released** (only this document and whitelist files are public; for custom / on-prem deployment, please contact the author). The two usage modes below are therefore **the full-featured edition vs. the shared online edition**:
+This is a **Tier B skill**: the skill package is **not publicly released** (only this guide and other whitelist files are public; for custom / on-prem deployment, contact the author). The two usage modes below are therefore **the full-featured edition vs. the shared web edition**:
 
 1. **Conversation prompts (full-featured)**: Load this skill in WorkBuddy or another AI agent and describe your needs in natural language; the skill runs the real checks locally and reports results. All cases and capabilities described in this document are fully delivered through this mode.
-2. **Shared online edition (no installation required)**: the ct-series unified web portal **https://ct.medstatstar.com** opens features progressively; ct-datacheck's online form follows the same portal — until it goes live, the local full-featured edition is the reference. On the web, uploaded data must be sent to the Coze server for processing; all users share a daily pool of free quota — please evaluate and control the risk yourself. For confidential subject-level data, prefer the local edition.
+2. **Workbench UI (no installation required)**: Visit the ct-series unified web portal **https://ct.medstatstar.com** directly to use the publicly provided checking features in the browser — four views: Data Check (selectable rule sets), Monitoring Support, CDE 44 Checklist and Rule Set browsing, with CSV export and bundle download. The workbench backend **is** the skill's local engine (the same `run_envelope` entry, equivalent verdicts to the CLI, deterministic, zero third-party egress): uploaded data is processed on the server by the built-in engine and never touches any third-party public cloud. All users share a daily pool of free quota — evaluate and control the risk yourself; for subject-level confidential data prefer the local full-featured edition (data never leaves your machine).
 
 ---
 
 ## Who This Is For
 
-`ct-*` is a clinical-trial skill family covering the entire clinical-trial lifecycle. ct-datacheck is built for four groups that need to **check data quality before lock and analysis**:
+The `ct-*` clinical-trial skill family covers the full trial lifecycle. ct-datacheck is built for four groups who need to **guard data quality before database lock and analysis**:
 
-- **Data-management and statistical-programming staff at pharmaceutical companies / CROs** — run edit checks, cross-domain consistency and CDISC compliance validation on SDTM / ADaM datasets before database lock;
-- **CRAs and clinical monitors** — turn the same subject-level data into an executable monitoring queue: SDV checklist, LPLV, SAE reporting timeliness;
-- **QA / inspectorate and regulatory roles** — an issue list with rule IDs and standard provenance, aligned with CORE / Pinnacle 21 conventions;
-- **Medical students learning clinical-trial methodology** — how SDTM data-quality checks, controlled terminology and CDISC compliance rules work in practice.
+- **Data managers and statistical programmers at pharma / CRO** — run edit checks, cross-domain consistency and CDISC compliance validation on SDTM / ADaM datasets before database lock;
+- **CRAs and clinical monitors** — turn the same subject-level data into actionable monitoring queues: SDV checklists, LPLV, SAE reporting timeliness;
+- **QA / audit and regulatory staff** — get issue lists with rule IDs traceable to standard sources, aligned with CORE / Pinnacle 21 conventions;
+- **Medical students learning clinical-trial methodology** — understand how SDTM data-quality checks, controlled terminology and CDISC validation rules operate in real projects.
 
 ---
 
 ## 1. What You Can Do — Capability Scenario Index
 
-Grouped by usage scenario; every row includes a phrase you can **copy verbatim**.
+Grouped by scenario; each row comes with a sentence you can **copy verbatim**.
 
-### ① Single-domain edit checks (DC.001–DC.009)
+### ① Single-domain edit checks (DC.001–DC.021)
 
-| Capability | Description | Try saying |
+| Capability | Notes | Try saying |
 |:---|:---|:---|
-| Missing-value checks | Required variables missing, flagged by domain / subject | "Find records missing must-have fields" |
-| Uniqueness checks | USUBJID primary key / (USUBJID, --SEQ) uniqueness | "Check for duplicate subjects or sequences" |
-| Range checks | Values outside a reasonable interval | "Are there any AGE values out of range" |
-| Date logic | End date not earlier than start date within a record | "Check AE end dates against start dates" |
-| Date format | ISO 8601 partial dates (YYYY / YYYY-MM / YYYY-MM-DD) | "Are all dates in ISO format" |
-| Referential integrity | AE / LB / VS / EX subjects must exist in DM | "Are there event records with no DM parent" |
-| Controlled terminology | SEX / AESEV / AESER / RACE / flags against SDTM CT | "Check whether AESEV values conform to CT" |
-| Zero-variance / full-duplicate | DC.008 zero-variance columns, DC.009 fully duplicated rows | "Find constant columns and duplicated rows" |
-| CM / DS / SV domain extensions | DC.010–DC.018 required fields, dates, logic and key uniqueness per domain | "Also check the CM / DS / SV domains" |
-| Outliers & clinical range | DC.019 / DC.020 IQR & z-score outliers, DC.021 clinical range | "Flag outliers too" |
+| Missing-value checks | Required variables missing, located by domain / subject | "Find records missing required fields" |
+| Uniqueness checks | USUBJID primary key / (USUBJID, --SEQ) uniqueness | "Check for duplicate subjects or sequence numbers" |
+| Range checks | Numeric values outside plausible bounds | "Any AGE values out of range?" |
+| Date logic | End date not earlier than start date within a record | "Check AE end vs start dates" |
+| Date format | ISO 8601 partial dates (YYYY / YYYY-MM / YYYY-MM-DD) | "Are all dates ISO-formatted?" |
+| Referential integrity | AE / LB / VS / EX subjects must exist in DM | "Any event records with no DM parent?" |
+| Controlled terminology | SEX / AESEV / AESER / RACE / flags against SDTM CT | "Do AESEV values conform to CT?" |
+| Zero variance / full duplicates | DC.008 constant columns, DC.009 fully duplicated rows | "Find constant columns and duplicate rows" |
+| CM / DS / SV domain extensions | DC.010–DC.018 per-domain required fields, dates, logic, key uniqueness | "Check the CM / DS / SV domains too" |
+| Outliers & clinical ranges | DC.019 / DC.020 IQR and z-score outliers, DC.021 clinical ranges (HGB / BP etc.) | "Flag outliers as well" |
 
-### ② Cross-domain consistency (DC.101–DC.110)
+### ② Cross-domain consistency checks (DC.101–DC.110)
 
-| Capability | Description | Try saying |
+| Capability | Notes | Try saying |
 |:---|:---|:---|
-| Death-flag & death-date consistency | DM death flag vs. DS death disposition vs. date records | "Check death records across domains" |
-| AE stop/start consistency | AE start/end alignment against exposure windows | "Check AE onset against dosing" |
-| Records after death | Event records dated after the death date | "Any records after death" |
-| EX dose & administration | Dose consistency and dosing vs. disposition alignment | "Check dosing consistency" |
-| DS disposition vs. AE | Discontinuation reconciled with AE records | "Does discontinuation match the AEs" |
-| SAE flag consistency | AESER vs. AE seriousness disclosures | "Check SAE flags" |
+| Death flag / date consistency | DM death flag against DS disposition and dates | "Cross-check death records across domains" |
+| AE date window vs exposure | AE start/end against exposure window | "Check AE onset against dosing" |
+| Post-death records | Event records dated after the death date | "Any records after the death date?" |
+| EX dose & disposition | Dose consistency, dosing / disposition alignment | "Check dosing consistency" |
+| DS disposition vs AE | Discontinuation records reconciled against AEs | "Do discontinuations match AEs?" |
+| SAE flag consistency | AESER against seriousness disclosure | "Check SAE flags" |
+| Partial-date safe comparison | Precision-aware date comparison — `2024` equals `2024-03-01`; no false findings from date granularity | "Don't flag records with year-only dates" |
 
-### ③ Domain-level structural self-check
+### ③ Domain-level structure self-inspection
 
-| Capability | Description | Try saying |
+| Capability | Notes | Try saying |
 |:---|:---|:---|
-| Eight-facet structural check | Required variables, expected variables, sequence uniqueness, data types, ISO 8601, text length, cross-domain USUBJID, controlled terminology | "Run the structural self-check on these domains" |
-| No rule config needed | Runs against the domain datasets themselves, independent of rule thresholds | "Check domain structure without any rule file" |
-| Never guesses | Missing variable metadata falls back to a built-in minimal dictionary and skips with an explicit note | "Structure check only — don't guess" |
+| Eight-facet structure check | Required / expected variables, sequence uniqueness, data types, ISO 8601, text length, cross-domain USUBJID, CT | "Run a structure self-inspection on these domains" |
+| No rule config needed | Inspects the datasets themselves, independent of rule thresholds | "Check structure only, no rule file" |
+| Never guesses | Falls back to a built-in minimal dictionary when variable metadata is missing; skips are explicitly labeled | "Structure only — don't guess" |
 
 ### ④ Custom rules & sponsor SOP adaptation
 
-| Capability | Description | Try saying |
+| Capability | Notes | Try saying |
 |:---|:---|:---|
-| Threshold overrides | REQUIRED_VARS / RANGE_SPECS etc. adapted to sponsor SOP | "Use our SOP ranges" |
-| CORE-style custom rules | rules array with JSON Schema validation; illegal input is refused, never silently enabled | "Add our internal edit-check rules" |
-| Independent rule validator | Custom rule files validated before running | "Check my rule file first" |
+| Threshold overrides | Required variables / plausible ranges adjusted per sponsor SOP | "Check against our SOP ranges" |
+| CORE-style custom rules | Rule arrays with JSON Schema validation; invalid input refuses to run, never silently enabled | "Add a few company-internal edit checks" |
+| Standalone rule validator | Custom rule files are validated before use | "Validate my rule file first" |
 
 ### ⑤ Rule documentation & maturity
 
-| Capability | Description | Try saying |
+| Capability | Notes | Try saying |
 |:---|:---|:---|
-| Rule-list export | Markdown documentation of all built-in + custom rules (id / name / type / severity / description) | "Export the full rule list" |
-| Maturity view | Rule maturity distribution, for prioritising what to fix first | "Show rule maturity" |
+| Rule list export | Markdown doc of built-in + custom rules (ID / name / type / severity / description) | "Export the full rule list" |
+| Maturity view | Rule-maturity distribution to decide what to fix first | "Show rule maturity" |
+| Rule-set fingerprint | sha256-based ruleset digest (first 12 hex) — two reports can be compared for identical caliber | "Are these two reports on the same rule caliber?" |
 
-### ⑥ Monitoring support mode (CRA-facing)
+### ⑥ Monitoring-support mode (CRA-facing · MN.001–MN.005)
 
-| Capability | Description | Try saying |
+| Capability | Notes | Try saying |
 |:---|:---|:---|
-| SAE 24h timeliness | Onset → sponsor report over 24h flagged as Error; without a report log it says so instead of guessing | "Check SAE reporting timeliness" |
-| LPLV | Last-patient last-visit, with closure status and fixed as-of date for reproducibility | "Calculate last-patient last-visit" |
-| SDV checklist | Critical-field queue for AE / LB / VS / EX (e.g., AESER, LBORRES, EXDOSE) | "Give me the SDV checklist" |
-| SDR nine-stage report | Skeleton auto-filled from derivable data; human-review items marked manual | "Generate the SDR nine-stage report" |
+| SAE 24h reporting timeliness | Onset → sponsor report beyond 24h is an Error; when no report log is provided, explicitly states it cannot be verified — never invented | "Check SAE reporting timeliness" |
+| LPLV | Last-patient-last-visit with closeout status; reference date fixed for reproducibility | "Compute LPLV" |
+| SDV checklist | AE / LB / VS / EX key-field verification queue | "Give me the SDV checklist" |
+| SDR nine-section report | Data-derivable items auto-filled; human-review items marked manual | "Generate the SDR nine-section report" |
 
-### ⑦ CDE Guideline No.44 (2026) E4/E8 compliance checklist
+### ⑦ CDE Notice No. 44 (2026) E4/E8 compliance checklist
 
-| Capability | Description | Try saying |
+| Capability | Notes | Try saying |
 |:---|:---|:---|
-| Device metadata presence (E4) | Device-sourced domains (default EG / VS / LB / PC / PP) checked for metadata-bearing variables (device version / identifier / firmware / calibration); a miss is a GAP for human confirmation, never an automatic fail | "Run the CDE 44 checklist" |
-| Audit-trail integrity (E8) | audit_trail.json checked for required fields and unique eventIds; missing file says UNAVAILABLE instead of passing silently | "Check our audit trail completeness" |
-| Periodic review & anomaly detection (E8) | ≥2 runs compared on issue counts; a spike over 2× with an absolute increase over 5 raises a WARNING for human attribution | "Any anomalous issue trend across runs" |
+| Device metadata presence (E4) | Device source domains (default EG / VS / LB / PC / PP, customizable) checked for metadata-bearing variables (device version / ID / firmware / calibration); absence recorded as GAP for human confirmation — never presumed non-compliant | "Run the CDE 44 compliance checklist" |
+| Audit-trail completeness (E8) | Validates audit_trail.json required fields and eventId uniqueness; a missing file is explicitly UNAVAILABLE, never silently passed | "Is our audit trail complete?" |
+| Periodic review & anomaly detection (E8) | With ≥2 runs, compares issue counts period over period; a jump >2× and >5 issues raises a WARNING for human attribution | "Any anomalies in the issue trend across runs?" |
 
 ### ⑧ Plausibility & dual programming
 
-| Capability | Description | Try saying |
+| Capability | Notes | Try saying |
 |:---|:---|:---|
-| Plausibility score | Missing / outlier / anomaly signals summarised per dataset | "Give a plausibility summary" |
-| Dual-programming reconciliation | Compare two independent outputs into a difference table | "Reconcile the two programmers' outputs" |
-| Rescan after fixes | Full rescan of an existing issue list (find → scan all → fix all → validate) | "Rescan after my fixes" |
+| Plausibility scoring | Missing / outlier / anomaly signals summarized per dataset | "Give me a plausibility summary" |
+| Dual-programming reconciliation | Two independent productions compared into a difference table | "Compare the two programmers' outputs" |
+| Post-fix re-scan | Full re-scan against an existing issue list (detect → full scan → fix → verify) | "I fixed them — rescan to confirm" |
 
-### ⑨ Coze unified backend (envelope entry + thin client)
+### ⑨ Unified Coze backend (envelope entry + thin client)
 
-| Capability | Description | Try saying |
+| Capability | Notes | Try saying |
 |:---|:---|:---|
-| Envelope engine layer | `run_envelope` dispatches five actions (run_checks / run_monitor / run_cde44_checklist / list_rules / ruleset_digest), identical to CLI verdicts and fully local | "Run the checks through the envelope interface" |
-| Thin client with five states | `run()` reports coze / mock / unconfigured / blocked / error; `run_local()` falls straight back to the local engine | "Is the cloud backend available" |
-| B-tier data boundary | Subject-level confidential data defaults to local; cloud is an explicit opt-in for de-identified data only, and the boundary note always rides in meta | "Send this de-identified dataset to the cloud" |
+| Envelope engine layer | `run_envelope` single entry dispatching five actions (run_checks / run_monitor / run_cde44_checklist / list_rules / ruleset_digest), verdict-equivalent to the CLI, fully offline | "Run the checks through the envelope API" |
+| Thin-client five states | `run()` reports coze / mock / unconfigured / blocked / error; `run_local()` degrades straight to the local engine | "Is the cloud backend available now?" |
+| Tier-B data boundary | Raw client data never leaves the device; only de-identified data may egress through the workbench with no opt-out (§28.15); boundary notices always carry meta and error envelopes never echo data | "Send this de-identified data to the cloud" |
+
+### ⑩ Upload-boundary sensitive information masking (commercially sensitive information)
+
+| Capability | Notes | Try saying |
+|:---|:---|:---|
+| Automatic pre-upload commercial masking | Masks drug / sponsor / institution and other commercially sensitive information (term-list driven, consistent placeholders); mapping table never leaves your browser; project term files and paste-in both supported | "Check my real data, but don't send the trial drug name out" |
+| Automatic result re-mapping | Findings are mapped back to the original wording on return; privacy options (ID pseudonymization / date shift) are off by default and opt-in | "What drug is <DRUG_01> in the results?" |
+| Structure-preserving | Transforms never break QC verdicts: cross-domain references, date ordering and duplicate detection all keep working | "Are results still accurate after de-identification?" |
 
 ---
 
-## 2. Case Collection (conversation prompts)
+## 2. Case Collection (conversation prompts · also available in the Workbench UI)
 
-> Each case is a real capability walkthrough: what you say, what the assistant replies, and which artifacts land on disk.
+> Difficulty tiers: ★ Basic / ★★ Advanced / ★★★ Professional. Each case ends with a "🖥️ Workbench" pointer to the relevant view and actions.
 
-### Case 1 · One-shot check of a whole SDTM directory
+## ★ Basic usage
 
-**You say:**
-> Check the SDTM datasets under data/sdtm against all built-in rules.
-
-**Assistant replies (sketch):**
-> Read data/sdtm and found 5 domains (DM / AE / LB / VS / EX), 2,431 records total. All rule families ran: 21 single-domain + 10 cross-domain + CORE. Findings: 3 Errors (DC.001 2, DC.102 1), 7 Warnings, 2 Notices. The issue list is in `qc_issues.csv` — every row carries the rule ID, domain, subject, variable, severity and message, and errors are listed first. Key Error examples: AE-013 missing AESTDTC; DM-004's death date disagrees with the DS record. Suggestion: fix and rerun; the report regenerates.
-
-### Case 2 · Run only the rules you name
+### Case 1 · One-click check of an entire SDTM directory
 
 **You say:**
-> Only run DC.001 and DC.007 this time, don't run the rest.
+> Run every built-in rule against the SDTM datasets under data/sdtm.
 
 **Assistant replies (sketch):**
-> OK — limited to DC.001 (missing values) and DC.007 (controlled terminology): 1 Error (AESER="YES" not in the closed codelist, should be Y), 3 Warnings (ETHNIC not declared). Remaining rules untouched; `qc_issues.csv` only contains hits from these two rules. When you need a full run again, just say so.
+> Read data/sdtm: 5 domains (DM / AE / LB / VS / EX), 2,431 records total. Full rule families executed: 21 single-domain + 10 cross-domain + CORE. 3 Errors found (DC.001 ×2, DC.102 ×1), 7 Warnings, 2 Notices. The issue list is written to `qc_issues.csv` — each row carries rule ID / domain / subject / variable / severity / description, Errors first. Two key Errors: AE-013 missing AESTDTC; DM-004's death date inconsistent with its DS record. Fix and rerun; the report regenerates.
 
-### Case 3 · Adapt thresholds to your sponsor SOP
+**🖥️ Workbench:**
+> Open the "Data Check" view → upload domain CSVs → pick rule set "All" → click "Run Check"; results list every issue color-coded by severity, with search and filters; "Export CSV / Download bundle" retrieves the report.
+
+### Case 2 · Run only selected rule IDs
 
 **You say:**
-> Our SOP requires AGE 18–80 and HEIGHT 120–220; also AESER must never be blank. Adapt the checks.
+> This time only run DC.001 and DC.007; hold everything else.
 
 **Assistant replies (sketch):**
-> Thresholds overridden: AGE range is now 18–80, HEIGHT 120–220; AESER added to the required-variable set. Re-run results: AGE out of range 2 records (one 17-year-old, one 82-year-old — Error), HEIGHT out of range 0, AESER blank 1 record (Error). The overridden config is saved alongside the report for reproducibility, so the same input reruns identically.
+> Done — restricted to DC.001 (missing values) and DC.007 (controlled terminology): 1 Error (AESER="YES" not in the closed codelist; should be Y), 3 Warnings (ETHNIC undeclared). Other rules not executed; `qc_issues.csv` contains only hits from these two rules. Say the word to restore the full set.
 
-### Case 4 · Cross-domain consistency deep dive
+**🖥️ Workbench:**
+> Switch the "Data Check" rule set to the single-domain subset; or, in the local full-featured edition, specify the ID list directly in the request.
+
+### Case 3 · Zero-variance columns and fully duplicated rows
+
+**You say:**
+> Find constant columns and fully duplicated rows — those usually betray naive mapping-script bugs.
+
+**Assistant replies (sketch):**
+> DC.008 (zero variance) hit 2 columns: LB.LBTESTCD holds a single value across all 1,562 rows ('HGB' — looks like only one lab test was mapped); AE.AEBODSYS similar. DC.009 (full duplicates) hit 1 row: EX row 88 equals row 89 in every field (including --SEQ) — likely a copy-paste artifact. Zero-variance columns are Warnings for human confirmation of plausibility; fully duplicated rows are Errors — same key and values inevitably double-count on the analysis side.
+
+**🖥️ Workbench:**
+> The "Data Check" rule set includes DC.008 / DC.009; the results table names the offending column directly.
+
+### Case 4 · Locating controlled-terminology violations
+
+**You say:**
+> Check whether AESEV, RACE and SEX conform to controlled terminology and list every violation.
+
+**Assistant replies (sketch):**
+> CT validation (DC.007) complete, 4 violations: AESEV="SEVRE" (closed codelist — did you mean 'SEVERE'? Error); AESEV="轻" (Chinese value; should map to MILD/MODERATE/SEVERE/NA — Error); RACE="Han" (extensible codelist — Notice, non-blocking); SEX="male" (should be M/F/U — Error). Closed-codelist misses are Errors, extensible-codelist new values are Notices — consistent with CT extensibility rules; blanks are not violations (missing values belong to DC.001).
+
+**🖥️ Workbench:**
+> Applied automatically after upload in the "Data Check" view; filter the issue list by variable = AESEV / RACE / SEX for this class of hits.
+
+### Case 5 · Outliers and clinical ranges
+
+**You say:**
+> Flag outliers in labs and vitals; also flag HGB and blood-pressure values outside clinical plausibility.
+
+**Assistant replies (sketch):**
+> Three signal layers reported separately: DC.019 (IQR outliers) flags 12 statistical outliers (e.g. WBC=1.1 — advisory only); DC.020 (z-score ≥3) flags 4 strong outliers; DC.021 (clinical ranges) hits 2 — HGB=35 g/L (outside 40–200) and SYSBP=30 mmHg (outside 50–250), both Errors requiring medical review. Statistical outliers and clinical implausibility are different things: the former may be genuine extremes, the latter is almost certainly a data error.
+
+**🖥️ Workbench:**
+> The outlier family is part of the "Data Check" rule set; hit rows name the test code (HGB / SYSBP) in the variable column for per-test review.
+
+## ★★ Advanced usage
+
+### Case 6 · Threshold overrides per sponsor SOP
+
+**You say:**
+> Our SOP requires AGE 18–80, height 120–220, and AESER must never be blank. Check accordingly.
+
+**Assistant replies (sketch):**
+> Thresholds overridden: AGE range adjusted to 18–80, height 120–220, AESER added to the required-variable set. Rerun results: 2 AGE violations (one 17-year-old, one 82-year-old — Errors), 0 height violations, 1 blank AESER (Error). The overridden config is stored alongside the report; same input reruns identically.
+
+**🖥️ Workbench:**
+> Threshold overrides are configured in the local full-featured edition (config stored with the report); the workbench checks run on built-in defaults.
+
+### Case 7 · Cross-domain consistency deep-dive
 
 **You say:**
 > Focus on cross-domain consistency: deaths, AE time windows, dosing.
 
 **Assistant replies (sketch):**
-> The 10 cross-domain rules (DC.101–DC.110) ran against DM / AE / EX / DS: 2 Errors, 1 Warning. Errors: S-007 death date (DS) later than an AE end date after death (DC.104); S-011 DM DTHFL=Y with no DS death disposition record (DC.101). Warning: one subject's EX dose is missing on two dosing days (DC.105). Each finding locates to subject + domains + variables, and points at the rule's standard provenance.
+> 10 cross-domain rules (DC.101–DC.110) executed on DM / AE / EX / DS: 2 Errors, 1 Warning. Errors: S-007's DS death date is later than an AE end date — a post-death record (DC.104); S-011 has DM DTHFL=Y but no death disposition in DS (DC.101). Warning: one subject has 2 dosing days with missing EXDOSE (DC.105). Every finding is located to subject + domain + variable, with the rule's standard-source pointer. Date comparison is precision-aware: a partial date (e.g. DTHDTC='2024', year only) is treated as equal to '2024-03-01' — no false contradictions from granularity.
 
-### Case 5 · Domain-level structural self-check
+**🖥️ Workbench:**
+> Switch the "Data Check" rule set to "Cross-domain" and upload DM + AE + EX + DS; or run everything in one pass with the full set.
 
-**You say:**
-> Run the structural self-check on these domains — required variables, sequence uniqueness, date format.
-
-**Assistant replies (sketch):**
-> Eight-facet structural check complete, no rule config needed: DC003 sequence key duplicate 2 records (AE), DC005 ISO 8601 violation 5 records (VS dates like "2025/06/01"), DC007 cross-domain USUBJID inconsistency 1 record (an AE subject not in DM). Full report in `domain_checks.md`, per-facet hit counts in `domain_checks.json`. Variable metadata missing facets fall back to the built-in minimal dictionary and skip with an explicit note — nothing is guessed.
-
-### Case 6 · Export the rule list for QA review
+### Case 8 · Domain-level structure self-inspection
 
 **You say:**
-> Export all built-in rules with IDs, severity and descriptions; QA wants to review the check coverage.
+> Structure self-inspection on these domains — required variables, sequence uniqueness, date formats.
 
 **Assistant replies (sketch):**
-> Rule documentation exported to `rules_doc.md`: 21 single-domain (DC.001–DC.021) + 10 cross-domain (DC.101–DC.110) + CORE subset entries, each with rule ID, name, type, default severity and a description of the condition. Definitely-asserted vs. configurable items are distinguished in the document, so QA can confirm coverage directly.
+> Eight-facet structure check complete, zero rule configuration needed: 2 duplicate sequence keys (AE, DC003), 5 ISO 8601 violations (VS contains "2025/06/01"-style dates, DC005), 1 cross-domain USUBJID mismatch (an AE subject not in DM, DC007). The full report is in `domain_checks.md`, facet hit counts in `domain_checks.json`. Facets lacking variable metadata fall back to a built-in minimal dictionary with explicit skip labels — no guessing.
 
-### Case 7 · CRA monitoring support
+**🖥️ Workbench:**
+> Selecting the structural rule classes in the "Data Check" view covers the main facets; the full eight-facet report exports from the local full-featured edition.
+
+### Case 9 · Custom rule package (enterprise rules)
 
 **You say:**
-> Monitoring support mode: SAE onset 2026-10-10 09:00, sponsor report 2026-10-11 16:00; SDV queue and last-patient last-visit too, reference date 2026-10-17.
+> Our internal QC requirements: worsening AE severity must have a corresponding action record, USUBJID must contain no spaces, INVID must be a 3-digit center code. Can you add these?
 
 **Assistant replies (sketch):**
-> Monitoring mode ran (read-only, no data modified): SAE 24h timeliness 31 hours > 24h → Error (ICH-GCP E6(R2) 4.11 SOP); LPLV 2026-10-12, closure status LIKELY_CLOSED (over 90 days from the reference date); SDV checklist 6 critical-field gaps (AESER / LBORRES / EXDOSE …) into `sdv_checklist.csv`; SDR nine-stage report in `monitor_report.md` — derivable items (subject count / AE count / SAE count / LPLV / SDV pending) auto-filled, human-review items marked manual. Boundary: this only locates what needs checking; source-data verification itself is still yours.
+> Custom rule package loaded (CORE-style rule arrays), each entry JSON-Schema-validated on load before joining the rule set: NEW.001 worsening AE severity without action record → Warning; NEW.002 USUBJID contains spaces → Error; NEW.003 INVID not a 3-digit code → Error. The package self-checks before saving (ID conflicts / severity / conditions / required parameters); invalid packages are rejected, never silently skipped; emptying the package disables the custom layer. Exported rule documentation lists custom rules alongside built-ins.
 
-### Case 8 · Rescan after fixes
+**🖥️ Workbench:**
+> Custom rules are configured in the local full-featured edition; the "Rule Set" view browses the full active rule set (IDs and severities included).
+
+### Case 10 · Death-consistency deep-dive (with partial-date precision protection)
 
 **You say:**
-> I fixed the issues from last time; rescan everything and confirm.
+> Cross-check all death-related records — DTHFL, DTHDTC, DS death dispositions — but don't false-flag records whose dates are year-only.
 
 **Assistant replies (sketch):**
-> Rescan complete: 13 original findings, 11 confirmed fixed, 2 remaining (DC.007 AESER="YES" still not conformant; one VS date still not ISO). Re-scan of the current data found no new findings — no regressions from the fixes. Updated issue list written to `qc_issues.csv`; every change is traceable by rule ID.
+> Death-consistency deep-dive (DC.101 / DC.103 / DC.104) complete: S-011 DTHFL=Y with no DEATH disposition in DS (Error); S-007's DS death date later than an AE end date (Error, post-death record). S-015's DTHDTC='2024' (year only) vs the DS record '2024-03-01' is treated as consistent by precision-aware comparison — partial dates are not contradictions, no false positives; if further confirmation is needed, have DM complete the date granularity and rerun.
+
+**🖥️ Workbench:**
+> Upload DM + DS + AE (+EX) in the "Data Check" view to cover the death family; filter results by rule IDs DC.101–DC.104.
+
+### Case 11 · Checking ADaM datasets (the upstream gatekeeper covers analysis data too)
+
+**You say:**
+> The ADaM datasets also need a quality pass — flags, duplicate keys, date logic.
+
+**Assistant replies (sketch):**
+> Checks executed on the ADaM directory (this skill accepts SDTM / ADaM / raw): ADSL USUBJID primary-key uniqueness ✓; 3 ADAE rows with TRTEMFL='Y' but ASTDT earlier than TRTSDT (date-logic Errors); ADLB has multiple ABLFL='Y' per subject × parameter (baseline-uniqueness Warnings); 2 fully duplicated rows in ADVS (Errors). ADaMIG-specific rules (e.g. TRTEMFL logic) belong to ct-adam's P21 track; this skill covers the general data-quality layer — the two gates complement each other.
+
+**🖥️ Workbench:**
+> Upload adam_*.csv in the "Data Check" view to run the general rule set; pair with ct-adam's "Validate" view for ADaMIG-specific checks.
+
+## ★★★ Professional usage
+
+### Case 12 · CRA monitoring support full suite (SAE / LPLV / SDV / SDR)
+
+**You say:**
+> Monitoring-support mode: SAE onset 2026-10-10 09:00, sponsor report 2026-10-11 16:00; also need the SDV queue and LPLV with reference date 2026-10-17.
+
+**Assistant replies (sketch):**
+> Monitoring mode executed (read-only, no data changes): SAE 24h timeliness 31 hours > 24h → Error (ICH-GCP E6(R2) 4.11 common SOP); LPLV 2026-10-12, closeout status LIKELY_CLOSED (>90 days from the reference date); SDV checklist with 6 missing key fields (AESER / LBORRES / EXDOSE etc.) written to `sdv_checklist.csv`; the SDR nine-section report is in `monitor_report.md` — data-derivable items (subjects / AEs / SAEs / LPLV / SDV pending) auto-filled, human-review items marked manual. Boundary: this mode only locates items to verify; the source-data verification itself remains yours.
+
+**🖥️ Workbench:**
+> Open the "Monitoring Support" view → upload datasets (optionally attach the SAE report log) → click "Run Monitoring"; the SDV queue exports to CSV. Without an SAE log, timeliness is explicitly marked unverifiable — never invented.
+
+### Case 13 · CDE Notice No. 44 E4/E8 compliance checklist
+
+**You say:**
+> Run the CDE Notice 44 compliance checklist — device-source-domain metadata presence and audit-trail completeness.
+
+**Assistant replies (sketch):**
+> CDE 44 (2026) checklist generated: E4.1 device metadata — VS / LB carry device variables (DEVDEVID / DEVVERS); EG / PC not detected, recorded as GAP (human confirmation, not presumed non-compliant — there may genuinely be no device source); E8.1 audit trail — audit_trail.json required fields complete, eventId unique ✓; E8.2 periodic review — 4 issues this period vs 3 last period, ratio 1.33× (threshold 2×) → PASS. The checklist lands in three formats (CSV / JSON / Markdown); GAP and WARNING rows are exported separately for human review.
+
+**🖥️ Workbench:**
+> Open the "CDE 44 Checklist" view → upload datasets and (optionally) audit_trail.json → click "Generate Checklist"; results split into E4 / E8 sections.
+
+### Case 14 · Audit-trail trend review across multiple runs
+
+**You say:**
+> We run QC quarterly — review the issue trend across runs for abnormal jumps.
+
+**Assistant replies (sketch):**
+> E8.2 periodic review across the last three runs: Q1 3 → Q2 5 (1.67×, PASS) → Q3 14 (2.8× with increment 9 > 5, **WARNING**). Anomalies are not auto-attributed — common causes (new sites onboarded / eCRF version change / rule-set update) are listed as investigation hints only, escalated for human attribution. The review conclusion is written back to `cde44_checklist.md`, evidence that QC operates under controlled review for audits.
+
+**🖥️ Workbench:**
+> Periodic review requires at least two run inputs via the local full-featured edition (historical issue lists); the "CDE 44 Checklist" view shows the current result and trend status.
+
+### Case 15 · Dual-programming reconciliation
+
+**You say:**
+> Two programmers produced SDTM independently — compare them.
+
+**Assistant replies (sketch):**
+> Dual-programming comparison complete (domain → record → value convergence): AE domain — programmer A 38 rows / B 40 rows; B's 2 extra rows verified as duplicate submissions (same USUBJID+AESEQ); LB domain — 6 value-level differences (LBORRES unit annotation ×4, LBSTRESN conversion ×2). The difference table is ranked by "does it affect analysis conclusions" — value-level differences that feed ADaM inputs rank first. Both productions are preserved verbatim; nothing is merged or adjudicated — rulings belong to data management.
+
+**🖥️ Workbench:**
+> Dual-programming comparison runs in the local full-featured edition (`reconcile`); the difference table exports with the QC report.
+
+### Case 16 · Post-fix re-scan confirmation
+
+**You say:**
+> I fixed the issues from last time — rescan to confirm.
+
+**Assistant replies (sketch):**
+> Re-scan complete: of the original 13 findings, 11 confirmed fixed, 2 remain (DC.007 AESER="YES" still non-compliant; one VS date still non-ISO). A fresh full scan found no new findings — fixes introduced no regressions. The updated issue list is written to `qc_issues.csv`; every change is traceable by rule ID.
+
+**🖥️ Workbench:**
+> Re-upload the fixed data in the "Data Check" view and run again; comparing old vs new issue lists by rule ID + subject + variable yields the fix-confirmation table.
+
+### Case 17 · Rule list export and maturity review
+
+**You say:**
+> Export every rule's ID, severity and description for QA review; also show the maturity distribution.
+
+**Assistant replies (sketch):**
+> Rule documentation exported to `rules_doc.md`: 21 single-domain (DC.001–DC.021) + 10 cross-domain (DC.101–DC.110) + 5 monitoring (MN.001–MN.005) + CORE subset entries, each with ID / name / type / default severity / condition description; deterministic assertions vs configurable items clearly separated. The maturity view adds the verified / pilot / draft distribution — QA can decide which rules enter the SOP first and which observe another cycle.
+
+**🖥️ Workbench:**
+> The "Rule Set" view browses the full rule set of the current engine version (ruleset digest included); full document export runs in the local full-featured edition.
+
+### Case 18 · Ruleset fingerprints — proving two reports share one caliber
+
+**You say:**
+> The Q2 and Q3 QC reports were produced by different colleagues — how do I prove they used the same rule caliber?
+
+**Assistant replies (sketch):**
+> Compared both reports' ruleset digests (sha256, first 12 hex): Q2 = `a3f19c02e7b4`, Q3 = `a3f19c02e7b4` — the rule sets are byte-identical and the calibers comparable. Q3 additionally carries a custom rule package version (NEW.001–NEW.003 v1.2); if the package is upgraded, the digest changes and cross-report caliber differences become immediately visible. The fingerprint also lands in lineage.json and the audit trail — the rule-layer anchor of the ALCOA+ chain.
+
+**🖥️ Workbench:**
+> The "Rule Set" view header shows the current ruleset digest; session history keeps each run's digest and issue counts.
 
 ---
 
 ## 3. First-Time FAQ
 
-**Q: What data formats are supported?**
+**Q: Which data formats are supported?**
 
-A: CSV is the native input domain. Practical entry points:
+A: CSV is the native input. Three entry patterns:
 
-- Datasets already exported from EDC / EDC tools as CSV (e.g., `sdtm_dm.csv`, `sdtm_ae.csv`); the domain is inferred from the file name;
-- SAS datasets / XPT / Excel — convert to CSV locally first, or ask the assistant to convert during the conversation;
-- A single CSV of one domain, or a directory containing all domains at once.
+- Datasets already exported as CSV from EDC / data-management tools (e.g. `sdtm_dm.csv`, `adam_adsl.csv`) — domain inferred from the file name;
+- SAS datasets / XPT / Excel — convert to CSV locally first, or have the assistant convert in conversation;
+- A single CSV for one domain, or a full directory of all domains at once — both work.
 
-**Q: Is the preview the same as the real run?**
+**Q: How do I pick a rule set? What distinguishes the four?**
 
-A: Yes — preview and the real run share the same code path; the only difference is that the preview writes no files, only per-rule hit counts.
+A: Pick by purpose:
 
-**Q: Will the data be modified automatically?**
+- **All**: single-domain + cross-domain + monitoring + CDE44 — the final pre-lock sweep;
+- **Single-domain**: within-domain edit checks only — data-management day-to-day cleaning;
+- **Cross-domain**: between-domain consistency only — medical review and SAE reconciliation;
+- **CORE**: external CDISC CORE official-rule cross-validation — the second opinion before submission; gracefully degrades when absent.
 
-A: No. The skill only locates problems and writes reports — it never modifies input data or fills values. Fixing happens upstream, by you or by ct-sdtm / ct-adam. Rerun after fixing for confirmation.
+Every run's ruleset digest (sha256 fingerprint) ships with the report, keeping the caliber traceable.
+
+**Q: Do partial dates (year or year-month only) cause false positives?**
+
+A: No. Date comparison is precision-aware: `2024` equals `2024-03-01` when the granularity matches — no false contradictions from granularity; real contradictions (e.g. a death date later than an event end date) still hit.
+
+**Q: Are preview and formal checks consistent?**
+
+A: Yes — preview and formal checks share the same processing path and per-rule hit counts; the only difference is that preview writes no files.
+
+**Q: Does it modify data automatically?**
+
+A: No. The skill locates problems and writes reports; it never edits input data or imputes values. Fixes are yours or upstream (ct-sdtm / ct-adam); rerun to confirm.
 
 **Q: Is the QC report de-identified?**
 
-A: Yes, by default. Reports retain the pseudonymized USUBJID only; direct identifiers are removed. Full identification values stay in the local datasets and do not enter the report.
+A: By default. Reports keep only USUBJID pseudonyms; direct identifiers are removed and stay in the local datasets — never in reports.
 
-**Q: Can check results be traced to standards?**
+**Q: Are findings traceable to standards?**
 
-A: Yes. Every issue carries a rule ID; DC rules are traceable to the SDTMIG / consistency-rule conventions registered in the skill's reference documents, and CORE hits carry CORE identifiers. Anything that cannot be traced is explicitly marked for official verification and is never presented as a settled conclusion.
+A: Yes. Every issue carries a rule ID; DC rules trace to the SDTMIG / consistency sources registered in this skill's reference docs; CORE hits carry CORE identifiers. Assertions that cannot be traced are explicitly marked "needs official verification" — never presented as settled. Cell-level lineage: see `lineage.json`.
 
-**Q: Can internal company rules be added?**
+**Q: Can I add company-internal rules?**
 
-A: Yes. Custom rule files use a published JSON Schema: condition, severity and provenance fields are validated on load; a failed validation refuses to run rather than silently guessing. Severities follow Error / Warning.
+A: Yes. Custom rule files follow a public JSON Schema: conditions, severities and provenance fields are validated one by one on load; invalid files refuse to run, never silently skipped. Severities reuse Error / Warning.
 
-**Q: Is subject-level data ever sent out?**
+**Q: Does subject-level data ever leave my machine?**
 
-A: Two modes:
+A: Three patterns:
 
-- Local full-featured edition: zero network, no egress; datasets, rules and artifacts all stay on your machine;
-- Shared online edition: uploaded data must be sent to the Coze server for processing; all users share a daily free quota. For confidential subject-level data, use the local edition and assess the risk yourself.
+- Local full-featured edition: zero network, never leaves your machine — datasets, rules and artifacts all stay local;
+- Workbench UI: uploaded data is processed on the workbench server by the built-in skill engine (same-source verdicts as the CLI), never touching any third-party public cloud;
+- Coze private-deployment path (in-conversation envelope calls, optional): only de-identified data may egress, with no opt-out; the Tier-B skill package is never published and is delivered solely through the workbench UI (§28.15). Use the local full-featured edition for subject-level confidential data.
 
-**Q: Is the R engine required?**
+**Q: Must I install R?**
 
-A: No. The default engine is deterministic Python with zero dependencies — reproducible, same input same output. R / sdtmchecks is an optional enhancement for domain-specific checks and is installed only on explicit opt-in.
+A: No. The default engine is deterministic Python with zero third-party dependencies — same input, same output. R / sdtmchecks are optional enhancements, only suggested when you explicitly ask for domain-specific checks.
 
 ---
 
@@ -237,38 +403,55 @@ A: No. The default engine is deterministic Python with zero dependencies — rep
 
 | File | Contents |
 |---|---|
-| `qc_issues.csv` | Consolidated issue list (rule ID + domain + subject + variable + severity + message) |
-| `domain_checks.json` / `domain_checks.md` | Eight-facet domain-level structural self-check report |
-| `monitor_issues.csv` | Full monitoring-mode issue list (MN.001–MN.005) |
-| `sdv_checklist.csv` | SDV critical-field check queue |
-| `monitor_report.json` / `monitor_report.md` | Monitoring report including the SDR nine-stage sections |
-| `rules_doc.md` | Built-in + custom rule documentation (id / name / type / severity / description) |
-| `lineage.json` | Cell-level traceability (domain / variable / subject → rule → standard provenance + ruleset digest + human-review status) |
-| `audit_trail.json` | ALCOA+ audit events (basis / process-definition version / input fingerprints / control mode) |
-| `cde44_checklist.csv` / `.json` / `.md` | CDE 44 (2026) E4/E8 compliance checklist (device metadata / audit-trail integrity / periodic-review anomalies; GAP and WARNING rows go to human review) |
+| `qc_issues.csv` | Consolidated issue list (rule ID + domain + subject + variable + severity + description) |
+| `domain_checks.json` / `domain_checks.md` | Eight-facet domain structure self-inspection report |
+| `monitor_issues.csv` | Monitoring-mode full issue list (MN.001–MN.005) |
+| `sdv_checklist.csv` | SDV key-field verification queue |
+| `monitor_report.json` / `monitor_report.md` | Monitoring report incl. the SDR nine sections |
+| `rules_doc.md` | Built-in + custom rule documentation (ID / name / type / severity / description) |
+| `lineage.json` | Cell-level lineage (domain / variable / subject → rule → standard source + ruleset digest + human-review status) |
+| `audit_trail.json` | ALCOA+ audit events (rationale / process version / input fingerprint / control mode) |
+| `cde44_checklist.csv` / `.json` / `.md` | CDE 44 (2026) E4/E8 compliance checklist (device metadata / audit-trail completeness / periodic-review anomalies; GAP and WARNING rows escalated to human review) |
+| Bundle download (ZIP) | Retrieve all report artifacts at once from the workbench |
 
 ---
 
 ## Version Baseline & Security Model (Tier B, highest priority)
 
-- **Version baseline**: checks follow **SDTMIG v3.4** + **Define-XML v2.1**, locked to the same era as the upstream / downstream skills in the pipeline; do not carry over v3.2.
-- **Local processing**: datasets, rule files and artifacts all stay local; no reading of private user files without explicit authorization.
-- **Zero network**: `network: none` by default; the rule library is bundled and updated offline, never fetched online.
-- **Deterministic**: the default engine is pure standard-library Python — same input, same output; every finding carries a rule ID and is traceable to a standard source; untraceable assertions are explicitly marked for official verification.
-- **Traceable down to the cell**: every issue carries its rule provenance; `lineage.json` exports cell-level traceability (domain / variable / subject → rule → standard source) and `audit_trail.json` records ALCOA+ audit events (basis, process-definition version, input fingerprints).
-- **De-identified reports**: reports default to the pseudonymized USUBJID only; direct identifiers do not enter reports.
-- **Cloud opt-in only (Tier B boundary)**: subject-level confidential data defaults to local processing; the Coze unified backend (envelope entry + thin client) is an explicit opt-in for de-identified / synthetic data only — outbound endpoints require user confirmation, and the local engine remains the default reference form.
+- **Version baseline**: check caliber aligned to **SDTMIG v3.4** + **Define-XML v2.1**, same generation as upstream/downstream pipeline skills — do not carry over v3.2.
+- **Local processing**: datasets, rules and artifacts stay local; no reading of private user files without explicit authorization.
+- **Zero network**: `network: none` by default; the rule library is bundled locally with offline updates — rules are never fetched online.
+- **Deterministic**: the default engine is pure-stdlib Python — same input, same output; every finding carries a rule ID traceable to its standard source; untraceable assertions are explicitly marked "needs official verification".
+- **Traceable to the cell**: every issue carries rule provenance; `lineage.json` exports cell-level lineage (domain / variable / subject → rule → standard source); `audit_trail.json` records ALCOA+ audit events (rationale, process version, input fingerprint).
+- **De-identified reports**: reports keep only USUBJID pseudonyms by default; direct identifiers never enter reports.
+- **Mandatory outbound gate (permanent Tier-B ruling)**: the Tier-B red line is never relaxed; the skill package is never published and is delivered only through the workbench UI; every outbound request carrying uploaded documents must be masked first and is blocked fail-closed when the term list is not ready; error envelopes never echo data.
+
+## Tier-B Red Line & Mandatory Outbound Masking (permanent ruling, 2026-11-12)
+
+- **Never relaxed**: the Tier-B red line is permanent; this skill package is **never published** (no GitHub / SkillHub / ClawHub package) and is delivered solely through the workbench application UI.
+- **Mandatory masking module**: every workbench ships with the `wb-deid-gate.js` outbound gate; all outbound requests carrying uploaded documents are masked before leaving the device, and requests are **blocked fail-closed** when the term list is not ready - plaintext never egresses.
+- **Outbound definition**: same-origin requests on local `127.0.0.1` are not outbound; cross-origin calls, Coze / private mirror endpoints and non-local same-origin `/api/*` in an online deployment are. Publishing a skill package and publishing a workbench app are different things: the former is forbidden, the latter must satisfy the gate.
+- **Config & verification**: `workbench.config.json` declares `compliance = {tier:"B", deidGate:"required", skillPackagePublish:"forbidden"}`; the C12 static check and three Playwright paths guard it. See ct-base `docs/18-desensitize.md` §28.15 / `references/workbench_ui.md` §25.
+
+## Workbench & Cross-Skill Coordination (synced 2026-11-12)
+
+- **ct-base §24 thin links**: ct-sas2r is the SAS-to-R migration hub with thin hooks into five leaf skills (ct-sdtm / ct-adam / ct-tlf / ct-analysis / ct-submission). The shared `wb-thinlink.js` / `wb-thinlink.css` assets and the generated manifest (`ct-sas2r/scripts/build_thin_links.py`, single source `ct-base/contracts/ct-sas2r.contract.json`) keep each workbench limited to SAS-origin detection, an entry hint and a deep link back to the hub; equivalence and evidence stay on the hub side.
+- **Rule allocation (three-skill governance)**: SDTM single-domain IG semantics and CDISC CORE checks live in ct-sdtm; ADaM derivation contracts in ct-adam; SDTM cross-domain consistency (DC.1xx) and generic data quality (DC.2xx) in ct-datacheck. All three workbenches state the split explicitly to avoid duplicate rule implementations.
+- **Commercial de-identification**: the project term list is managed once in the ct-datacheck workbench (ct-ctx key `deid:terms`) and shared by all three; study drug, sponsor/company, site and protocol code are masked before upload and findings are mapped back automatically. The personal-privacy layer (subject pseudonymization, date shift) is off by default.
+- **Language contract**: switching language dispatches `wb:langchange` so the thin-link bar re-renders (§24.4 / C11; `LANG-EVENT` static check).
+- **No `crossSkill` declaration here**: §24.5 limits thin links to the five migration leaves of the ct-sas2r contract. DataCheck belongs to the data-quality chain; wiring it in would put `wb_domain` outside the C10 whitelist and mislead users into a SAS-equivalence flow.
 
 ## Data & Privacy
 
 | Usage mode | Where data goes | Notes |
 |:---|:---|:---|
-| Local full-featured edition (conversation prompts) | **No egress** | Datasets, rules and artifacts are processed locally; zero network by default; reports are de-identified |
-| Shared online edition (web portal) | **Sent to the Coze server** | Uploaded data must be sent to the server for processing; all users share a daily free quota; please evaluate and control the risk yourself |
+| Local full-featured edition (conversation prompts) | **Never leaves your machine** | Datasets, rules and artifacts are processed locally; zero network by default; reports de-identified by default |
+| Workbench UI (unified portal) | **Built-in engine on the workbench server** | Uploaded data is processed server-side by the skill's local engine (same-source `run_envelope` as the CLI, deterministic, zero third-party egress); all users share the daily free quota |
+| Coze private-deployment path (envelope calls, optional) | **Privately deployed Coze engine** | Only de-identified data may egress, with no opt-out; TLS + token authenticated; never shared with any third-party public cloud; error responses never echo data |
 
 ---
 
-**Version**: v0.6.0 | **License**: MIT | **Authors**: medstatstar, phoe-zip
+**Version**: v0.6.1 | **License**: MIT | **Authors**: medstatstar, phoe-zip
 
 For feature requests, bug reports, or other feedback, please contact the author directly at medstatstar@gmail.com (Wintone Zhang / 张文彤).
 
@@ -276,7 +459,9 @@ For feature requests, bug reports, or other feedback, please contact the author 
 
 ## Confidentiality Notice
 
-> The CT series consists of 20+ specialized domain skills, organized into **two tiers — A, B** — by "whether the input contains confidential information" (see ct-base §11), providing full coverage of the entire new-drug clinical trial lifecycle.
+> The CT series consists of 20+ specialized domain skills, organized into **two tiers — A, B** — by "whether the input contains confidential information" (network / egress / publish are independent orthogonal attributes; see ct-base §11), providing full coverage of the entire new-drug clinical trial lifecycle.
 >
-> - **Tier A (non-confidential input)**: run fully locally using only ordinary data, or perform public retrieval; involves no confidential information. Tier A skills are published openly on GitHub.
-> - **Tier B (confidential input)**: accept strictly confidential clinical-trial data / protocols / CRFs from pharma sponsors (e.g., ct-sdtm, ct-datacheck, ct-protocol, ct-eligibility); Tier B can be processed locally (no egress) or perform public retrieval (only public query terms leave the boundary), but packages are **not publicly released**; confidential input never ships with the package or leaves the machine. For custom / on-prem deployment, contact the author.
+> - **Tier A (non-confidential input)**: run fully locally (`network=off`) using only ordinary data, or perform public retrieval (`network=public-retrieval`); involves no confidential information. Tier A skills are published openly on GitHub.
+> - **Tier B (confidential input)**: accept strictly confidential clinical-trial data / protocols / CRFs from pharma sponsors (incl. ct-sdtm, ct-datacheck, ct-adam, ct-protocol, ct-eligibility); Tier B can be processed locally (data stays in the boundary) or perform public retrieval (only public query terms leave the boundary), but packages are **not publicly released**; confidential input never ships with the package or leaves the machine. For custom / on-prem deployment or full licensing, contact the author.
+>
+> 📧 Contact: medstatstar@gmail.com, Wintone Zhang (张文彤)

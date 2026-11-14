@@ -27,6 +27,7 @@ from datacheck_build import (  # noqa: E402
     build_death_index, build_exposure_index, build_disposition_index,
     death_date_of, CROSS_CFG, RULE_SETS,
     SINGLE_DOMAIN_RULE_IDS, CROSS_DOMAIN_RULE_IDS,
+    QUALITY_RULE_IDS, CORE_RULE_IDS,
     _cmp_partial, _date_prec, _col_present,
 )
 
@@ -217,10 +218,15 @@ class TestHelpers(unittest.TestCase):
 
     def test_rule_registry(self):
         self.assertEqual(set(RULES.keys()), set(DEFAULT_RULE_IDS))
-        # v0.4.0：21 条单域（DC.001–DC.021）+ 10 条跨域（DC.101–DC.110）+ CORE 引擎
+        # v0.5.1（A 路线规则族扩展）：21 单域 DC.001–021 + 13 跨域 DC.101–113
+        # + 3 域无关数据质量 DC.201–203 + CORE 引擎 = 38 条。
         self.assertEqual(len(SINGLE_DOMAIN_RULE_IDS), 21)
-        self.assertEqual(len(CROSS_DOMAIN_RULE_IDS), 10)
-        self.assertEqual(len(DEFAULT_RULE_IDS), 32)
+        self.assertEqual(len(CROSS_DOMAIN_RULE_IDS), 13)
+        self.assertEqual(len(QUALITY_RULE_IDS), 3)
+        self.assertEqual(len(CORE_RULE_IDS), 1)
+        self.assertEqual(len(DEFAULT_RULE_IDS), 38)
+        self.assertEqual(len(DEFAULT_RULE_IDS), len(set(DEFAULT_RULE_IDS)),
+                         '规则 ID 不得重复')
 
 
 class TestEndToEnd(unittest.TestCase):
@@ -872,10 +878,15 @@ class TestCrossDomainIntegration(unittest.TestCase):
         self.assertEqual({i['rule_id'] for i in issues}, {'DC.003'})
 
     def test_rule_sets_partition(self):
-        self.assertEqual(RULE_SETS['single'] + RULE_SETS['cross'] + RULE_SETS['core'],
-                         RULE_SETS['all'])
+        # 动态取所有非 all 分区：v0.5.1 起新增 quality，以后再扩族也自动覆盖，
+        # 无需再改本断言；新增族若漏加进 all 会在此立即暴露。
+        parts = [v for k, v in RULE_SETS.items() if k != 'all']
+        flat = [r for part in parts for r in part]
+        self.assertEqual(flat, RULE_SETS['all'], '分区按声明顺序拼接应等于 all')
+        self.assertEqual(len(flat), len(set(flat)), '各分区之间不得重叠')
         self.assertEqual(set(RULE_SETS['all']), set(RULES))
         self.assertTrue(all(r.startswith('DC.1') for r in RULE_SETS['cross']))
+        self.assertTrue(all(r.startswith('DC.2') for r in RULE_SETS['quality']))
 
     def test_cross_rules_isolated_run(self):
         d = clean_study()

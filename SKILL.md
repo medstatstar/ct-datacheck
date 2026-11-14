@@ -143,7 +143,7 @@ python scripts/datacheck_build.py --data data/sdtm --cde44-checklist --audit out
 
 ### 5.4 coze 统一后端本地侧（信封入口 + 瘦客户端 · ct-base §20.19.6）
 
-判定五原则通过、归属 Python 数据管道族（宿主端点 `https://ct-sdtm.coze.site/run`，以 `skill` 字段路由）。`scripts/dc_engine_api.py` 引擎函数化分层：`run_envelope` 单入口分发五个 action（run_checks / run_monitor / run_cde44_checklist / list_rules / ruleset_digest），与 CLI 判定等价、零联网（错误不回显数据内容）。`adapters/coze_client.py` 瘦客户端：`run()` 五态（coze / mock / unconfigured / blocked / error）+ `run_local()` 本地直通；端点 / token 仅经 env（`CTDC_COZE_ENDPOINT` / `CTDC_COZE_TOKEN`），离线联调 `CTDC_COZE_MOCK=1`；横切六函数委托 ct-base `coze_kernel.py`（发布期 publish_inject 注入，缺失时授权 fail-closed）。**受试者级保密数据默认本地**，云端限已脱敏数据显式 opt-in（B 档边界，meta 恒带）；服务端镜像（`handler.py` / `src/datacheck_engine.py`）由用户在 coze 目录人工部署，本仓库不含。
+判定五原则通过、归属 Python 数据管道族（宿主端点 `https://ct-sdtm.coze.site/run`，以 `skill` 字段路由）。`scripts/dc_engine_api.py` 引擎函数化分层：`run_envelope` 单入口分发五个 action（run_checks / run_monitor / run_cde44_checklist / list_rules / ruleset_digest），与 CLI 判定等价、零联网（错误不回显数据内容）。`adapters/coze_client.py` 瘦客户端：`run()` 五态（coze / mock / unconfigured / blocked / error）+ `run_local()` 本地直通；端点 / token 仅经 env（`CTDC_COZE_ENDPOINT` / `CTDC_COZE_TOKEN`），离线联调 `CTDC_COZE_MOCK=1`；横切六函数委托 ct-base `coze_kernel.py`（发布期 publish_inject 注入，缺失时授权 fail-closed）。**受试者级保密数据默认本地**，云端限已脱敏数据显式 opt-in（B 档边界，meta 恒带）；服务端已于 2026-11-11 随三技能批次落地于**统一镜像** `ct-sdtm/adapters/coze/`（`src/handler.py` 字典分派 + `_SKILLS` 登记、`src/datacheck_engine.py` 薄壳、`scripts/datacheck/` 闭包与 `SYNC.json`），引擎版本 1.4.0。镜像属 `ct-sdtm` 的 `adapters/coze/`，整体排除出技能发布包（§16.7），本仓库仍不含服务端代码。
 
 ## 6. 测试与验证（§17.2 / §17.3）
 
@@ -157,7 +157,12 @@ python scripts/datacheck_build.py --data data/sdtm --cde44-checklist --audit out
 
 ## 7. 上下游与协作
 
-- **上游**：`ct-sdtm` / `ct-adam`（产出待核查数据集）；**下游**：`ct-analysis` / `ct-tlf`（洁净数据入口）；递交前合规校验可被 `ct-submission` 复用。
+> 全库统一口径见 `ct-base/references/dm_pipeline_contract.md`（2026-11-11 定）。本技能是**横切守门员**，不是流水线第三站。
+
+- **Gate 1**：`ct-sdtm` 产出 `out/sdtm` 后核查，通过后方可进入 `ct-adam`。
+- **Gate 2**：`ct-adam` 产出 `out/adam` 后核查，通过后方可进入 `ct-analysis` / `ct-tlf`（洁净数据入口）。
+- **下游**：`ct-analysis` / `ct-tlf`；递交前合规校验可被 `ct-submission` 复用。
+- **放行判据**：`qc_issues.csv` 无 Error 级；`finding_class=gap` 的启发式发现须人工判读，不自动放行、不静默丢弃。
 
 ## 8. 溯源与合规（ct- 全库硬规则）
 
@@ -182,6 +187,28 @@ python scripts/datacheck_build.py --data data/sdtm --cde44-checklist --audit out
 **版本**：v0.6.0 ｜ **更新**：2026-10-19 ｜ **License**：MIT ｜ **档位**：B（本地·不出域）
 
 ---
+
+## 11.1 AI 质控器验收口径（Sci Rep 2026 基准 · 2026-11-02 情报落地）
+
+> 来源：Scientific Reports 2026-10-28《Using artificial intelligence for clinical trial quality assurance in a multi-institutional neurovascular-sparing prostate radiotherapy trial》(10.1038/s41598-026-77716-x)。反直觉实证：单体几何相似极差（Dice 0.446、HD95 14.23 mm），但 14 项重叠/距离/表面指标融合 + 监督分类器，在 27 例留出集达 **敏感度 100%（95% CI 56.6–100%）**、AUROC 0.836（95% CI 0.552–0.949）、6 假阳性 / 0 假阴性。
+
+**纪律（任何 AI/ML 生成的质控器、自动勾画、异常检测能力验收）**：
+
+1. **验收三件套强制**：必须同时报告 ①多指标融合后的判别力（非单指标重构相似度）②留出集敏感度 + 假阳性数 ③95% 置信区间与留出集样本量。禁止以「重构/几何相似度（Dice/HD95）」作为唯一或主要验收指标。
+2. **留出集口径**：留出集样本量、正例样本数、假阳性数、假阴性数必须显式写出；CI 过宽（如 0.552–0.949）须注明「小样本泛化性受限」，不得隐去。
+3. **量化门槛参考**：敏感度 ≥ 高且假阴性 = 0 为有效基线；假阳性数须配升级路径（自动→人工复核），避免警报疲劳（承接 §22.27）。
+4. **与 §22.27 协同**：ML 监测作为确定性规则（CM0）之上的增强层；本验收口径适用于所有「AI 生成的 QC / 勾画 / 检测」能力。
+
+## 11.2 Edit Check 自动生成 + SQL/AI 混合核查（2026-11-02 情报新增 · Lost Attention）
+
+> 来源：Lost Attention《从 Word CRF 到 EDC Spec…》（2026-03-16）+ Clin-Insight 企业版（2026-03）。核心：从自然语言描述（DVP / Word 批注 / 脚注）自动推导 Edit Check 草稿；对难以用简单系统逻辑覆盖的「人工核查」条目，AI 自动判断需 SQL 脚本核查还是 AI 介入，跑批发现异常直接转质疑。
+
+**纪律**：
+
+1. **Edit Check 草稿**：从 DVP / 批注的自然语言推导动态显示、必填校验、跨字段逻辑（Edit Check）草稿，定位为「审核微调」而非「从 0 编写」；强制人工确认环节，禁止自动直写 EDC。
+2. **SQL/AI 混合核查**：AI 自动判断核查项该用 SQL 脚本（结构化交叉比对）还是 AI 介入（非结构化 / 模糊文本逻辑）；复杂场景以 SQL 深度交叉比对 + AI 核查双轨。
+3. **质疑闭环**：跑批发现的异常数据直接转化为待处理质疑，无缝衔接数据审核与清理；与 §22.27 ML 数据质控增强协同（假阳性率上限 + 升级路径）。
+4. **验收**：Edit Check 自动生成覆盖率、人工复核通过率、SQL/AI 分流准确率须可量化；禁止以「生成即正确」为默认假设（承接 ct-statrev §11.1 双指标验收）。
 
 ## AI 生成治理（ct-base §22）
 

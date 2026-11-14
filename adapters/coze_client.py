@@ -62,6 +62,7 @@ ACTIONS = (
     'run_checks',           # DC 规则核查（默认 CLI 等价）
     'run_monitor',          # MN.001–MN.005 监查支持
     'run_cde44_checklist',  # CDE 44 号 E4/E8 合规清单
+    'structure_check',      # 域级结构自检（domain_checks；与引擎同源）
     'list_rules',           # 规则清单
     'ruleset_digest',       # 规则集摘要
 )

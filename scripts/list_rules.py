@@ -28,6 +28,8 @@ def _builtin_rows():
             rtype = "单域 (single)"
         elif rid.startswith("DC.1"):
             rtype = "跨域 (cross)"
+        elif rid.startswith("DC.2"):
+            rtype = "通用数据质量 (quality)"
         else:
             rtype = "CORE 引擎"
         rows.append({

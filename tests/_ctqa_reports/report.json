@@ -1,0 +1,5943 @@
+{
+  "skill": "ct-datacheck",
+  "started": "2026-11-13 12:39:37",
+  "elapsed_ms": 79559,
+  "verdict": "red",
+  "total": {
+    "pass": 416,
+    "fail": 1,
+    "warn": 1,
+    "skip": 1,
+    "error": 0
+  },
+  "meta": {
+    "skill_root": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck",
+    "workbench": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench",
+    "config": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\ctqa.config.json",
+    "layers": [
+      "W0",
+      "W1",
+      "W1_CLI"
+    ]
+  },
+  "suites": [
+    {
+      "layer": "W0",
+      "title": "静态结构与契约",
+      "elapsed_ms": 79437,
+      "summary": {
+        "pass": 13,
+        "fail": 1,
+        "warn": 1,
+        "skip": 0,
+        "error": 0
+      },
+      "cases": [
+        {
+          "id": "W0-001",
+          "layer": "W0",
+          "name": "工作台入口存在且非空",
+          "status": "pass",
+          "severity": "",
+          "detail": "仅 46860 字节",
+          "suggestion": "工作台页面缺失或被清空",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 0,
+          "tags": []
+        },
+        {
+          "id": "W0-002",
+          "layer": "W0",
+          "name": "外链资源无 404",
+          "status": "pass",
+          "severity": "",
+          "detail": "1 个资源齐备",
+          "suggestion": "补齐文件或在 HTML 中移除失效引用；静态资源 404 会导致整页无样式",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 0,
+          "tags": [
+            "delivery"
+          ]
+        },
+        {
+          "id": "W0-003",
+          "layer": "W0",
+          "name": "id 唯一性",
+          "status": "pass",
+          "severity": "",
+          "detail": "22 个 id",
+          "suggestion": "重复 id 会让 querySelector 命中错误节点，交互静默失效",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 1,
+          "tags": []
+        },
+        {
+          "id": "W0-004",
+          "layer": "W0",
+          "name": "i18n zh/en 键对齐",
+          "status": "pass",
+          "severity": "",
+          "detail": "zh 48 / en 48 键",
+          "suggestion": "补齐缺失键；缺键时切语言会显示原始 key 或空白",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 4,
+          "tags": [
+            "i18n"
+          ]
+        },
+        {
+          "id": "W0-005",
+          "layer": "W0",
+          "name": "无硬编码凭据",
+          "status": "pass",
+          "severity": "",
+          "detail": "未发现",
+          "suggestion": "凭据走 config/llm_key.py 的 XOR 混淆 blob，禁止明文入前端",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 1,
+          "tags": [
+            "security"
+          ]
+        },
+        {
+          "id": "W0-006",
+          "layer": "W0",
+          "name": "无裸 px 字号",
+          "status": "pass",
+          "severity": "",
+          "detail": "全部走令牌",
+          "suggestion": "改用 var(--wb-fs-*)；裸 px 会让字号梯度在全家族漂移",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 1,
+          "tags": [
+            "token"
+          ]
+        },
+        {
+          "id": "W0-007",
+          "layer": "W0",
+          "name": "CSS 变量在 tokens.css 中有定义",
+          "status": "pass",
+          "severity": "",
+          "detail": "52 个 --wb-* 变量齐确定义在 tokens.css",
+          "suggestion": "页面上使用的 var(--wb-*) 变量必须在 tokens.css 的 :root 中定义，否则浏览器回退到继承值",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 1,
+          "tags": [
+            "token"
+          ]
+        },
+        {
+          "id": "W0-008",
+          "layer": "W0",
+          "name": "内联处理器函数已定义",
+          "status": "pass",
+          "severity": "",
+          "detail": "3 个处理器齐备",
+          "suggestion": "onclick 指向不存在的函数会在点击时抛 ReferenceError",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 6,
+          "tags": []
+        },
+        {
+          "id": "W0-009",
+          "layer": "W0",
+          "name": "wbSmokeCheck 挂载点齐备",
+          "status": "pass",
+          "severity": "",
+          "detail": "未使用 wbSmokeCheck（可选能力，跳过）",
+          "suggestion": "标准四区挂载点缺失会让 wbRefreshAll 静默跳过该区",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 1,
+          "tags": []
+        },
+        {
+          "id": "W0-010",
+          "layer": "W0",
+          "name": "tokens.css 外链",
+          "status": "pass",
+          "severity": "",
+          "detail": "外链 ['tokens.css']",
+          "suggestion": "令牌须全家族单源；内联副本会导致令牌漂移（ct-base §18.1 事故 D）",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 0,
+          "tags": [
+            "token"
+          ]
+        },
+        {
+          "id": "W0-011",
+          "layer": "W0",
+          "name": "页面含内联 <style> 块",
+          "status": "warn",
+          "severity": "",
+          "detail": "共 1 处；页面私有样式可内联，但 tokens.css / wb-list.css 必须外链",
+          "suggestion": "",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 0,
+          "tags": [
+            "token"
+          ]
+        },
+        {
+          "id": "W0-012",
+          "layer": "W0",
+          "name": "文件无 BOM",
+          "status": "pass",
+          "severity": "",
+          "detail": "无 BOM",
+          "suggestion": "BOM 会让 Node 侧 JSON.parse 崩溃，报错信息离根因很远",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench",
+          "ms": 0,
+          "tags": []
+        },
+        {
+          "id": "W0-013",
+          "layer": "W0",
+          "name": "en 字典无中文残留",
+          "status": "pass",
+          "severity": "",
+          "detail": "en 字典无中文",
+          "suggestion": "补齐英文翻译；若为有意保留中文（如语言切换钮 langLabel=\"中\"），把键名加入 config.static.cjk_dict_allow",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 2,
+          "tags": [
+            "i18n",
+            "en"
+          ]
+        },
+        {
+          "id": "W0-014",
+          "layer": "W0",
+          "name": "data-i18n 键引用有效性",
+          "status": "pass",
+          "severity": "",
+          "detail": "52 个 data-i18n 键全部有效",
+          "suggestion": "data-i18n 引用的键必须在 WB_I18N 中存在，否则切换语言时不会更新",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 3,
+          "tags": [
+            "i18n",
+            "en"
+          ]
+        },
+        {
+          "id": "W0-015",
+          "layer": "W0",
+          "name": "JS 字符串无中文残留",
+          "status": "fail",
+          "severity": "P1",
+          "detail": "44 处静态 JS 字符串含中文（另有 4 处动态模板待复核）：L367 {\"id\":\"CORE\",\"name\":\"CORE 规则引擎 CDISC 合规校验\",\"sev\":\" | L368 {\"id\":\"DC.001\",\"name\":\"缺失值检查（必备变量缺失）\",\"sev\":\"Error | L369 {\"id\":\"DC.002\",\"name\":\"唯一性检查（主键 / (USUBJID,SEQ) 唯一 | L370 {\"id\":\"DC.003\",\"name\":\"范围检查（数值超出合理区间）\",\"sev\":\"Erro | L371 {\"id\":\"DC.004\",\"name\":\"逻辑一致性（结束日期 ≥ 开始日期）\",\"sev\":\"",
+          "suggestion": "这些字符串不会被 T() 替换，英文界面下会原样显示。改为 I18N 键；若属日志/词表/有意设计，加入 config.static.cjk_allow",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 80,
+          "tags": [
+            "i18n",
+            "en"
+          ]
+        }
+      ]
+    },
+    {
+      "layer": "W1",
+      "title": "静态代码分析",
+      "elapsed_ms": 79315,
+      "summary": {
+        "pass": 6,
+        "fail": 0,
+        "warn": 0,
+        "skip": 0,
+        "error": 0
+      },
+      "cases": [
+        {
+          "id": "W1-001",
+          "layer": "W1",
+          "name": "语法检查全部通过",
+          "status": "pass",
+          "severity": "",
+          "detail": "4 Python + 4 JS 文件",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "syntax"
+          ]
+        },
+        {
+          "id": "W1-002",
+          "layer": "W1",
+          "name": "i18n 用到的 key 都在 zh 表内",
+          "status": "pass",
+          "severity": "",
+          "detail": "28 个使用 key 齐备",
+          "suggestion": "补齐 zh 表中的缺失键",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "i18n"
+          ]
+        },
+        {
+          "id": "W1-003",
+          "layer": "W1",
+          "name": "i18n zh/en 覆盖一致",
+          "status": "pass",
+          "severity": "",
+          "detail": "zh 28 / en 28 键一致",
+          "suggestion": "补齐缺失键；缺键时切语言会显示原始 key 或空白",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "i18n"
+          ]
+        },
+        {
+          "id": "W1-004",
+          "layer": "W1",
+          "name": "DOM id 引用均有定义",
+          "status": "pass",
+          "severity": "",
+          "detail": "已引用 13 个",
+          "suggestion": "幽灵 id 会让 $() / getElementById() 返回 null，后续操作崩溃",
+          "loc": "C:\\Users\\Wintone\\.workbuddy\\skills\\ct-datacheck\\workbench\\index.html",
+          "ms": 0,
+          "tags": [
+            "dom",
+            "id"
+          ]
+        },
+        {
+          "id": "W1-005",
+          "layer": "W1",
+          "name": "后端事件均被前端接收",
+          "status": "pass",
+          "severity": "",
+          "detail": "后端传输层 0 / 前端传输层 0",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "event",
+            "protocol"
+          ]
+        },
+        {
+          "id": "W1-006",
+          "layer": "W1",
+          "name": "前端事件分支均可达",
+          "status": "pass",
+          "severity": "",
+          "detail": "前端业务层 0 / CLI 业务 0",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "event",
+            "protocol"
+          ]
+        }
+      ]
+    },
+    {
+      "layer": "W1",
+      "title": "规则引擎 / Monitor / Checklist / 引擎 API / 出处分辨 / Coze 后端（pytest 逐条）",
+      "elapsed_ms": 77903,
+      "summary": {
+        "pass": 397,
+        "fail": 0,
+        "warn": 0,
+        "skip": 0,
+        "error": 0
+      },
+      "cases": [
+        {
+          "id": "W1-001",
+          "layer": "W1",
+          "name": "test_checklist.TestE4Metadata::test_custom_domains_and_regex",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-002",
+          "layer": "W1",
+          "name": "test_checklist.TestE4Metadata::test_empty_records_not_pass",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-003",
+          "layer": "W1",
+          "name": "test_checklist.TestE4Metadata::test_gap_when_no_metadata_var",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-004",
+          "layer": "W1",
+          "name": "test_checklist.TestE4Metadata::test_na_when_domain_absent",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-005",
+          "layer": "W1",
+          "name": "test_checklist.TestE4Metadata::test_pass_when_metadata_var_present",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-006",
+          "layer": "W1",
+          "name": "test_checklist.TestE8AuditTrail::test_gap_on_duplicate_event_id",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-007",
+          "layer": "W1",
+          "name": "test_checklist.TestE8AuditTrail::test_gap_on_missing_field",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-008",
+          "layer": "W1",
+          "name": "test_checklist.TestE8AuditTrail::test_pass_when_complete_and_unique",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-009",
+          "layer": "W1",
+          "name": "test_checklist.TestE8AuditTrail::test_unavailable_when_none",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-010",
+          "layer": "W1",
+          "name": "test_checklist.TestE8PeriodicReview::test_no_warning_when_ratio_high_but_abs_small",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-011",
+          "layer": "W1",
+          "name": "test_checklist.TestE8PeriodicReview::test_no_warning_when_zero_prev",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-012",
+          "layer": "W1",
+          "name": "test_checklist.TestE8PeriodicReview::test_pass_stable_trend",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-013",
+          "layer": "W1",
+          "name": "test_checklist.TestE8PeriodicReview::test_unavailable_no_events",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-014",
+          "layer": "W1",
+          "name": "test_checklist.TestE8PeriodicReview::test_unavailable_single_run",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-015",
+          "layer": "W1",
+          "name": "test_checklist.TestE8PeriodicReview::test_warning_on_spike",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-016",
+          "layer": "W1",
+          "name": "test_checklist.TestRunChecklist::test_status_distribution",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-017",
+          "layer": "W1",
+          "name": "test_checklist.TestCli::test_cli_exit_1_on_gap",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 21,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-018",
+          "layer": "W1",
+          "name": "test_checklist.TestCli::test_cli_preview_writes_nothing",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 39,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-019",
+          "layer": "W1",
+          "name": "test_checklist.TestCli::test_cli_requires_data",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 7,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-020",
+          "layer": "W1",
+          "name": "test_checklist.TestCli::test_cli_writes_three_artifacts",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 29,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-021",
+          "layer": "W1",
+          "name": "test_checklist.TestCli::test_main_delegation_writes_cde44_and_audit",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 48,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-022",
+          "layer": "W1",
+          "name": "test_checklist.TestCli::test_markdown_has_summary_and_table",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 6,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-023",
+          "layer": "W1",
+          "name": "test_core_rules.TestCore001DomainVar::test_domain_var_value_mismatched_not_checked",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-024",
+          "layer": "W1",
+          "name": "test_core_rules.TestCore001DomainVar::test_normal_domain_blank_domain_fires",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-025",
+          "layer": "W1",
+          "name": "test_core_rules.TestCore001DomainVar::test_normal_domain_clean",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-026",
+          "layer": "W1",
+          "name": "test_core_rules.TestCore001DomainVar::test_supp_domain_blank_rdomain_fires",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-027",
+          "layer": "W1",
+          "name": "test_core_rules.TestCore001DomainVar::test_supp_domain_with_rdomain_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-028",
+          "layer": "W1",
+          "name": "test_core_rules.TestCore002KeyUniqueness::test_dm_handled_by_dc002",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-029",
+          "layer": "W1",
+          "name": "test_core_rules.TestCore002KeyUniqueness::test_domain_without_seq_skipped",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-030",
+          "layer": "W1",
+          "name": "test_core_rules.TestCore002KeyUniqueness::test_duplicate_key_pair_fires",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-031",
+          "layer": "W1",
+          "name": "test_core_rules.TestCore002KeyUniqueness::test_event_domain_multiple_records_same_subject_ok",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-032",
+          "layer": "W1",
+          "name": "test_core_rules.TestCore002KeyUniqueness::test_rules_registry_intact",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-033",
+          "layer": "W1",
+          "name": "test_core_rules.TestCore002KeyUniqueness::test_supp_duplicate_full_key_fires",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-034",
+          "layer": "W1",
+          "name": "test_core_rules.TestCore002KeyUniqueness::test_supp_full_key_distinct_qnam_ok",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-035",
+          "layer": "W1",
+          "name": "test_coze_client.TestEnvelopeContract::test_account_billing_injected_only_when_present",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 46,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-036",
+          "layer": "W1",
+          "name": "test_coze_client.TestEnvelopeContract::test_actions_same_source_as_engine_api",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 23,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-037",
+          "layer": "W1",
+          "name": "test_coze_client.TestEnvelopeContract::test_build_envelope_locale",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 29,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-038",
+          "layer": "W1",
+          "name": "test_coze_client.TestEnvelopeContract::test_build_envelope_six_fields",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 23,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-039",
+          "layer": "W1",
+          "name": "test_coze_client.TestEnvelopeContract::test_build_envelope_unknown_action",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 20,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-040",
+          "layer": "W1",
+          "name": "test_coze_client.TestKernelDelegation::test_assess_contract_drift_heal",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 18,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-041",
+          "layer": "W1",
+          "name": "test_coze_client.TestKernelDelegation::test_query_origin_delegated",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 17,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-042",
+          "layer": "W1",
+          "name": "test_coze_client.TestKernelDelegation::test_rate_limit_env_zero_skips_sleep",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 30,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-043",
+          "layer": "W1",
+          "name": "test_coze_client.TestKernelDelegation::test_sanitize_no_mutation",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 22,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-044",
+          "layer": "W1",
+          "name": "test_coze_client.TestKernelDelegation::test_sanitize_strips_pii",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 19,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-045",
+          "layer": "W1",
+          "name": "test_coze_client.TestKernelDelegation::test_skill_version_from_skill_md",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 13,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-046",
+          "layer": "W1",
+          "name": "test_coze_client.TestRunStates::test_authorized_then_unreachable_is_error_state",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2089,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-047",
+          "layer": "W1",
+          "name": "test_coze_client.TestRunStates::test_blocked_fail_closed_when_kernel_missing",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 20,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-048",
+          "layer": "W1",
+          "name": "test_coze_client.TestRunStates::test_blocked_state_no_authorization",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 14,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-049",
+          "layer": "W1",
+          "name": "test_coze_client.TestRunStates::test_data_boundary_in_meta_every_state",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 15,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-050",
+          "layer": "W1",
+          "name": "test_coze_client.TestRunStates::test_mock_all_actions",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 29,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-051",
+          "layer": "W1",
+          "name": "test_coze_client.TestRunStates::test_mock_state",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 20,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-052",
+          "layer": "W1",
+          "name": "test_coze_client.TestRunStates::test_no_token_or_payload_leak_in_error",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2072,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-053",
+          "layer": "W1",
+          "name": "test_coze_client.TestRunStates::test_unconfigured_state",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 10,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-054",
+          "layer": "W1",
+          "name": "test_coze_client.TestModuleHelpers::test_coze_available_states",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 22,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-055",
+          "layer": "W1",
+          "name": "test_coze_client.TestModuleHelpers::test_family_endpoint_doc",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 18,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-056",
+          "layer": "W1",
+          "name": "test_coze_client.TestModuleHelpers::test_get_backend_singleton",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 20,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-057",
+          "layer": "W1",
+          "name": "test_coze_client.TestModuleHelpers::test_run_local_passthrough",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 21,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-058",
+          "layer": "W1",
+          "name": "test_coze_client.TestKernelAbsentDegradation::test_kernel_importable",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-059",
+          "layer": "W1",
+          "name": "test_coze_client.TestFailClosedNoKernel::test_blocked_when_kernel_missing",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 12,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-060",
+          "layer": "W1",
+          "name": "test_coze_client.TestFailClosedNoKernel::test_build_envelope_still_ok",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 16,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-061",
+          "layer": "W1",
+          "name": "test_coze_client.TestFailClosedNoKernel::test_mock_still_works",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 20,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-062",
+          "layer": "W1",
+          "name": "test_coze_client.TestFailClosedNoKernel::test_query_origin_fallback",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 22,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-063",
+          "layer": "W1",
+          "name": "test_coze_client.TestFailClosedNoKernel::test_sanitize_passthrough",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 17,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-064",
+          "layer": "W1",
+          "name": "test_coze_client.TestFailClosedNoKernel::test_skill_version_fallback",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 17,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-065",
+          "layer": "W1",
+          "name": "test_coze_client.TestFailClosedNoKernel::test_unconfigured_still_unconfigured",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 13,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-066",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc001Missing::test_clean_no_issue",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-067",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc001Missing::test_missing_required_fires",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-068",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc002Uniqueness::test_dup_seq",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-069",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc002Uniqueness::test_dup_usubjid",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-070",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc002Uniqueness::test_unique_ok",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-071",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc003Range::test_age_in_range",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-072",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc003Range::test_age_out_of_range",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-073",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc004Logic::test_end_after_start_ok",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-074",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc004Logic::test_end_before_start",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-075",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc005Date::test_invalid_date",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-076",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc005Date::test_valid_partial_date",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-077",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc006Referential::test_orphan_subject",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-078",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc006Referential::test_present_ok",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-079",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc007CT::test_aesev_violation",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-080",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc007CT::test_sex_violation",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-081",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc007CT::test_valid_ct_ok",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-082",
+          "layer": "W1",
+          "name": "test_datacheck.TestRunChecks::test_all_rules_on_dirty_data",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-083",
+          "layer": "W1",
+          "name": "test_datacheck.TestRunChecks::test_clean_dataset_zero_issues",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-084",
+          "layer": "W1",
+          "name": "test_datacheck.TestRunChecks::test_rule_ids_filter",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-085",
+          "layer": "W1",
+          "name": "test_datacheck.TestHelpers::test_is_valid_date",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-086",
+          "layer": "W1",
+          "name": "test_datacheck.TestHelpers::test_norm_date",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-087",
+          "layer": "W1",
+          "name": "test_datacheck.TestHelpers::test_rule_registry",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-088",
+          "layer": "W1",
+          "name": "test_datacheck.TestEndToEnd::test_cli_style_run",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 25,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-089",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossHelpers::test_cmp_partial_precision_aware",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-090",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossHelpers::test_col_present",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-091",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossHelpers::test_date_precision",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-092",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossHelpers::test_death_index_and_date",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-093",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossHelpers::test_disposition_index",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-094",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossHelpers::test_exposure_index",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-095",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc101DeathFlag::test_clean_no_issue",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-096",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc101DeathFlag::test_dm_dead_but_no_ae_no_ds_evidence",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-097",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc101DeathFlag::test_ds_death_but_dthfl_not_y",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-098",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc101DeathFlag::test_fatal_ae_but_dthfl_not_y",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-099",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc101DeathFlag::test_missing_dthfl_column_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-100",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc102DeathDate::test_ae_date_mismatch",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-101",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc102DeathDate::test_clean_no_issue",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-102",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc102DeathDate::test_dm_ds_date_mismatch",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-103",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc102DeathDate::test_partial_date_not_flagged",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-104",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc103AeDates::test_ae_after_death",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-105",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc103AeDates::test_ae_start_before_reference",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-106",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc103AeDates::test_aeendtc_before_aestdtc",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-107",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc103AeDates::test_clean_no_issue",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-108",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc103AeDates::test_partial_dates_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-109",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc104PostDeath::test_clean_no_issue",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-110",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc104PostDeath::test_dosing_after_death",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-111",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc104PostDeath::test_lab_after_death",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-112",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc104PostDeath::test_no_death_no_issue",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-113",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc105ExDose::test_clean_no_issue",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-114",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc105ExDose::test_missing_dose_value",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-115",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc105ExDose::test_missing_unit",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-116",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc105ExDose::test_no_exdose_column_skipped",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-117",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc105ExDose::test_non_numeric_dose",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-118",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc105ExDose::test_not_occurred_but_positive_dose",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-119",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc105ExDose::test_not_occurred_zero_dose_ok",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-120",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc105ExDose::test_range_override_via_cfg",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-121",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc105ExDose::test_zero_dose_while_dosed",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-122",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc106ExDisposition::test_clean_no_issue",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-123",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc106ExDisposition::test_dosing_after_reference_end",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-124",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc106ExDisposition::test_dosing_after_study_termination",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-125",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc106ExDisposition::test_screen_failure_with_dosing",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-126",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc106ExDisposition::test_treated_arm_without_exposure",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-127",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc107DsAeDiscontinuation::test_death_disposition_is_compatible",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-128",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc107DsAeDiscontinuation::test_ds_ae_discontinuation_without_ae_record",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-129",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc107DsAeDiscontinuation::test_ds_ae_discontinuation_without_aeacn",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-130",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc107DsAeDiscontinuation::test_no_ds_domain_skipped",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-131",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc107DsAeDiscontinuation::test_withdrawn_but_unrelated_disposition",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-132",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc107DsAeDiscontinuation::test_withdrawn_without_disposition",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-133",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc108DsDisposition::test_clean_no_issue",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-134",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc108DsDisposition::test_completed_and_death_conflict",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-135",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc108DsDisposition::test_disposition_before_reference_start",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-136",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc108DsDisposition::test_multiple_terminal_dispositions",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-137",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc108DsDisposition::test_subject_without_disposition",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-138",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc109DmRefVsEx::test_blank_reference_with_exposure",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-139",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc109DmRefVsEx::test_clean_no_issue",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-140",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc109DmRefVsEx::test_falls_back_to_rfstdtc_when_no_rfx",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-141",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc109DmRefVsEx::test_rfxendtc_mismatch",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-142",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc109DmRefVsEx::test_rfxstdtc_mismatch",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 3,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-143",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc110SaeFlags::test_aesdth_y_but_outcome_not_fatal",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-144",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc110SaeFlags::test_clean_no_issue",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-145",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc110SaeFlags::test_fatal_but_not_serious",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-146",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc110SaeFlags::test_no_criteria_columns_skipped",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-147",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc110SaeFlags::test_nonserious_with_criteria_y",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-148",
+          "layer": "W1",
+          "name": "test_datacheck.TestDc110SaeFlags::test_serious_without_criteria",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 3,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-149",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossDomainIntegration::test_all_issues_have_severity_and_rule_id",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 5,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-150",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossDomainIntegration::test_clean_full_study_zero_issues",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 4,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-151",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossDomainIntegration::test_cross_cfg_defaults_have_expected_keys",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-152",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossDomainIntegration::test_cross_cfg_override_end_to_end",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-153",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossDomainIntegration::test_cross_rules_isolated_run",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-154",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossDomainIntegration::test_dirty_study_hits_expected_rules",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-155",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossDomainIntegration::test_missing_domains_no_crash_no_noise",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-156",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossDomainIntegration::test_rule_sets_partition",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-157",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossDomainIntegration::test_single_domain_rules_unchanged",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-158",
+          "layer": "W1",
+          "name": "test_datacheck.TestCrossDomainCli::test_cli_rule_set_cross",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 680,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-159",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestRegistryWiring::test_new_rules_registered",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-160",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestRegistryWiring::test_no_adam_or_sdtm_semantic_ids",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-161",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestRegistryWiring::test_quality_rule_set",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-162",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC111PostDeathCM::test_cm_after_death",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-163",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC111PostDeathCM::test_cm_before_death_not_flagged",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-164",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC111PostDeathCM::test_partial_date_not_comparable_no_hit",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-165",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC112PostDeathSV::test_sv_after_death",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-166",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC112PostDeathSV::test_sv_before_death_clean",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-167",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC113AEPreExposure::test_ae_before_first_dose",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-168",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC113AEPreExposure::test_ae_on_or_after_dose_clean",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-169",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC113AEPreExposure::test_no_exposure_no_hit",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-170",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC201EmptyDataset::test_all_blank_rows",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-171",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC201EmptyDataset::test_clean",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-172",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC201EmptyDataset::test_empty_domain",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-173",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC202InvalidChars::test_clean",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-174",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC202InvalidChars::test_fullwidth_digits",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-175",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC202InvalidChars::test_zero_width_char",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-176",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC203NumericPrecision::test_cfg_override",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-177",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC203NumericPrecision::test_excess_decimals",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-178",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestDC203NumericPrecision::test_integers_and_short_decimals_clean",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-179",
+          "layer": "W1",
+          "name": "test_dc_a_route.TestCleanRunsQuietOnNewFamily::test_quality_rule_set_zero_issues",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-180",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestEnvelopeContract::test_sdtm_route_response_shape",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 14,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-181",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestEnvelopeContract::test_adam_route_response_shape",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 3,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-182",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestEnvelopeContract::test_default_skill_is_sdtm_legacy",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 22,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-183",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestEnvelopeContract::test_unknown_skill_rejected",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-184",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestDatacheckRoute::test_datacheck_is_routed",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-185",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestDatacheckRoute::test_list_rules_shape",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-186",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestDatacheckRoute::test_six_actions_dispatch[run_checks-params0]",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-187",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestDatacheckRoute::test_six_actions_dispatch[run_monitor-params1]",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-188",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestDatacheckRoute::test_six_actions_dispatch[run_cde44_checklist-params2]",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-189",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestDatacheckRoute::test_six_actions_dispatch[structure_check-params3]",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 10,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-190",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestDatacheckRoute::test_six_actions_dispatch[list_rules-params4]",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-191",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestDatacheckRoute::test_six_actions_dispatch[ruleset_digest-params5]",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-192",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestDatacheckRoute::test_run_checks_real_findings",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-193",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestDatacheckRoute::test_unknown_action_rejected",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-194",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestDatacheckRoute::test_missing_closure_fails_loudly",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-195",
+          "layer": "W1",
+          "name": "test_dc_coze_routing.TestDatacheckRoute::test_engine_closure_in_sync",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 560,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-196",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC101DeathFlagConsistency::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-197",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC101DeathFlagConsistency::test_trigger_fatal_ae_without_dm_flag",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-198",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC102DeathDateConsistency::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-199",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC102DeathDateConsistency::test_partial_year_equal_not_mismatch",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-200",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC102DeathDateConsistency::test_trigger_date_mismatch",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-201",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC103AEDateConsistency::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-202",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC103AEDateConsistency::test_trigger_ae_after_death",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-203",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC103AEDateConsistency::test_trigger_ae_end_before_start",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-204",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC104PostDeathRecords::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-205",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC104PostDeathRecords::test_trigger_ex_after_death",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-206",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC105ExDose::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-207",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC105ExDose::test_trigger_dose_exceed_range_warning",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-208",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC105ExDose::test_trigger_dosed_zero",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-209",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC105ExDose::test_trigger_non_numeric_dose",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-210",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC106ExDisposition::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-211",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC106ExDisposition::test_trigger_last_dose_after_terminal",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-212",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC106ExDisposition::test_trigger_untreated_arm_with_dose",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-213",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC107DsAeDiscontinuation::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-214",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC107DsAeDiscontinuation::test_trigger_ds_ae_disc_without_ae",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-215",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC107DsAeDiscontinuation::test_trigger_withdrawn_without_ds",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-216",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC108DsDisposition::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-217",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC108DsDisposition::test_trigger_completed_and_death",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-218",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC108DsDisposition::test_trigger_no_ds_record",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-219",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC109DmRefVsEx::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-220",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC109DmRefVsEx::test_trigger_ref_mismatch",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-221",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC109DmRefVsEx::test_trigger_ref_missing_with_exposure",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-222",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC110SaeFlagConsistency::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-223",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC110SaeFlagConsistency::test_trigger_fatal_without_ser",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-224",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestDC110SaeFlagConsistency::test_trigger_ser_without_criteria",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-225",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestCrossIndexHelpers::test_death_index_only_enrolled_with_evidence",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-226",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestCrossIndexHelpers::test_disposition_index_terminal",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-227",
+          "layer": "W1",
+          "name": "test_dc_cross_rules.TestCrossIndexHelpers::test_exposure_index_first_last",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-228",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestEnvelopeRunChecks::test_cross_rule_actually_triggered",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-229",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestEnvelopeRunChecks::test_returns_ok_with_issues",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-230",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestEnvelopeRunChecks::test_rule_set_cross",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-231",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestEnvelopeRunChecks::test_rule_subset_only",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-232",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestEnvelopeRunMonitor::test_ok_structure",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-233",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestEnvelopeRunCde44::test_ok_counts",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-234",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestEnvelopeMeta::test_list_rules_completeness",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-235",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestEnvelopeMeta::test_ruleset_digest_stable",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-236",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestEnvelopeErrorPaths::test_error_envelope_no_data_leak",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-237",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestEnvelopeErrorPaths::test_invalid_cfg_type",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-238",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestEnvelopeErrorPaths::test_invalid_rule_set",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-239",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestEnvelopeErrorPaths::test_missing_datasets",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-240",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestEnvelopeErrorPaths::test_unknown_action",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-241",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestEnvelopeErrorPaths::test_unknown_rule_id",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-242",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestCrossCfgOverride::test_ae_fatal_outcomes_override",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-243",
+          "layer": "W1",
+          "name": "test_dc_envelope_cfg.TestCrossCfgOverride::test_ex_dose_range_override",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-244",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestMN001SaeTimeliness::test_breach_when_late",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-245",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestMN001SaeTimeliness::test_clean_within_deadline",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-246",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestMN001SaeTimeliness::test_run_monitor_includes_mn001",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-247",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestMN001SaeTimeliness::test_unavailable_without_sae_log",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-248",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestMN002SaeOnsetMissing::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-249",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestMN002SaeOnsetMissing::test_trigger_missing_onset",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-250",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestMN003Lplv::test_lplv_computed",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-251",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestMN003Lplv::test_lplv_unavailable_without_dates",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-252",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestMN003Lplv::test_run_monitor_includes_lplv",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-253",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestMN004Sdv::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-254",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestMN004Sdv::test_trigger_missing_sdv_field",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-255",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestMN005Sdr::test_sdr_counts",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-256",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestMN005Sdr::test_sdr_nine_stages",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-257",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestC44E4Metadata::test_gap_when_no_metadata",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-258",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestC44E4Metadata::test_na_when_domain_absent",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-259",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestC44E4Metadata::test_pass_when_metadata_present",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-260",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestC44E8AuditTrail::test_gap_with_missing_field",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-261",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestC44E8AuditTrail::test_pass_with_complete_events",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-262",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestC44E8AuditTrail::test_unavailable_without_audit",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-263",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestC44E8PeriodicReview::test_pass_on_stable",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-264",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestC44E8PeriodicReview::test_unavailable_with_single_run",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-265",
+          "layer": "W1",
+          "name": "test_dc_monitor_checklist.TestC44E8PeriodicReview::test_warning_on_anomaly_spike",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-266",
+          "layer": "W1",
+          "name": "test_dc_registry_integrity.TestWiredFunctionIdentity::test_dc010_018_wired_as_expected",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-267",
+          "layer": "W1",
+          "name": "test_dc_registry_integrity.TestWiredFunctionIdentity::test_severity_matches_provenance",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-268",
+          "layer": "W1",
+          "name": "test_dc_registry_integrity.TestStaleFunctionsAreDead::test_stale_functions_defined_but_unused",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-269",
+          "layer": "W1",
+          "name": "test_dc_registry_integrity.TestStaleFunctionsAreDead::test_stale_functions_not_wired",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-270",
+          "layer": "W1",
+          "name": "test_dc_registry_integrity.TestRuleProvenanceConsistency::test_provenance_exists_for_all_rules",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-271",
+          "layer": "W1",
+          "name": "test_dc_registry_integrity.TestRuleProvenanceConsistency::test_ruleset_digest_stable",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-272",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestCleanFixtureZeroFalsePositive::test_clean_covers_all_single_rules",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-273",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestCleanFixtureZeroFalsePositive::test_clean_zero_issues",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-274",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC001MissingRequired::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-275",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC001MissingRequired::test_trigger_missing_age",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-276",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC002Uniqueness::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-277",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC002Uniqueness::test_trigger_ae_seq_dup",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-278",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC002Uniqueness::test_trigger_dm_usubjid_dup",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-279",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC003Range::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-280",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC003Range::test_trigger_age_out_of_range",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-281",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC004LogicOrder::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-282",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC004LogicOrder::test_trigger_rfend_before_rfstd",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-283",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC005DateFormat::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-284",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC005DateFormat::test_trigger_invalid_date",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-285",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC006Referential::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-286",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC006Referential::test_trigger_orphan_subject",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-287",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC007CT::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-288",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC007CT::test_trigger_invalid_aeser",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-289",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC007CT::test_trigger_invalid_sex",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-290",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC008ZeroVariance::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-291",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC008ZeroVariance::test_trigger_constant_numeric",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-292",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC009FullDuplicate::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-293",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC009FullDuplicate::test_trigger_full_dup",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-294",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC010CM::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-295",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC010CM::test_trigger_missing_cmdecod",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-296",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC011CMDate::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-297",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC011CMDate::test_trigger_invalid_cmstdtc",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-298",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC012CMIndc::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-299",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC012CMIndc::test_trigger_short_cmindc",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-300",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC013DSConsistency::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-301",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC013DSConsistency::test_trigger_decoded_without_date",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-302",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC014DSSeq::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-303",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC014DSSeq::test_trigger_dsseq_dup",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-304",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC015DSDecod::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-305",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC015DSDecod::test_trigger_invalid_decoded",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-306",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC016SVDate::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-307",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC016SVDate::test_trigger_svend_before_svstd",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-308",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC017SVStdy::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-309",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC017SVStdy::test_trigger_svstdy_out_of_range",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-310",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC018SVEndtc::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-311",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC018SVEndtc::test_trigger_svendtc_missing",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-312",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC019IQROutlier::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-313",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC019IQROutlier::test_min_rows_guard",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-314",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC019IQROutlier::test_trigger_iqr_outlier",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-315",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC020ZscoreOutlier::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-316",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC020ZscoreOutlier::test_trigger_zscore_outlier",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-317",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC021ClinicalRange::test_clean_no_false_positive",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-318",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC021ClinicalRange::test_trigger_hgb_out_of_range",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-319",
+          "layer": "W1",
+          "name": "test_dc_single_rules.TestDC021ClinicalRange::test_trigger_sysbp_out_of_range",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-320",
+          "layer": "W1",
+          "name": "test_dc_vendored_consistency.TestFileLevel::test_engine_file_identical",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 3,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-321",
+          "layer": "W1",
+          "name": "test_dc_vendored_consistency.TestFileLevel::test_build_file_identical",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-322",
+          "layer": "W1",
+          "name": "test_dc_vendored_consistency.TestRuntimeLevel::test_run_envelope_equivalent",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1200,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-323",
+          "layer": "W1",
+          "name": "test_dc_vendored_consistency.TestContractLevel::test_rules_wiring_identical",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1264,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-324",
+          "layer": "W1",
+          "name": "test_dc_workbench_server.TestWorkbenchGet::test_health",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 64,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-325",
+          "layer": "W1",
+          "name": "test_dc_workbench_server.TestWorkbenchGet::test_config",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 5,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-326",
+          "layer": "W1",
+          "name": "test_dc_workbench_server.TestWorkbenchGet::test_rules",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 19,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-327",
+          "layer": "W1",
+          "name": "test_dc_workbench_server.TestWorkbenchGet::test_ruleset_digest",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 4,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-328",
+          "layer": "W1",
+          "name": "test_dc_workbench_server.TestWorkbenchCheck::test_check_returns_structure",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 28,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-329",
+          "layer": "W1",
+          "name": "test_dc_workbench_server.TestWorkbenchCheck::test_check_broken_triggers_issue",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 6,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-330",
+          "layer": "W1",
+          "name": "test_dc_workbench_server.TestWorkbenchMonitorCde44::test_monitor",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 5,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-331",
+          "layer": "W1",
+          "name": "test_dc_workbench_server.TestWorkbenchMonitorCde44::test_cde44",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 6,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-332",
+          "layer": "W1",
+          "name": "test_dc_workbench_server.TestWorkbenchMisc::test_bug_report_no_data_echo",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 13,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-333",
+          "layer": "W1",
+          "name": "test_dc_workbench_server.TestWorkbenchMisc::test_export_returns_zip",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 5,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-334",
+          "layer": "W1",
+          "name": "test_dc_workbench_server.TestWorkbenchMisc::test_invalid_payload_400_no_leak",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 552,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-335",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunChecksEquivalence::test_all_rules_equivalent",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-336",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunChecksEquivalence::test_cfg_override_merges_builtin",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-337",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunChecksEquivalence::test_rule_ids_lowercase_normalized_like_cli",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-338",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunChecksEquivalence::test_rule_ids_subset_equivalent",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-339",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunChecksEquivalence::test_rule_set_selects_subset",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-340",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunChecksErrors::test_cfg_not_dict",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-341",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunChecksErrors::test_dataset_rows_not_list",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-342",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunChecksErrors::test_datasets_empty",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-343",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunChecksErrors::test_datasets_missing",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-344",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunChecksErrors::test_rule_ids_not_list",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-345",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunChecksErrors::test_rule_ids_unknown",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-346",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunChecksErrors::test_rule_set_unknown",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-347",
+          "layer": "W1",
+          "name": "test_engine_api.TestEnvelopeEnvelopeLevel::test_envelope_not_dict",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-348",
+          "layer": "W1",
+          "name": "test_engine_api.TestEnvelopeEnvelopeLevel::test_error_envelope_schema",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-349",
+          "layer": "W1",
+          "name": "test_engine_api.TestEnvelopeEnvelopeLevel::test_internal_exception_no_stack_no_data",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-350",
+          "layer": "W1",
+          "name": "test_engine_api.TestEnvelopeEnvelopeLevel::test_params_not_dict",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-351",
+          "layer": "W1",
+          "name": "test_engine_api.TestEnvelopeEnvelopeLevel::test_unknown_action",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-352",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunMonitorAndChecklistEquivalence::test_cde44_audit_events_not_list",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-353",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunMonitorAndChecklistEquivalence::test_cde44_checklist_equivalent",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-354",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunMonitorAndChecklistEquivalence::test_cde44_device_domains_absent_ok",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-355",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunMonitorAndChecklistEquivalence::test_cde44_device_domains_not_list",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-356",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunMonitorAndChecklistEquivalence::test_cde44_metadata_vars_bad_regex",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-357",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunMonitorAndChecklistEquivalence::test_monitor_equivalent",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-358",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunMonitorAndChecklistEquivalence::test_monitor_sae_log",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-359",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunMonitorAndChecklistEquivalence::test_monitor_sae_log_not_list",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-360",
+          "layer": "W1",
+          "name": "test_engine_api.TestListRulesAndDigest::test_actions_enum_matches_dispatch",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-361",
+          "layer": "W1",
+          "name": "test_engine_api.TestListRulesAndDigest::test_list_rules",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-362",
+          "layer": "W1",
+          "name": "test_engine_api.TestListRulesAndDigest::test_ruleset_digest_deterministic",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-363",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunLocal::test_local_digest",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-364",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunLocal::test_local_run_checks_equivalent",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 3,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-365",
+          "layer": "W1",
+          "name": "test_engine_api.TestRunLocal::test_local_unknown_action",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-366",
+          "layer": "W1",
+          "name": "test_lineage.TestProvenance::test_all_rules_have_provenance",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-367",
+          "layer": "W1",
+          "name": "test_lineage.TestProvenance::test_core_provenance_from_cache",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-368",
+          "layer": "W1",
+          "name": "test_lineage.TestProvenance::test_ruleset_digest_deterministic",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-369",
+          "layer": "W1",
+          "name": "test_lineage.TestProvenance::test_unknown_rule_marks_official_verify",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-370",
+          "layer": "W1",
+          "name": "test_lineage.TestClassify::test_core_by_check_type",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-371",
+          "layer": "W1",
+          "name": "test_lineage.TestClassify::test_deterministic_rules_are_data_bug",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-372",
+          "layer": "W1",
+          "name": "test_lineage.TestClassify::test_enrich_backward_compatible",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-373",
+          "layer": "W1",
+          "name": "test_lineage.TestClassify::test_heuristic_rules_are_gap",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-374",
+          "layer": "W1",
+          "name": "test_lineage.TestEndToEnd::test_append_is_append_only",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 92,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-375",
+          "layer": "W1",
+          "name": "test_lineage.TestEndToEnd::test_audit_schema_fields",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 44,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-376",
+          "layer": "W1",
+          "name": "test_lineage.TestEndToEnd::test_lineage_json",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 55,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-377",
+          "layer": "W1",
+          "name": "test_lineage.TestEndToEnd::test_qc_issues_columns",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 24,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-378",
+          "layer": "W1",
+          "name": "test_lineage.TestOptOut::test_no_lineage_no_audit",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 17,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-379",
+          "layer": "W1",
+          "name": "test_monitor.TestIsoParsing::test_datetime",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-380",
+          "layer": "W1",
+          "name": "test_monitor.TestIsoParsing::test_full_and_partial",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-381",
+          "layer": "W1",
+          "name": "test_monitor.TestMn001SaeTimeliness::test_breach_flagged",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-382",
+          "layer": "W1",
+          "name": "test_monitor.TestMn001SaeTimeliness::test_missing_rptdtc_warning",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-383",
+          "layer": "W1",
+          "name": "test_monitor.TestMn001SaeTimeliness::test_no_log_unavailable",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-384",
+          "layer": "W1",
+          "name": "test_monitor.TestMn001SaeTimeliness::test_within_deadline_no_issue",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-385",
+          "layer": "W1",
+          "name": "test_monitor.TestMn002SaeOnset::test_missing_onset_error",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-386",
+          "layer": "W1",
+          "name": "test_monitor.TestMn002SaeOnset::test_non_sae_ignored",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-387",
+          "layer": "W1",
+          "name": "test_monitor.TestMn003Lplv::test_likely_closed",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-388",
+          "layer": "W1",
+          "name": "test_monitor.TestMn003Lplv::test_max_date_wins",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-389",
+          "layer": "W1",
+          "name": "test_monitor.TestMn003Lplv::test_no_dates_unavailable",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-390",
+          "layer": "W1",
+          "name": "test_monitor.TestMn004Sdv::test_complete_no_rows",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-391",
+          "layer": "W1",
+          "name": "test_monitor.TestMn004Sdv::test_missing_critical_field",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-392",
+          "layer": "W1",
+          "name": "test_monitor.TestRunMonitorIntegration::test_end_to_end",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 2,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-393",
+          "layer": "W1",
+          "name": "test_monitor.TestRunMonitorIntegration::test_nine_stage_codes",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-394",
+          "layer": "W1",
+          "name": "test_monitor.TestCli::test_cli_clean_exit_zero",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 892,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-395",
+          "layer": "W1",
+          "name": "test_monitor.TestCli::test_cli_end_to_end",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 1153,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-396",
+          "layer": "W1",
+          "name": "test_pilot01_regression.TestPilot01Regression::test_adversarial_deletion_does_not_inflate_errors",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 59393,
+          "tags": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "W1-397",
+          "layer": "W1",
+          "name": "test_pilot01_regression.TestPilot01Regression::test_baseline_matches",
+          "status": "pass",
+          "severity": "",
+          "detail": "",
+          "suggestion": "",
+          "loc": "",
+          "ms": 11,
+          "tags": [
+            "pytest"
+          ]
+        }
+      ]
+    },
+    {
+      "layer": "W1_CLI",
+      "title": "CLI 契约（零后端行为判据）",
+      "elapsed_ms": 26,
+      "summary": {
+        "pass": 0,
+        "fail": 0,
+        "warn": 0,
+        "skip": 1,
+        "error": 0
+      },
+      "cases": [
+        {
+          "id": "W1_CLI-001",
+          "layer": "W1_CLI",
+          "name": "W1_CLI 未配置",
+          "status": "skip",
+          "severity": "",
+          "detail": "在 ctqa.config.json 添加 w1_cli 节启用（参考 w1_cli.py 顶部注释）",
+          "suggestion": "",
+          "loc": "",
+          "ms": 0,
+          "tags": [
+            "skip"
+          ]
+        }
+      ]
+    }
+  ]
+}

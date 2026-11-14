@@ -44,7 +44,8 @@ ACTIONS = (
     'run_checks',          # DC 规则全量/子集核查（等价默认 CLI）
     'run_monitor',         # MN.001–MN.005 监查支持
     'run_cde44_checklist',  # CDE 44 号 E4/E8 合规清单
-    'list_rules',          # 规则清单（编号/说明/严重级）
+    'structure_check',     # 域级结构自检（domain_checks 八大检查面）
+    'list_rules',          # 规则清单（编号/说明/严重级/分组）
     'ruleset_digest',      # 规则集摘要（确定性 digest）
 )
 
@@ -68,7 +69,14 @@ def _norm_datasets(params):
 
 
 def action_run_checks(params):
-    """DC 规则核查：等价 run_checks(datasets, rule_ids, cfg)，但结果以信封返回。"""
+    """DC 规则核查：等价 run_checks(datasets, rule_ids, cfg)，但结果以信封返回。
+
+    自定义规则通道（params.custom_rules）：CORE 风格规则对象数组，先经
+    validate_rules schema 校验，通过后注入 cfg['CORE_EXTRA_RULES'] 由 CORE
+    引擎执行（仅本次请求内存合并，不落盘、不影响其他请求）。按 check_type+
+    规则文本关键词做执行家族预判，未命中家族的规则如实登记为 advisory
+    （不执行、不静默丢弃），符合 ct-base §17 反奘栏。
+    """
     datasets, err = _norm_datasets(params)
     if err:
         return _err('run_checks', err)
@@ -94,6 +102,43 @@ def action_run_checks(params):
     # load_cfg(None) = 内置默认（{} 起步即内置口径）；params.cfg 为覆盖层
     effective_cfg = dict(load_cfg(None))
     effective_cfg.update(cfg)
+    # --- 自定义规则通道（v0.7.1）---
+    custom_rules = params.get('custom_rules')
+    custom_report = None
+    if custom_rules is not None:
+        if not isinstance(custom_rules, list) or not custom_rules:
+            return _err('run_checks', 'params.custom_rules 应为非空规则对象数组')
+        from validate_rules import validate_rules as _validate
+        ok, errors, _n = _validate(custom_rules)
+        if not ok:
+            return _err('run_checks', '自定义规则未通过 schema 校验：%s'
+                        % '; '.join(errors[:8]))
+        _FAMILIES = (('structure', 'DOMAIN'), ('uniqueness', 'USUBJID'),
+                     ('consistency', 'BRTHDTC'), ('cross_variable', 'AEENDAT'))
+        accepted, advisory = [], []
+        for r in custom_rules:
+            if not isinstance(r, dict):
+                continue
+            ct = str(r.get('check_type', ''))
+            text = str(r.get('rule', ''))
+            if any(ct == t and kw in text for t, kw in _FAMILIES):
+                accepted.append(dict(r))
+            else:
+                advisory.append({
+                    'core_id': r.get('core_id'), 'check_type': ct,
+                    'reason': '当前 CORE 引擎未实现该 check_type 家族'
+                              '（按规则文本关键词路由），已登记不执行'})
+        custom_report = {
+            'n_total': len(custom_rules), 'n_executed': len(accepted),
+            'n_advisory': len(advisory), 'advisory': advisory,
+            'executed_ids': [r.get('core_id') for r in accepted],
+        }
+        if 'CORE' not in [str(x).upper() for x in
+                          (rule_ids if rule_ids is not None else RULE_SETS['all'])]:
+            custom_report['note'] = ('本次规则集不含 CORE，自定义规则不会执行'
+                                     '（CORE_EXTRA_RULES 由 CORE 引擎消费）')
+        if accepted:
+            effective_cfg['CORE_EXTRA_RULES'] = accepted
     issues = run_checks(datasets, rule_ids, cfg=effective_cfg)
     by_rule, by_sev = {}, {}
     for i in issues:
@@ -105,10 +150,56 @@ def action_run_checks(params):
         'domains': sorted(datasets),
         'row_counts': {d: len(r) for d, r in sorted(datasets.items())},
         'issues': issues,
+        'custom_rules_report': custom_report,
         'summary': {'n_issues': len(issues), 'by_severity': by_sev,
                     'by_rule': by_rule,
                     'n_error': by_sev.get('Error', 0),
                     'n_warning': by_sev.get('Warning', 0)},
+    }
+
+
+def action_structure_check(params):
+    """域级结构自检：接入 domain_checks.py 八大检查面（v0.7.1 新增）。
+
+    检查面：required_missing / expected_missing / key_duplicate / type_mismatch /
+    iso8601_invalid / text_too_long / cross_domain_usubjid / codelist_violation。
+    入参 datasets 形态与 run_checks 一致（{DOM: [行对象, ...]}），适配为
+    domain_checks 的 {DOM: {header, rows}}：表头取各域行键的首次出现顺序。
+    vars_map/codelists 未提供时退回内置最小字典并在 skipped 中如实说明。
+    """
+    datasets, err = _norm_datasets(params)
+    if err:
+        return _err('structure_check', err)
+    try:
+        max_len = int(params.get('max_text_len') or 200)
+    except (TypeError, ValueError):
+        return _err('structure_check', 'params.max_text_len 应为整数')
+    lang = 'en' if str(params.get('lang', '')).lower().startswith('en') else 'zh'
+    adapted = {}
+    for dom, rows in datasets.items():
+        header, seen = [], set()
+        for r in rows:
+            for k in r.keys():
+                if k not in seen:
+                    seen.add(k)
+                    header.append(k)
+        adapted[dom] = {'header': header, 'rows': rows}
+    import domain_checks
+    try:
+        report = domain_checks.run_checks(adapted, {}, {}, max_len, lang=lang)
+    except Exception as e:
+        return _err('structure_check',
+                    '结构自检执行失败：%s: %s' % (type(e).__name__, str(e)[:200]))
+    return {
+        'status': 'ok', 'action': 'structure_check',
+        'skill_version': SKILL_VERSION, 'ruleset_digest': RULESET_DIGEST,
+        'domains': sorted(datasets),
+        'row_counts': {d: len(r) for d, r in sorted(datasets.items())},
+        'report': report,
+        'summary': {'n_issues': report.get('n_error', 0) + report.get('n_warning', 0),
+                    'by_severity': {'Error': report.get('n_error', 0),
+                                    'Warning': report.get('n_warning', 0)},
+                    'verdict': report.get('verdict')},
     }
 
 
@@ -171,7 +262,14 @@ def action_run_cde44_checklist(params):
 
 
 def action_list_rules(params):
-    rules = [{'rule_id': rid, 'name': RULES[rid][1], 'severity': RULES[rid][2]}
+    def _family(rid):
+        if rid == 'CORE':
+            return 'core'
+        if rid.startswith('DC.2'):
+            return 'quality'
+        return 'cross' if rid.startswith('DC.1') else 'single'
+    rules = [{'rule_id': rid, 'name': RULES[rid][1], 'severity': RULES[rid][2],
+              'family': _family(rid)}
              for rid in sorted(RULES)]
     return {'status': 'ok', 'action': 'list_rules', 'skill_version': SKILL_VERSION,
             'rules': rules, 'ruleset_digest': RULESET_DIGEST}
@@ -186,6 +284,7 @@ _DISPATCH = {
     'run_checks': action_run_checks,
     'run_monitor': action_run_monitor,
     'run_cde44_checklist': action_run_cde44_checklist,
+    'structure_check': action_structure_check,
     'list_rules': action_list_rules,
     'ruleset_digest': action_ruleset_digest,
 }

@@ -395,7 +395,7 @@ def _add(issues, rule_id, domain, usubjid, variable, severity, message,
 # ---------------------------------------------------------------------------
 # LINEAGE / 诚实分类 / 审计（ct-base §22.3 / §22.5 · 2026-10-19 落地）
 # ---------------------------------------------------------------------------
-SKILL_VERSION = '0.5.0'
+SKILL_VERSION = '0.5.1'
 
 # 规则 → 标准出处登记表。standard=权威标准；ref=库内参考 / 规则说明。
 # 诚实纪律：无权威标准直接对应者，ref 显式写明依据（通行做法 / 库内参考），不得留空；
@@ -433,6 +433,12 @@ RULE_PROVENANCE = {
     'DC.108': {'standard': '一致性规则通行做法', 'ref': 'DS 处置缺失 / 多条终止 / 矛盾处置 / 日期早于参考起始日'},
     'DC.109': {'standard': '一致性规则通行做法', 'ref': 'DM RFXSTDTC/RFXENDTC ↔ EX 首/末次给药'},
     'DC.110': {'standard': '一致性规则通行做法', 'ref': 'AESER ↔ AEOUT=FATAL ↔ AESDTH 判定'},
+    'DC.111': {'standard': '一致性规则通行做法', 'ref': '死亡后 CM 用药记录（日期判定，补充 DC.104）'},
+    'DC.112': {'standard': '一致性规则通行做法', 'ref': '死亡后 SV 访视记录（日期判定，补充 DC.104）'},
+    'DC.113': {'standard': '一致性规则通行做法', 'ref': '治疗期 AE 早于首次给药（treatment-emergent 前哨）'},
+    'DC.201': {'standard': '数据完整性通行做法', 'ref': '空数据集 / 全空行（域无关数据质量）'},
+    'DC.202': {'standard': '数据完整性通行做法', 'ref': '非法字符 / 编码混杂（零宽/控制/全角/不换行空格）'},
+    'DC.203': {'standard': '数据完整性通行做法', 'ref': '数值精度异常（小数位超上限，QUALITY_CFG.MAX_DECIMALS 可覆盖）'},
 }
 
 # §22.3 诚实分类：gap = 启发式 / 推导未实现 / 需人工判读；未列出的确定性规则默认 data_bug。
@@ -1612,6 +1618,178 @@ def rule_dc110_sae_flag_consistency(datasets, issues, cfg=None):
 
 
 # ---------------------------------------------------------------------------
+# A 路线·跨域续编（DC.111-113）+ 通用数据质量族（DC.201-203）
+#
+# 规则分配纪律（三技能治理，2026-11-11 决议）：
+#   SDTM 单域 IG 语义专属规则 → ct-sdtm（references/rule_registry.json CG/CUSTOM 轨）；
+#   ADaM 派生契约（ADSL/ADAE/BLFL/TRTEMFL 等）→ ct-adam（adam_rule_contracts.yaml +
+#   rule_registry.json internal_contracts）；本技能只承载
+#   ① 通用数据质量（域无关，DC.2xx）② SDTM 跨域一致性（DC.1xx，v0.3.0 既定章程）。
+#   不得跨技能设置规则。
+# ---------------------------------------------------------------------------
+def rule_dc111_post_death_cm(datasets, issues, cfg=None):
+    """DC.111 死亡后 CM 用药记录（日期判定，补充 DC.104 的记录存在判定）。
+
+    CMSTDTC/CMENDTC 晚于死亡日期 → 用药记录与死亡事实矛盾；精度感知比较，
+    任一侧日期非法/精度不足不可比时不报错（防误报约束同 DC.1xx 家族）。
+    """
+    death_idx = build_death_index(datasets, cfg=cfg)
+    if not death_idx:
+        return
+    for r in datasets.get('CM') or []:
+        uid = (r.get('USUBJID') or '').strip()
+        entry = death_idx.get(uid)
+        if not entry:
+            continue
+        dth = death_date_of(entry)
+        if not _date_prec(dth):
+            continue
+        for var in ('CMSTDTC', 'CMENDTC'):
+            v = (r.get(var) or '').strip()
+            if not _date_prec(v):
+                continue
+            if _cmp_partial(v, dth) == 1:
+                _add(issues, 'DC.111', 'CM', uid, var, 'Error',
+                     f"[{var}={v}] 晚于死亡日期 {dth}（死亡后不应有用药记录）", value=v)
+
+
+def rule_dc112_post_death_sv(datasets, issues, cfg=None):
+    """DC.112 死亡后 SV 访视记录（日期判定，补充 DC.104 的记录存在判定）。"""
+    death_idx = build_death_index(datasets, cfg=cfg)
+    if not death_idx:
+        return
+    for r in datasets.get('SV') or []:
+        uid = (r.get('USUBJID') or '').strip()
+        entry = death_idx.get(uid)
+        if not entry:
+            continue
+        dth = death_date_of(entry)
+        if not _date_prec(dth):
+            continue
+        for var in ('SVSTDTC', 'SVENDTC'):
+            v = (r.get(var) or '').strip()
+            if not _date_prec(v):
+                continue
+            if _cmp_partial(v, dth) == 1:
+                _add(issues, 'DC.112', 'SV', uid, var, 'Error',
+                     f"[{var}={v}] 晚于死亡日期 {dth}（死亡后不应有访视记录）", value=v)
+
+
+def rule_dc113_ae_pre_exposure(datasets, issues, cfg=None):
+    """DC.113 治疗期 AE 早于首次给药（AESTDTC < EX 首剂日期）。
+
+    治疗中发生（treatment-emergent）的 AE 不应早于首次给药；命中提示日期错误
+    或该事件实为治疗前事件。Warning 级（部分日期精度感知比较，不可比不报）。
+    """
+    ex_idx = build_exposure_index(datasets, cfg=cfg)
+    if not ex_idx:
+        return
+    for r in datasets.get('AE') or []:
+        uid = (r.get('USUBJID') or '').strip()
+        first = (ex_idx.get(uid) or {}).get('first') or ''
+        if not _date_prec(first):
+            continue
+        v = (r.get('AESTDTC') or '').strip()
+        if not _date_prec(v):
+            continue
+        if _cmp_partial(v, first) == -1:
+            _add(issues, 'DC.113', 'AE', uid, 'AESTDTC', 'Warning',
+                 f"[AESTDTC={v}] 早于首次给药 {first}（日期错误或非治疗期事件）", value=v)
+
+
+# --- 通用数据质量族（域无关，DC.2xx）---
+
+_ZWSP_RE = re.compile(u'[\u200b\u200c\u200d\u2060\ufeff]')
+_CTRL_RE = re.compile(u'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]')
+_FULLWIDTH_RE = re.compile(u'[０-９Ａ-Ｚａ-ｚ]')
+_NBSP_RE = re.compile(u'[\u00a0\u3000]')
+_CHAR_CLASSES = (
+    ('zero_width', _ZWSP_RE, '零宽字符'),
+    ('control', _CTRL_RE, '控制字符'),
+    ('fullwidth', _FULLWIDTH_RE, '全角字母/数字'),
+    ('nbsp', _NBSP_RE, '不换行空格/全角空格'),
+)
+
+
+def rule_dc201_empty_dataset(datasets, issues, cfg=None):
+    """DC.201 空数据集 / 全空行检查。
+
+    域存在于 datasets 但 0 行 → Warning（疑似映射产物空壳）；行内全字段空白 →
+    Error（聚合为每域一条，避免大库噪声）。
+    """
+    for dom in sorted(datasets):
+        rows = datasets.get(dom) or []
+        if not rows:
+            _add(issues, 'DC.201', dom, '', '*', 'Warning',
+                 '空数据集（0 行）——疑似映射产物空壳，核查映射条件与过滤')
+            continue
+        blanks = [r for r in rows if all(_is_blank(v) for v in r.values())]
+        if blanks:
+            _add(issues, 'DC.201', dom, '', '*', 'Error',
+                 f"全空行 {len(blanks)} 条（所有字段空白，首条行号 "
+                 f"{rows.index(blanks[0]) + 1}）")
+
+
+def rule_dc202_invalid_chars(datasets, issues, cfg=None):
+    """DC.202 非法字符 / 编码混杂检查。
+
+    扫描全域文本值：零宽字符 / 控制字符 / 全角字母数字 / 不换行空格（含全角空格）。
+    按 (域, 变量, 字符类别) 聚合为一条 issue 并给首个样例，防止大库逐行刷屏。
+    """
+    for dom in sorted(datasets):
+        rows = datasets.get(dom) or []
+        agg = {}
+        for r in rows:
+            for var, val in r.items():
+                s = val if isinstance(val, str) else ''
+                if not s:
+                    continue
+                for cat_key, rx, label in _CHAR_CLASSES:
+                    m = rx.search(s)
+                    if m:
+                        k = (var, cat_key)
+                        if k not in agg:
+                            agg[k] = [0, f"{label} U+{ord(m.group(0)):04X}", s[:40]]
+                        agg[k][0] += 1
+        for (var, cat_key), (n, label, sample) in sorted(agg.items()):
+            _add(issues, 'DC.202', dom, '', var, 'Warning',
+                 f"{label} 出现 {n} 次（样例: {sample!r}）")
+
+
+_NUMDEC_RE = re.compile(r'^-?\d+\.(\d+)$')
+
+
+def rule_dc203_numeric_precision(datasets, issues, cfg=None):
+    """DC.203 数值精度异常检查（小数位超过上限，默认 3 位）。
+
+    上限经 cfg['QUALITY_CFG']['MAX_DECIMALS'] 覆盖；按 (域, 变量) 聚合并给
+    首个样例。整数/非数值文本不触发。
+    """
+    qcfg = (cfg or {}).get('QUALITY_CFG') or {}
+    try:
+        max_dec = int(qcfg.get('MAX_DECIMALS', 3))
+    except (TypeError, ValueError):
+        max_dec = 3
+    if max_dec < 0:
+        max_dec = 3
+    for dom in sorted(datasets):
+        rows = datasets.get(dom) or []
+        agg = {}
+        for r in rows:
+            for var, val in r.items():
+                s = str(val).strip() if val is not None else ''
+                m = _NUMDEC_RE.match(s)
+                if m and len(m.group(1)) > max_dec:
+                    k = var
+                    if k not in agg:
+                        agg[k] = [0, s]
+                    agg[k][0] += 1
+        for var, (n, sample) in sorted(agg.items()):
+            _add(issues, 'DC.203', dom, '', var, 'Warning',
+                 f"小数位 >{max_dec} 的数值 {n} 个（样例: {sample}）")
+
+
+# ---------------------------------------------------------------------------
 # CORE 规则引擎校验（v0.4.0）
 # ---------------------------------------------------------------------------
 def rule_core_validate(datasets, issues, cfg=None):
@@ -1622,6 +1800,12 @@ def rule_core_validate(datasets, issues, cfg=None):
     with open(cache_path, encoding='utf-8') as f:
         cache = json.load(f)
     rules = cache.get('rules', [])
+    # 自定义规则注入（dc_engine_api 工作台通道，v0.7.1）：经 validate_rules
+    # schema 校验后经 cfg['CORE_EXTRA_RULES'] 传入，仅本次请求内存合并，
+    # 不落盘、不影响其他请求；执行家族路由与内置规则同一 if/elif 链。
+    _extra = (cfg or {}).get('CORE_EXTRA_RULES') or []
+    if _extra:
+        rules = rules + [dict(r) for r in _extra if isinstance(r, dict)]
 
     # 过滤规则
     standard = (cfg or {}).get('CORE_STANDARD')
@@ -1744,6 +1928,9 @@ RULE_MATURITY = {
     'DC.104': 'Automated', 'DC.105': 'Automated', 'DC.106': 'Automated',
     'DC.107': 'Automated', 'DC.108': 'Automated', 'DC.109': 'Automated',
     'DC.110': 'Automated',
+    # --- A 路线新增（v0.5.1）：跨域续编 + 通用数据质量 ---
+    'DC.111': 'Automated', 'DC.112': 'Automated', 'DC.113': 'Automated',
+    'DC.201': 'Automated', 'DC.202': 'Automated', 'DC.203': 'Automated',
     # --- Gated：交付前置条件，未通过不得交付 ---
     # （暂无，升级路径：Scannable → Automated → Gated）
 }
@@ -1795,16 +1982,34 @@ RULES = {
                'DM 参考日期与 EX 暴露一致性（RFXSTDTC/RFXENDTC ↔ 首/末次给药）', 'Warning'),
     'DC.110': (rule_dc110_sae_flag_consistency,
                'SAE 标志一致性（AESER ↔ AEOUT=FATAL ↔ AESDTH 等判定标准）', 'Error'),
+    # --- DC.111-113 跨域续编（v0.5.1，A 路线·本技能承载 SDTM 跨域一致性）---
+    'DC.111': (rule_dc111_post_death_cm,
+               '死亡后 CM 用药记录（CMSTDTC/CMENDTC 晚于死亡日期）', 'Error'),
+    'DC.112': (rule_dc112_post_death_sv,
+               '死亡后 SV 访视记录（SVSTDTC/SVENDTC 晚于死亡日期）', 'Error'),
+    'DC.113': (rule_dc113_ae_pre_exposure,
+               '治疗期 AE 早于首次给药（AESTDTC < EX 首剂日期）', 'Warning'),
+    # --- DC.201-203 通用数据质量族（v0.5.1，域无关）---
+    'DC.201': (rule_dc201_empty_dataset,
+               '空数据集 / 全空行检查', 'Warning'),
+    'DC.202': (rule_dc202_invalid_chars,
+               '非法字符 / 编码混杂（零宽/控制/全角/不换行空格）', 'Warning'),
+    'DC.203': (rule_dc203_numeric_precision,
+               '数值精度异常（小数位超上限，默认 3）', 'Warning'),
 }
 
-# 规则分组：单域（DC.0xx，v0.2.0 起）/ 跨域（DC.1xx，v0.3.0 起）/ CORE（v0.4.0）
+# 规则分组：单域（DC.0xx，v0.2.0 起）/ 跨域（DC.1xx，v0.3.0 起）/ CORE（v0.4.0）/
+# 通用数据质量（DC.2xx，v0.5.1 起）。
+# 分配纪律：SDTM 单域 IG 语义规则归 ct-sdtm，ADaM 派生契约归 ct-adam（不跨技能设规则）。
 SINGLE_DOMAIN_RULE_IDS = [r for r in RULES if r.startswith('DC.0')]
 CROSS_DOMAIN_RULE_IDS = [r for r in RULES if r.startswith('DC.1')]
+QUALITY_RULE_IDS = [r for r in RULES if r.startswith('DC.2')]
 CORE_RULE_IDS = ['CORE']
 RULE_SETS = {
-    'all': SINGLE_DOMAIN_RULE_IDS + CROSS_DOMAIN_RULE_IDS + CORE_RULE_IDS,
+    'all': SINGLE_DOMAIN_RULE_IDS + CROSS_DOMAIN_RULE_IDS + QUALITY_RULE_IDS + CORE_RULE_IDS,
     'single': SINGLE_DOMAIN_RULE_IDS,
     'cross': CROSS_DOMAIN_RULE_IDS,
+    'quality': QUALITY_RULE_IDS,
     'core': CORE_RULE_IDS,
 }
 
@@ -1975,7 +2180,8 @@ def main():
     ap.add_argument("--out", default="out/qc", help="QC 报告输出目录")
     ap.add_argument("--rule-ids", help="限定运行的规则编号，逗号分隔（默认全部）", default=None)
     ap.add_argument("--rule-set", choices=sorted(RULE_SETS), default='all',
-                    help="规则集：all=单域+跨域（默认）｜single=仅 DC.0xx 单域｜cross=仅 DC.1xx 跨域")
+                    help="规则集：all=单域+跨域+质量（默认）｜single=仅 DC.0xx 单域｜"
+                         "cross=仅 DC.1xx 跨域｜quality=仅 DC.2xx 数据质量｜core=仅 CORE")
     ap.add_argument("--preview", action="store_true", help="仅预览核查概要，不写文件")
     ap.add_argument("--list-rules", action="store_true", help="仅列出全部规则编号、说明与默认严重级")
     ap.add_argument("--list-maturity", action="store_true", help="列出规则成熟度分布（借鉴论文 AI-209 四级模型）")
