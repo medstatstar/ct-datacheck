@@ -431,11 +431,11 @@ A: No. The default engine is deterministic Python with zero third-party dependen
 - **Never relaxed**: the Tier-B red line is permanent; this skill package is **never published** (no GitHub / SkillHub / ClawHub package) and is delivered solely through the workbench application UI.
 - **Mandatory masking module**: every workbench ships with the `wb-deid-gate.js` outbound gate; all outbound requests carrying uploaded documents are masked before leaving the device, and requests are **blocked fail-closed** when the term list is not ready - plaintext never egresses.
 - **Outbound definition**: same-origin requests on local `127.0.0.1` are not outbound; cross-origin calls, Coze / private mirror endpoints and non-local same-origin `/api/*` in an online deployment are. Publishing a skill package and publishing a workbench app are different things: the former is forbidden, the latter must satisfy the gate.
-- **Config & verification**: `workbench.config.json` declares `compliance = {tier:"B", deidGate:"required", skillPackagePublish:"forbidden"}`; the C12 static check and three Playwright paths guard it. See ct-base `docs/18-desensitize.md` §28.15 / `references/workbench_ui.md` §25.
+- **Config & verification**: the workbench declares its compliance profile (Tier B, masking gate required, package publishing forbidden); static checks plus three end-to-end browser paths guard it. Implementation references stay in the skill's own documents.
 
 ## Workbench & Cross-Skill Coordination (synced 2026-11-12)
 
-- **ct-base §24 thin links**: ct-sas2r is the SAS-to-R migration hub with thin hooks into five leaf skills (ct-sdtm / ct-adam / ct-tlf / ct-analysis / ct-submission). The shared `wb-thinlink.js` / `wb-thinlink.css` assets and the generated manifest (`ct-sas2r/scripts/build_thin_links.py`, single source `ct-base/contracts/ct-sas2r.contract.json`) keep each workbench limited to SAS-origin detection, an entry hint and a deep link back to the hub; equivalence and evidence stay on the hub side.
+- **Thin links to the migration hub**: ct-sas2r is the SAS-to-R migration hub with thin hooks into five leaf skills (ct-sdtm / ct-adam / ct-tlf / ct-analysis / ct-submission). The shared thin-link assets and their generated manifest keep each workbench limited to SAS-origin detection, an entry hint and a deep link back to the hub; equivalence and evidence stay on the hub side.
 - **Rule allocation (three-skill governance)**: SDTM single-domain IG semantics and CDISC CORE checks live in ct-sdtm; ADaM derivation contracts in ct-adam; SDTM cross-domain consistency (DC.1xx) and generic data quality (DC.2xx) in ct-datacheck. All three workbenches state the split explicitly to avoid duplicate rule implementations.
 - **Commercial de-identification**: the project term list is managed once in the ct-datacheck workbench (ct-ctx key `deid:terms`) and shared by all three; study drug, sponsor/company, site and protocol code are masked before upload and findings are mapped back automatically. The personal-privacy layer (subject pseudonymization, date shift) is off by default.
 - **Language contract**: switching language dispatches `wb:langchange` so the thin-link bar re-renders (§24.4 / C11; `LANG-EVENT` static check).
@@ -459,9 +459,8 @@ For feature requests, bug reports, or other feedback, please contact the author 
 
 ## Confidentiality Notice
 
-> The CT series consists of 20+ specialized domain skills, organized into **two tiers — A, B** — by "whether the input contains confidential information" (network / egress / publish are independent orthogonal attributes; see ct-base §11), providing full coverage of the entire new-drug clinical trial lifecycle.
+> The CT series consists of 20+ skills, organized into **two tiers — A and B** — by "whether the input contains confidential information", providing full coverage of the new-drug clinical trial lifecycle.
 >
-> - **Tier A (non-confidential input)**: run fully locally (`network=off`) using only ordinary data, or perform public retrieval (`network=public-retrieval`); involves no confidential information. Tier A skills are published openly on GitHub.
-> - **Tier B (confidential input)**: accept strictly confidential clinical-trial data / protocols / CRFs from pharma sponsors (incl. ct-sdtm, ct-datacheck, ct-adam, ct-protocol, ct-eligibility); Tier B can be processed locally (data stays in the boundary) or perform public retrieval (only public query terms leave the boundary), but packages are **not publicly released**; confidential input never ships with the package or leaves the machine. For custom / on-prem deployment or full licensing, contact the author.
->
-> 📧 Contact: medstatstar@gmail.com, Wintone Zhang (张文彤)
+> - **Tier A (non-confidential input)**: the input is ordinary data and involves no confidential information. Tier A skills can run after local installation or be used via the Web interface, and all Tier A skills are published openly on GitHub.
+> - **Tier B (confidential input)**: the input contains clinical-trial data / protocols / CRFs that pharma sponsors must keep strictly confidential. Tier B skills can either be installed and processed locally (data never leaves your domain) or be used via the Web interface with no installation required (data is de-identified before upload), but Tier B skills themselves are not published openly. For custom / on-prem deployment needs, contact the author.
+

@@ -431,11 +431,11 @@ A：不必。默认引擎为确定性 Python、零第三方依赖，同输入同
 - **永不放开**：B 档红线永久有效；本技能包**永不发布**（不进 GitHub / SkillHub / ClawHub 发布包），只通过工作台应用界面交付。
 - **强制脱敏模块**：工作台出厂即搭载 `wb-deid-gate.js` 出域强制闸门；所有携带上传文档内容的出域请求一律先屏蔽商业敏感词再放行，词表未就绪 **fail-closed 阻断**，绝不原文出站。
 - **出域判定**：本机 `127.0.0.1` 同源请求不算出域；跨域、Coze / 私有镜像、在线部署态非本机同源 `/api/*` 一律算出域。「技能包发布」与「工作台应用发布」是两件事，前者禁止、后者须满足闸门。
-- **配置与验收**：`workbench.config.json` 声明 `compliance = {tier:"B", deidGate:"required", skillPackagePublish:"forbidden"}`；C12 静态机检 + Playwright 三路径实测把关，规范见 ct-base `docs/18-desensitize.md` §28.15 / `references/workbench_ui.md` §25。
+- **配置与验收**：工作台声明自己的合规配置（B 档、需开脱敏闸门、禁止发布技能包）；静态机检加三条端到端浏览器路径实测把关。实现细节只在技能自带文档里。
 
 ## 工作台与跨技能协同（2026-11-12 同步）
 
-- **ct-base §24 跨技能薄连接**：ct-sas2r 是 SAS→R 移植枢纽，与 5 个叶子技能（ct-sdtm / ct-adam / ct-tlf / ct-analysis / ct-submission）建立薄挂钩。共享组件 `wb-thinlink.js` / `wb-thinlink.css` 与生成式 manifest（`ct-sas2r/scripts/build_thin_links.py`，单一真源 `ct-base/contracts/ct-sas2r.contract.json`）让工作台只做「SAS 来源检测 → 入口提示 → 深链回枢纽」，等价判定与证据聚合仍在枢纽侧。
+- **与移植枢纽的薄连接**：ct-sas2r 是 SAS→R 移植枢纽，与 5 个叶子技能（ct-sdtm / ct-adam / ct-tlf / ct-analysis / ct-submission）建立薄挂钩。共享的薄连接资源与生成式清单让工作台只做「SAS 来源检测 → 入口提示 → 深链回枢纽」，等价判定与证据聚合仍在枢纽侧。
 - **规则分配纪律（三技能治理）**：SDTM 单域 IG 语义规则与 CDISC CORE 校验在 ct-sdtm；ADaM 派生契约在 ct-adam；SDTM 跨域一致性（DC.1xx）与通用数据质量（DC.2xx）在 ct-datacheck。三个工作台页面均明示分工，避免同一规则重复实现。
 - **敏感信息屏蔽**：项目词表在 ct-datacheck 工作台「敏感信息屏蔽」页统一管理（ct-ctx 键 `deid:terms`），三工作台共享；上传前屏蔽试验药物名、申办方/公司、机构、方案代号，结果自动反映射回原文；隐私层（受试者伪名化、日期偏移）默认关闭。
 - **语言切换契约**：切换语言后派发 `wb:langchange`，薄连接提示条随之重渲染（§24.4 / C11，静态机检 `LANG-EVENT` 把关）。
@@ -459,9 +459,8 @@ A：不必。默认引擎为确定性 Python、零第三方依赖，同输入同
 
 ## 保密声明
 
-> CT 全系列技能由 20+ 个技能构成，按「输入是否涉密」分为 **A、B 两档**（network / egress / publish 为独立正交属性，详见 ct-base §11），完整覆盖新药临床试验全流程。
+> CT 全系列技能由 20+ 个技能构成，按「输入是否涉密」分为 **A、B 两档**，完整覆盖新药临床试验全流程。
 >
-> - **A 档（输入非涉密）**：输入为普通数据，可完全本地运行（`network=off`）或对外公开检索（`network=public-retrieval`）；不涉及保密信息。A 档技能均在 GitHub 公开发布。
-> - **B 档（输入涉密）**：输入含药企需严格保密的临床试验数据 / 方案 / CRF（含 ct-sdtm、ct-datacheck、ct-adam、ct-protocol、ct-eligibility 等）；B 档**既能本地处理**（数据不出域）**也能对外公开检索**（仅公开查询词出域），但**均不对外公开发布**；涉密输入绝不随包 / 出站；若有定制 / 本地部署或完整授权需求，欢迎与作者联系。
->
-> 📧 联系方式：medstatstar@gmail.com，张文彤（Wintone Zhang）
+> - **A 档（输入非涉密）**：输入为普通数据，不涉及保密信息，可本地安装后运行或Web网页方式使用，A 档技能均在 GitHub 公开发布。
+> - **B 档（输入涉密）**：输入含药企需严格保密的临床试验数据 / 方案 / CRF 等；B 档既能安装后本地处理（可保证数据不出域），也能使用Web网页方式免安装使用（数据会脱敏后再上传），但B档技能本身均不对外公开发布。若有定制 / 本地部署需求，欢迎与作者联系。
+
