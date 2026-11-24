@@ -1,0 +1,156 @@
+{
+  "$schema": "ct-base/contracts/coze_r_gateway_configs.json - B-tier skills sharing the skill=analysis R backend",
+  "version": "1.1.0",
+  "updated": "2026-11-21",
+  "note": "2026-11-21 authoritative correction (ct-base §5/§28.17): Coze endpoints are ALL self-owned/self-managed -> NOT an outbound/leak event. Every B-tier skill MUST redact commercial secrets before send (§28.14/§28.15); redaction is the sole data-plane HARD GATE (fail-closed). confirmed/data_class kept for API compatibility only. Actions reference tests/coze_cases/analysis_contract_index.json (single source of truth). Distributed via publish_inject as copies. redaction_terms is supplied by the caller at runtime (never embedded).",
+  "backend": {
+    "skill": "analysis",
+    "endpoint_env_suffix": "COZE_ENDPOINT",
+    "token_env_suffix": "COZE_TOKEN",
+    "mock_env_suffix": "COZE_MOCK"
+  },
+  "skills": {
+    "ct-analysis": {
+      "env_prefix": "CTAS_",
+      "actions": [
+        "mmrm",
+        "survival"
+      ],
+      "allowed_param_keys": [
+        "data",
+        "columns",
+        "covariance",
+        "reml",
+        "status_event",
+        "user_language"
+      ],
+      "mock_truth": {
+        "mmrm": {
+          "status": "ok",
+          "task": "mmrm",
+          "stats": {
+            "estimate": 3.608905,
+            "converged": true
+          }
+        },
+        "survival": {
+          "status": "ok",
+          "task": "survival",
+          "stats": {
+            "hr": 0.721553,
+            "n_events": 37
+          }
+        }
+      },
+      "note": "existing skill; actions unchanged. Thin shell adapters/analysis_gateway.py."
+    },
+    "ct-eligibility": {
+      "env_prefix": "CTEL_",
+      "actions": [
+        "eligibility"
+      ],
+      "allowed_param_keys": [
+        "data",
+        "criteria",
+        "user_language"
+      ],
+      "mock_truth": {
+        "eligibility": {
+          "status": "ok",
+          "task": "eligibility",
+          "stats": {
+            "n_screened": 20,
+            "n_eligible": 15
+          }
+        }
+      },
+      "note": "base-R rule evaluation; hasn/dplyr not even required."
+    },
+    "ct-tlf": {
+      "env_prefix": "CTTLF_",
+      "actions": [
+        "tlf_summary",
+        "desc_stats"
+      ],
+      "allowed_param_keys": [
+        "data",
+        "arm",
+        "measures",
+        "value",
+        "by",
+        "user_language"
+      ],
+      "mock_truth": {
+        "tlf_summary": {
+          "status": "ok",
+          "task": "tlf_summary",
+          "stats": {
+            "n_subjects": 30
+          }
+        }
+      },
+      "note": "base-R structured summary only; publication-grade gtsummary/docorator stays local (C-grade)."
+    },
+    "ct-datacheck": {
+      "env_prefix": "CTDC_",
+      "actions": [
+        "datacheck_core"
+      ],
+      "allowed_param_keys": [
+        "data",
+        "checks",
+        "user_language"
+      ],
+      "mock_truth": {
+        "datacheck_core": {
+          "status": "ok",
+          "task": "datacheck_core",
+          "stats": {
+            "n_checks": 2,
+            "n_total_issues": 3
+          }
+        }
+      },
+      "note": "base-R second path behind the default local Python engine; sdtmchecks version staged B-grade."
+    },
+    "ct-adam": {
+      "env_prefix": "CTAD_",
+      "actions": [
+        "desc_stats"
+      ],
+      "allowed_param_keys": [
+        "data",
+        "value",
+        "by",
+        "columns",
+        "user_language"
+      ],
+      "mock_truth": {
+        "desc_stats": {
+          "status": "ok",
+          "task": "desc_stats",
+          "stats": {
+            "n": 40
+          }
+        }
+      },
+      "note": "only the base-R descriptive subset is shared; admiral derivation stays local (B-grade, needs de-id dataset + image)."
+    }
+  },
+  "staged_not_enabled": {
+    "ct-analysis/cards-ard": "needs cards/cardx in mirror (CRAN available)",
+    "ct-adam/admiral-derive": "dataset-type; needs de-identified data authorization + metatools",
+    "ct-datacheck/sdtmchecks": "needs sdtmchecks API verification against installed version",
+    "ct-tlf/gtsummary": "publication-grade; gtsummary/labelled/readr/docorator not in mirror; C-grade keep local",
+    "ct-submission/defineR": "defineR not in mirror; document-assembly has no remote benefit; C-grade keep local",
+    "ct-csr/officer": "document generation; no remote compute benefit; C-grade keep local",
+    "ct-sdtm/sdtm.oak": "CRAN-external oracle; private-deployment only; do not enable"
+  },
+  "policy": {
+    "endpoint_ownership": "self_owned",
+    "outbound_leak_risk": false,
+    "mandatory_redaction": true,
+    "redaction_gate": "fail_closed",
+    "authority": "ct-base §5 (2026-11-21 correction) + §28.17"
+  }
+}

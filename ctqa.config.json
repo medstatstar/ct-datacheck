@@ -3,11 +3,24 @@
   "skill": "ct-datacheck",
   "workbench": {
     "dir": "workbench",
-    "entry": "index.html"
+    "entry": "workbench.html"
   },
   "prompt": {},
   "static": {
     "i18n_object": null,
+    "cjk_allow": [
+      "const CFG_EMBED =",
+      "throw new Error\\('JSON 应为非空规则对象数组",
+      "const CAT_ZH=",
+      "console\\.warn\\(\"\\[wb\\] CT_HOME 未配置",
+      "var LEAD_STOP =",
+      "var CN_CH =",
+      "var ORG_SUFFIX =",
+      "var SITE_SUFFIX =",
+      "\\{ code: 'STUDY', re:",
+      "var SCAN_CODE2ZH =",
+      "缺失挂载点 #"
+    ],
     "python_files": [
       "scripts/datacheck_build.py",
       "scripts/monitor_build.py",

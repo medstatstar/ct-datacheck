@@ -1,3 +1,31 @@
+
+
+## （未发布 · 本地改动）2026-11-21 深夜 · 口径更正：发送前强制打码
+
+- ct-base §5/§28.17 更正：自有 Coze 端点发送不构成出站/泄密；B 档技能发送前统一强制商业机密打码。
+- `adapters/coze_r_gateway_client.py` 改 redact-then-submit，`coze_r_gateway.py` / `coze_r_gateway_configs.json`（1.1.0）同步为新口径。mock 链路 4/4 通过。远端 0 执行，未升版本/发布。
+
+## （未发布 · 本地改动）2026-11-21 深夜 · 接入 B 档 R 统一网关
+
+- 新增 `adapters/coze_r_gateway.py` + `adapters/coze_r_gateway_configs.json`（ct-base 注入副本）与薄壳 `adapters/coze_r_gateway_client.py`（读配置构造 GatewaySpec）。默认 `network: none`、opt-in、仅脱敏/合成数据可出域；本技能 action 见配置（base-R 参数型，运行于 ct-samplesize 共用 Coze 后端 skill=analysis）。未升版本/发布，远端 0 执行。
+
+## 0.6.1 · 2026-11-17 · 废止旧静态回退页 index.html，收敛为单页工作台 + CTQA 全项整改
+
+- **背景**：`index.html` 是 2026-10-23 的三视图静态展示页（v0.6.0 快照，RULES/RULESET_DIGEST 硬编码，零 `/api/*` 调用），11-11 主页面升级 v0.7.0 实时引擎架构后被保留作「无后端回退」。CTQA 全面检查（§30.6）暴露其为主体错配源：`ctqa.config.json` 的 `entry` 误指该页，导致 page_audit 把回退页当 B 档交互页检查，产出 W0-015（79 处规则中文名残留）、GHOST-VIEW（6 视图无导航）、DEID-VIEW/B-DEID-GATE 等一批不适用告警；且家族 14 个带工作台技能中仅本技能保留双页形态。
+- **变更**：`workbench/index.html` 与 `workbench/publish/index.html` 移出技能目录归档；`server.py`（源+publish）删除 `/index.html` 路由；`build_publish.py` 的 `WB_FILES` 移除 `index.html`；`ctqa.config.json` 的 `workbench.entry` 改为 `workbench.html`；`workbench/README.md` 改为单页形态说明。当前仅 `workbench.html` 一个入口，数据核查须经本地后端 `/api/*`。
+- **CTQA 全项整改**（同批次，按 ct-base §30.6 清零所有阻断项）：
+  - 共享件：`tokens.css` / `wb-deid-gate.js` / `wb-deid-page.js` 经 `inject_workbench_shared.py` 从 ct-base 真源同步（源+publish 均 MD5 一致），重跑 `build_publish.py`；消除 B-DEID-GATE 与 6 项共享件漂移。
+  - coze 闭包：`sync_coze_engine.py` 同步 ct-sdtm/coze/datacheck_pkg 6 处漂移，VERIFY 逐字节一致。
+  - CJK 残留：11 处词表/配置/日志类中文按 `static.cjk_allow` 逐条白名单豁免（非 UI 文案）。
+  - 臆造令牌：`--wb-info-bg` → `--wb-brand-soft`、`--wb-shadow-hover` → `--wb-shadow-md`（真源与叶子均未定义的遗留）。
+  - 裸 px：两处 iOS 防缩放 16px 补 `ctqa-allow:bare-px` 标记（与既有 `wb-fs-ok` 并存）。
+  - 框架规范：导航项补 `wb-navitem` class、logo-box 40×40 / svg 34×34、窄屏补 `overflow-wrap:anywhere` 长词断行（INC-2026-10-22-B）。
+  - 细节误报：`scripts/wb_detail_check.rules.json` 新增 4 个脱敏占位符 `<ID>/<PHONE>/<EMAIL>/<PD:` 的 `escape_allow_add`。
+  - **ct-base 框架修复**：`w1_static_analysis.py` 的 `_extract_i18n_keys` 原用 `re.search` 取第一个同名 I18N 对象（外链共享组件的子集词典 69 键覆盖了主词典 170 键），导致 W1-002 假报 10 键；改为遍历同名对象取键并集。`ctqa self-check` 全过，ct-samplesize 冒烟 GREEN。
+- **历史保留**：下方 11-14 / 11-11 等条目按原样保留（记录当时决策，不改写历史）。
+- **验证**：CTQA 全量门禁 GREEN（417 PASS / 0 FAIL / 1 WARN / 1 SKIP）；page_audit 0 ERROR；wb_ui P1=0；wb_theme P1=0；共享件 0 漂移。报告见工作区 `ctqa-datacheck-report/`。
+- **残留 WARN（不阻断）**：2 个 deid Badge 孤儿键（合法文案数据）、C10b 挂载点声明与页面 id 脱节（config 设计问题）、主题 41 项存量过渡 WARN。
+
 ## 2026-11-14 · 两页补装顶栏「CT 首页」钮 + 字号令牌化（§18.3）
 
 主页面 `workbench.html` 与静态回退页 `index.html` 均补 `#wb-cthome` / `wbGoCtHome()` / `CT_HOME` 与双语 `ctHome`；`AGENTS.md` 标题锚点对齐 0.6.1；两页 `input,select,textarea{font-size:16px}` 标注 iOS 防缩放理由（§4.5-2 令牌外特殊情况），其余裸 px 收敛为 `var(--wb-fs-*)`。随 ct-base 共享机检装机，P1=0。
