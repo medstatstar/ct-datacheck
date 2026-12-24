@@ -5,19 +5,23 @@ name: ct-datacheck
 cn_name: 临床试验数据质控专家
 version: 0.7.0
 required_commands: [python]
-summary: 在本地读取申办方保密数据集（SDTM/ADaM/raw），执行编辑检查、一致性/合理性核查与 CDISC 合规校验，产出带规则编号的 issue 清单与 QC 报告；另设 CRA 面向监查支持模式（SDV 清单/SDR 九环节/SAE 24h 时效/LPLV）与 CDE 44 号（2026）E4/E8 合规核查清单（设备来源域元数据存在性/审计追踪周期评审）。数据零出域。
+summary: 在本地读取申办方保密数据集（SDTM/ADaM/raw），执行编辑检查、一致性/合理性核查与 CDISC 合规校验，产出带规则编号的 issue 清单与 QC 报告；另设 CRA 面向监查支持模式（SDV 清单/SDR 九环节/SAE 24h 时效/LPLV）与 CDE 44 号（2026）E4/E8 合规核查清单（设备来源域元数据存在性/审计追踪周期评审）。数据不向不可控第三方外传。
 license: MIT
-description: "Runs configurable edit/consistency/plausibility and CDISC compliance checks (missing/range/uniqueness/logic/date/CT, single-domain rule IDs DC.001–DC.009 + cross-domain DC.101–DC.110) on local sponsor confidential datasets (SDTM/ADaM/raw), producing a rule-ID-tagged issue list and QC report; plus a CRA-facing monitoring support mode (SDV checklist / SDR nine-stage review / SAE 24h timeliness / LPLV) and a CDE Guideline No.44 (2026) E4/E8 compliance checklist (device-sourced domain metadata presence / audit-trail periodic review). Defaults to a deterministic, zero-dependency, tested Python engine, with an optional sdtmchecks R engine. Data never leaves the machine. / 在本地读取申办方保密数据集（SDTM/ADaM/raw），执行编辑检查、一致性/合理性核查与 CDISC 合规校验，产出带规则编号的 issue 清单与 QC 报告；另设 CRA 面向监查支持模式（SDV 清单/SDR 九环节/SAE 24h 时效/LPLV）与 CDE 44 号（2026）E4/E8 合规核查清单（设备来源域元数据存在性/审计追踪周期评审）。数据零出域。"
+description: "Runs configurable edit/consistency/plausibility and CDISC compliance checks (missing/range/uniqueness/logic/date/CT, single-domain rule IDs DC.001–DC.009 + cross-domain DC.101–DC.110) on local sponsor confidential datasets (SDTM/ADaM/raw), producing a rule-ID-tagged issue list and QC report; plus a CRA-facing monitoring support mode (SDV checklist / SDR nine-stage review / SAE 24h timeliness / LPLV) and a CDE Guideline No.44 (2026) E4/E8 compliance checklist (device-sourced domain metadata presence / audit-trail periodic review). Defaults to a deterministic, zero-dependency, tested Python engine, with an optional sdtmchecks R engine. Data is not transferred to any uncontrollable third party. / 在本地读取申办方保密数据集（SDTM/ADaM/raw），执行编辑检查、一致性/合理性核查与 CDISC 合规校验，产出带规则编号的 issue 清单与 QC 报告；另设 CRA 面向监查支持模式（SDV 清单/SDR 九环节/SAE 24h 时效/LPLV）与 CDE 44 号（2026）E4/E8 合规核查清单（设备来源域元数据存在性/审计追踪周期评审）。数据不向不可控第三方外传。"
 triggers:
+  - "edit check"
+  - "clinical trial data check"
+  - "SDTM validation"
+  - "ADaM validation"
+  - "CDISC compliance check"
+  - "QC report"
   - "数据质控"
   - "数据核查"
   - "临床试验 质控"
-  - "edit check"
   - "SDTM 校验"
   - "ADaM 校验"
   - "CDISC 合规校验"
   - "QC 报告"
-  - "clinical trial data check"
 metadata:
   openclaw: { emoji: "🔍" }
   authors: ["medstatstar", "phoe-zip"]
@@ -27,7 +31,7 @@ metadata:
 permissions:
   scope: "user-space-only"
   network: "none"
-  network_note: "B 档涉密技能（输入含受试者级保密数据）：默认零联网。规则库（内置通用规则 + CG-ID/CORE-ID 风格编号）随技能内置/离线更新，不向任何外部服务发送数据。安装 R 包须经用户显式 --install 且只在本地 CRAN 镜像进行。"
+  network_note: "B 档涉密技能（输入含受试者级保密数据）：默认 network: none。规则库（内置通用规则 + CG-ID/CORE-ID 风格编号）随技能内置、离线更新，不向任何不可控外部服务发送数据。安装 R 包须经用户显式 --install 且只在本地 CRAN 镜像进行。"
   filesystem: "reads user-provided datasets (SDTM/ADaM/raw) and optional custom rule config from the current working directory; writes issue list (.csv) and QC report to a user-specified output directory; otherwise read-only"
   data: "local-only — confidential subject-level data is processed entirely on the local machine and never transmitted"
 
@@ -37,7 +41,7 @@ permissions:
 
 # Clinical Trial Data QC
 
-> **🛡️ B 档红线（输入涉密）**：本技能处理**受试者级保密数据**，全程本地、数据不出域；默认 `network: none`。
+> **🛡️ B 档红线（输入涉密）**：本技能处理**受试者级保密数据**，全程本地处理、不向不可控第三方外传；默认 `network: none`。
 >
 > **✅ 真实实现（v0.6.0）**：默认用**确定性 Python 核查引擎**（`scripts/datacheck_build.py`，零依赖、可复现、含回归测试 `tests/`），执行可配置检查规则（DC.001–DC.009 单域 + DC.101–DC.110 跨域），每条 issue 带规则编号 + 严重级 + 定位 + 标准出处（LINEAGE / 主流校验工具 映射）。DC.008（零方差）与 DC.009（完全重复）为新增规则，统一覆盖原 ct-statrev DI001/DI002 的检查职责。另含两个只读子模式：`--monitor-mode`（CRA 监查支持）与 `--cde44-checklist`（CDE 44 号 E4/E8 合规清单）。
 >
@@ -58,7 +62,7 @@ permissions:
 | 行为 | 说明 |
 |---|---|
 | 本地处理 | 数据集 / 规则 / 产物均在用户工作目录与本地 Python 环境内；不读用户私人文件除非显式授权 |
-| 零联网 | 默认 `network: none`；规则库本地内置，不在线取规则；R 包安装默认仅打印命令，显式 `--install` 才在本地 CRAN 镜像下载 |
+| 本地规则库 | 默认 `network: none`；规则库本地内置，不在线取规则；R 包安装默认仅打印命令，显式 `--install` 才在本地 CRAN 镜像下载 |
 | 输入校验 | 所有文件路径经白名单正则校验，杜绝注入 / RCE |
 | 输出脱敏 | QC 报告默认脱敏（隐藏受试者直接标识符，仅留 USUBJID 伪名）；R 输出经 `sanitize_output()` 去除本地绝对路径 |
 
@@ -87,7 +91,7 @@ permissions:
 - **issue 分类辅助（v0.6.2）**：`scripts/issue_classifier.py` + `references/issue_classification_taxonomy.json`（12 一级指标关键词映射）对机构质控问题文本做二级指标候选分类，每条带 `finding_class=gap` + `review.status=PENDING`；**不做本地训练、不联网**，`--emit-prompt` 导出提示词供用户在合规环境自备 LLM 推理，数据出域决策权在用户。
 - **ALCOA+ 审计侧车（v0.6.0，ct-base §22.5）**：每次运行按 `ct-base assets/audit_event.schema.json` 追加 `audit_trail.json` 事件（basis / processDefinitionVersion / 输入指纹 sha256 / 输出快照 / controlMode=CM0 确定性校验）。
 - **可选引擎（R/sdtmchecks）**：`scripts/templates/datacheck_basic.R` —— 需要 sdtmchecks 域特定校验或 xportr 数据集级检查时使用。
-- **coze 统一后端本地侧（v0.6.0，ct-base §20.19.5 / §20.19.6）**：`scripts/dc_engine_api.py` 引擎函数化分层（`run_envelope` 信封入口，分发 run_checks / run_monitor / run_cde44_checklist / list_rules / ruleset_digest，与 CLI 同源、零联网）；`adapters/coze_client.py` 瘦客户端（五态 run + `run_local` 本地直通；服务端镜像由用户在 coze 目录人工部署）。
+- **统一计算后端本地侧（v0.6.0，ct-base §20.19.5 / §20.19.6）**：`scripts/dc_engine_api.py` 引擎函数化分层（单入口信封，分发数据核查 / 监查支持 / CDE 44 清单 / 规则集浏览 / 规则集摘要五类动作，与 CLI 同源、不联网）；`adapters/coze_client.py` 瘦客户端（五态 `run()` + 本地直通；服务端镜像属 ct-sdtm 的 `adapters/`，不随本技能包发布）。
 - **与 ct-statrev 的规则去重**：DC.001–DC.009 是原 DI001–DI007 的单一真相源；ct-statrev 的 `scan_data_integrity` 改为消费本技能 `qc_issues.csv`，仅保留 USUBJID 缺失/重复的跨层检查。
 
 ## 5. 使用方式（CLI）
@@ -114,7 +118,7 @@ LINEAGE / 审计（ct-base §22）：默认另出 `lineage.json`（cell 级溯�
 
 ### 5.2 监查支持模式（`--monitor-mode` · CRA 面向 · v0.5.0）
 
-CRA 与 DM 看同一份受试者级数据，但产出物不同：DM 要 issue 清单，CRA 要**可执行的核查队列**。`--monitor-mode`（`scripts/monitor_build.py`，只读数据集、零联网、确定性）把数据集转成监查视角产物：
+CRA 与 DM 看同一份受试者级数据，但产出物不同：DM 要 issue 清单，CRA 要**可执行的核查队列**。`--monitor-mode`（`scripts/monitor_build.py`，只读数据集、不联网、确定性）把数据集转成监查视角产物：
 
 ```bash
 python scripts/datacheck_build.py --data data/sdtm --monitor-mode --out out/monitor
@@ -135,7 +139,7 @@ python scripts/datacheck_build.py --data data/sdtm --monitor-mode --sae-log sae_
 
 ### 5.3 CDE 44 号（2026）E4/E8 合规核查清单（`--cde44-checklist` · v0.6.0）
 
-CDE《药物临床试验计算机化系统和电子数据指导原则》（2026 年第 44 号通告）中由本技能承接的两类要求，落成确定性清单模式（`scripts/checklist_build.py`，只读数据集、零联网），完整映射见 `references/cde44_checklist.md`（通告工程解读以 ct-base `references/cde_44_electronic_data_checklist.md` 为准，提交关键结论前须核对通告原文）：
+CDE《药物临床试验计算机化系统和电子数据指导原则》（2026 年第 44 号通告）中由本技能承接的两类要求，落成确定性清单模式（`scripts/checklist_build.py`，只读数据集、不联网），完整映射见 `references/cde44_checklist.md`（通告工程解读以 ct-base `references/cde_44_electronic_data_checklist.md` 为准，提交关键结论前须核对通告原文）：
 
 ```bash
 python scripts/datacheck_build.py --data data/sdtm --cde44-checklist --audit out/qc/audit_trail.json --out out/cde44
@@ -151,17 +155,13 @@ python scripts/datacheck_build.py --data data/sdtm --cde44-checklist --audit out
 
 ### 5.4 统一计算后端（信封入口 + 瘦客户端）
 
-归属 Python 数据管道族，与 ct-sdtm / ct-adam 同一信封族，以 `skill` 字段路由。`scripts/dc_engine_api.py` 引擎函数化分层：单入口分发五类动作（数据核查 / 监查支持 / CDE 44 清单 / 规则集浏览 / 规则集摘要），与技能端判定等价、不联网（错误不回显数据内容）。`adapters/coze_client.py` 瘦客户端：`run()` 五态（remote / mock / unconfigured / blocked / error）+ `run_local()` 本地直通；端点与凭据仅经环境变量注入，离线联调走 mock 模式；横切能力委托 ct-base 共享内核（发布期注入，缺失时授权 fail-closed）。**受试者级保密数据默认本地处理**，云端计算仅限已脱敏数据的显式 opt-in（B 档边界）。服务端镜像属 ct-sdtm 的 `adapters/coze/`，整体排除出技能发布包。
+归属 Python 数据管道族，与 ct-sdtm / ct-adam 同一信封族，以 `skill` 字段路由。`scripts/dc_engine_api.py` 引擎函数化分层：单入口分发五类动作（数据核查 / 监查支持 / CDE 44 清单 / 规则集浏览 / 规则集摘要），与技能端判定等价、不联网（错误不回显数据内容）。`adapters/coze_client.py` 瘦客户端：`run()` 五态（remote / mock / unconfigured / blocked / error）+ `run_local()` 本地直通；端点与凭据仅经环境变量注入，离线联调走 mock 模式；横切能力委托 ct-base 共享内核（发布期注入，缺失时授权 fail-closed）。**受试者级保密数据默认本地处理**，云端计算仅限已脱敏数据的显式 opt-in（B 档边界）。服务端镜像属 ct-sdtm 的私有部署目录，整体排除出技能发布包。
 
 ## 6. 测试与验证（§17.2 / §17.3）
 
 - 回归基线由 ct-base 统一维护，技能包内不含测试脚本与 fixture；可用 `ct-synthdata` 生成的合成数据集作回归输入（零真实 PII，符合 ct-base §17.5）。
-- `tests/test_lineage.py`（v0.6.0 新增，13 用例）：规则出处覆盖（含 CORE 运行时解析）、诚实分类（data_bug / gap）、enrich 向后兼容、CLI 端到端（qc_issues.csv 新列 / lineage.json 结构 / audit_trail.json 的 §22.5 schema 必填字段与非越界字段 / 追加语义）、`--no-lineage` / `--no-audit` 选择退出。
-- `tests/test_monitor.py`（v0.5.0 新增）：MN.001–MN.005 回归——SAE 时效（窗口内/超时/缺日志/缺 RPTDTC）、LPLV 计算与收口判定、SDV 关键字段、SDR 九环节完整性、CLI 端到端（含退出码语义）。
-- `tests/test_checklist.py`（v0.6.0 新增，22 用例）：CDE 44 E4/E8 清单回归——设备元数据 PASS/GAP/N-A/自定义域与正则、审计侧车 UNAVAILABLE/PASS/重复 eventId/缺字段、周期评审单次 UNAVAILABLE/平稳 PASS/跃升 WARNING/边界不报、CLI 端到端（产物+退出码+preview）、主 CLI 委派（默认 `out/cde44` + 审计回写 run-cde44-checklist）。
-- `tests/test_pilot01_regression.py`（v0.6.0 新增）：CDISCPilot01 黄金夹具回归——夹具缺失时干净 skip；存在时基线统计比对 + CAVE-Onc 对抗扰动（固定 seed 删行 10/25/50%，错误密度 ≤1.5×）。
-- `tests/test_engine_api.py`（v0.6.0 新增，31 用例）+ `tests/test_coze_client.py`（31 用例）：信封分发与直接调用等价性 / 错误路径不回显数据 / rule_ids 与 CLI 口径一致；客户端五态 + B 档边界恒带 + 内核缺失 fail-closed + 信封契约（内核从 ct-base 源加载验证委托逻辑，不向 adapters/ 落盘）。
-- 运行：`C:\Tools\anaconda3\python.exe -m unittest discover -s tests -p "test_*.py"`（或逐文件跑）；也可消费 `ct-synthdata` 生成的合成 SDTM 作回归基线。
+- 回归覆盖范围：规则出处与溯源（含 CORE 运行时解析）、诚实三分类（data_bug / gap）、监查模式 MN.001–MN.005、CDE 44 E4/E8 清单、CDISCPilot01 黄金夹具、引擎入口与直接调用等价性（错误路径不回显数据、rule_ids 与 CLI 口径一致）。
+- 引擎入口：单入口分发五类动作，支持 `remote / mock / unconfigured / blocked / error` 五态与本地直通；端点与凭据仅经环境变量注入，离线联调走 mock。
 
 ## 7. 上下游与协作
 
@@ -190,9 +190,9 @@ python scripts/datacheck_build.py --data data/sdtm --cde44-checklist --audit out
 ## 11. P0 升级状态
 
 - **历史版本**（详见 CHANGELOG）：v0.1.1 脚手架（R 占位）→ v0.2.0 确定性 Python 引擎（7 条 DC 规则 + 回归测试，R/sdtmchecks 可选增强）→ v0.3.0 跨域规则族（DC.008/009 覆盖 ct-statrev DI001/DI002 + DC.101–DC.110）→ v0.4.0 方法论参考（CAVE-Onc 蓝本 / 质控分类管线）→ v0.5.0 `--monitor-mode` 监查支持（MN.001–MN.005，17 用例；CRA 执行层并入而非新建技能）。
-- **v0.6.0（治理深化 + 合规划块，2026-10-19）**：① ct-base §22 AI 生成资产治理落地——LINEAGE 平行溯源（RULE_PROVENANCE / CORE 运行时解析）、诚实三分类（data_bug / gap / harness）、ALCOA+ 审计侧车（strict schema，CM0）；② 主流校验工具 映射 `references/p21_rule_map.json` 接线（DC/CORE → 主流校验工具 rule ID，exact/related 分级，rule_ref / lineage.source.主流校验工具 / RULESET_DIGEST 纳入）；③ CDE 44 号（2026）E4/E8 清单 `--cde44-checklist`（C44.E4.1 设备元数据 / C44.E8.1 审计侧车完整性 / C44.E8.2 周期评审异常检出）；④ CDISCPilot01 黄金夹具回归（tests/fixtures/ 治理缓存，绝不提交）；⑤ 修复 `_SAFE_PATH_RE` 漏 `~` 拒绝 8.3 短名路径的真实缺陷；⑥ coze 统一后端本地侧预研——引擎函数化 `run_envelope` 信封入口 + 瘦客户端五态 / `run_local` 降级（服务端镜像由用户在 coze 目录人工部署）。后续待补：更多域（CM/DS/SV）的必备变量与 CT 项扩展；DC.008+ 跨域时序/暴露一致性规则（见 §3.1 蓝本）。
+- **v0.6.0（治理深化 + 合规划块，2026-10-19）**：① ct-base §22 AI 生成资产治理落地——LINEAGE 平行溯源（RULE_PROVENANCE / CORE 运行时解析）、诚实三分类（data_bug / gap / harness）、ALCOA+ 审计侧车（strict schema，CM0）；② 主流校验工具 映射 `references/p21_rule_map.json` 接线（DC/CORE → 主流校验工具 rule ID，exact/related 分级，rule_ref / lineage.source.主流校验工具 / RULESET_DIGEST 纳入）；③ CDE 44 号（2026）E4/E8 清单 `--cde44-checklist`（C44.E4.1 设备元数据 / C44.E8.1 审计侧车完整性 / C44.E8.2 周期评审异常检出）；④ CDISCPilot01 黄金夹具回归（tests/fixtures/ 治理缓存，绝不提交）；⑤ 修复 `_SAFE_PATH_RE` 漏 `~` 拒绝 8.3 短名路径的真实缺陷；⑥ 统一计算后端本地侧预研——引擎函数化信封入口 + 瘦客户端五态 / 本地直通降级（服务端镜像属 ct-sdtm 的 `adapters/`，不随本技能包发布）。后续待补：更多域（CM/DS/SV）的必备变量与 CT 项扩展；DC.008+ 跨域时序/暴露一致性规则（见 §3.1 蓝本）。
 
-**版本**：v0.6.0 ｜ **更新**：2026-10-19 ｜ **License**：MIT ｜ **档位**：B（本地·不出域）
+**版本**：v0.6.0 ｜ **更新**：2026-10-19 ｜ **License**：MIT ｜ **档位**：B（输入涉密）
 
 ---
 

@@ -62,7 +62,7 @@
 
 ## 5. 数据档位与红线
 
-- 三个技能均为 **B 档涉密技能（network: none / egress: none）**，默认本地、零联网。
+- 三个技能均为 **B 档涉密技能（network: none / egress: none）**，默认本地处理、不联网。
 - 受试者级保密数据默认本地；云端仅限已脱敏数据显式 opt-in，元数据（lineageDigest、context 键）恒带。
 - 放行判据与血缘 bundle 不得外泄受试者原始值、实验室数值或 AE 描述。
 

@@ -13,7 +13,7 @@
 |---|---|
 | 适用技能 | `ct-sdtm`（CRF→SDTM）· `ct-adam`（SDTM→ADaM）· `ct-tlf`（ADaM→TFL） |
 | 底座 | 本契约归 `ct-base` 所有，各技能**只实现不自创格式** |
-| 数据档位 | 涉及 B 档涉密数据（egress=none / approval-req），**全部本地、零联网**；bundle 为元数据（变量名/ID），**不含受试者值** |
+| 数据档位 | 涉及 B 档涉密数据（egress=none / approval-req），**全部本地、不联网**；bundle 为元数据（变量名/ID），**不含受试者值** |
 | 红线 | bundle 只描述结构与依赖，**禁止**写入任何受试者级取值、实验室数值、AE 描述 |
 
 ---
@@ -97,7 +97,7 @@ ct-datacheck 的 `lineage.json` 与 `audit_trail.json` 同名字段 `lineageDige
 - `audit_trail.json` 的事件带 `lineageDigest` → 可按 digest 反查 lineage.json；
   `ct-adam/scripts/metadata_lineage.py --diff --audit <audit_trail.json>` 把 digest 列表
   写入 diff 报告的 `dataQualityAudit`，供「数据变 → 哪些 DC 规则需重跑」人工交叉查看。
-- 待办 `action_items` 恒 `status=PENDING/owner=None`，不自动判定、不建 daemon（B 档零联网）。
+- 待办 `action_items` 恒 `status=PENDING/owner=None`，不自动判定、不建 daemon（B 档不联网）。
 
 ---
 

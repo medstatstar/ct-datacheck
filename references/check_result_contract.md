@@ -4,7 +4,7 @@
 > 本文是 ct-base 四个共享件的**字段级契约真源**：S1 `CheckResult`、S2 `TaskGraph`、S3 `DerivationBase`、S4 `SkillStateMachine` / preflight。
 > 实现真源同在 `ct-base/scripts/`：`check_result.py`、`task_graph.py`、`derivation_base.py`、`skill_state.py`；统一导入面 `ct_base_shim.py`。
 > 来源：Phoenix 工程框架模式借鉴（DAG / 结果契约 / 模板方法 / 状态机 / 分层关闸），仅借处理逻辑，不复制商业代码。
-> 约束：零依赖（仅 Python 标准库）、零联网、数据不出域；字段命名与 `ct-base/references/gate_semantics.md` 对齐；新增字段一律向后兼容。
+> 约束：零依赖（仅 Python 标准库）、不联网、数据不向不可控第三方外传；字段命名与 `ct-base/references/gate_semantics.md` 对齐；新增字段一律向后兼容。
 
 ---
 
@@ -187,7 +187,7 @@
 ## 通用约束
 
 1. **零依赖**：全部骨架仅用 Python 标准库；不引入 pandas/numpy。
-2. **零联网**：无网络调用；无保密数据外传。
+2. **不联网**：无网络调用；无保密数据外传。
 3. **向后兼容**：所有新增字段可选，不修改既有 `gate_semantics.md` 等资产。
-4. **文案纪律**：`message` 面向用户，不暴露内部实现名（Coze / 技能名 / 后端细节）。
+4. **文案纪律**：`message` 面向用户，不暴露内部实现名（技能名 / 后端细节）。
 5. **锚点纪律**：`source_anchor` 引用 §N.M 稳定锚点，便于溯源。

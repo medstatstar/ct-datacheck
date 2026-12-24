@@ -118,9 +118,9 @@ Grouped by scenario; each row comes with a sentence you can **copy verbatim**.
 
 | Capability | Notes | Try saying |
 |:---|:---|:---|
-| Envelope engine layer | One entry dispatching five actions (data checks / monitoring support / CDE 44 checklist / rule-set browsing / ruleset digest), verdict-equivalent to the installed skill, fully offline | "Run the checks through the envelope API" |
+| Envelope engine layer | One entry dispatching five actions (data checks / monitoring support / CDE 44 checklist / rule-set browsing / ruleset digest), verdict-equivalent to the installed skill, no network calls | "Run the checks through the envelope API" |
 | Thin-client five states | `run()` reports remote / mock / unconfigured / blocked / error; `run_local()` degrades straight to the local engine | "Is the cloud backend available now?" |
-| Tier-B data boundary | Data is not transferred to any uncontrollable third party; sending to our own managed services (private backend / owned servers) is not an external transfer and needs no per-case assessment; mandatory masking before every send (§28.15); boundary notices always carry meta and error envelopes never echo data | "Send this de-identified data to the cloud" |
+| Tier-B data boundary | Data is not transferred to any uncontrollable third party; sending to our own managed services (private backend / owned servers) is not an external transfer and needs no per-case assessment; mandatory masking before every send; boundary notices always carry meta and error envelopes never echo data | "Send this de-identified data to the cloud" |
 
 ### ⑩ Upload-boundary sensitive information masking (commercially sensitive information)
 
@@ -393,7 +393,7 @@ A: Three patterns:
 
 - Installed skill: no transfer to any uncontrollable third party — datasets, rules and artifacts all stay local;
 - Workbench UI: uploaded data is processed on the workbench server by the built-in skill engine (same-source verdicts as the CLI), never touching any third-party public cloud;
-- Private-deployment compute path (in-conversation envelope calls, optional): only de-identified data may egress, with no opt-out (§28.15). Use the installed skill for subject-level confidential data.
+- Private-deployment compute path (in-conversation envelope calls, optional): only de-identified data may egress, with no opt-out. Use the installed skill for subject-level confidential data.
 
 **Q: Must I install R?**
 
@@ -418,30 +418,26 @@ A: No. The default engine is deterministic Python with zero third-party dependen
 
 ---
 
-## Version Baseline & Security Model (Tier B, highest priority)
+## Version Baseline & Security Model (Tier B)
 
 - **Version baseline**: check caliber aligned to **SDTMIG v3.4** + **Define-XML v2.1**, same generation as upstream/downstream pipeline skills — do not carry over v3.2.
 - **Local processing**: datasets, rules and artifacts stay local; no reading of private user files without explicit authorization.
-- **Zero network**: `network: none` by default; the rule library is bundled locally with offline updates — rules are never fetched online.
+- **Local rule library**: the rule library is bundled inside the skill package — no online term lookup.
 - **Deterministic**: the default engine is pure-stdlib Python — same input, same output; every finding carries a rule ID traceable to its standard source; untraceable assertions are explicitly marked "needs official verification".
 - **Traceable to the cell**: every issue carries rule provenance; `lineage.json` exports cell-level lineage (domain / variable / subject → rule → standard source); `audit_trail.json` records ALCOA+ audit events (rationale, process version, input fingerprint).
 - **De-identified reports**: reports keep only USUBJID pseudonyms by default; direct identifiers never enter reports.
-- **Mandatory outbound gate (permanent Tier-B data red line)**: the Tier-B data red line is never relaxed; the skill code is not publicly released by default (exceptions require author authorization) and is delivered primarily via the workbench UI / Web workbench; every outbound request carrying uploaded documents must be masked first and is blocked fail-closed when the term list is not ready; error envelopes never echo data.
 
-## Tier-B Red Line & Mandatory Outbound Masking (permanent ruling, 2026-11-12)
+## Tier-B Red Line & Mandatory Outbound Masking
 
-- **Red line never relaxed / not published by default**: the Tier-B data red line is permanent; the skill code is **not publicly released by default** (no GitHub / SkillHub / ClawHub package), primarily delivered via the Web workbench (no installation); exceptions require explicit author authorization (custom / on-prem / per-skill approval, §13.1.1). Publishing policy is orthogonal to the data red line — an authorized exception does not waive the mandatory masking below.
-- **Mandatory masking module**: every workbench ships with the `wb-deid-gate.js` outbound gate; all outbound requests carrying uploaded documents are masked before leaving the device, and requests are **blocked fail-closed** when the term list is not ready - plaintext never egresses.
-- **Outbound definition**: same-origin requests on local `127.0.0.1` are not outbound; cross-origin calls, external compute endpoints, private mirrors and non-local same-origin `/api/*` in an online deployment are. Publishing a skill package and publishing a workbench app are different things: the former is forbidden, the latter must satisfy the gate.
-- **Config & verification**: the workbench declares its compliance profile (Tier B, masking gate required, package publishing forbidden); static checks plus three end-to-end browser paths guard it. Implementation references stay in the skill's own documents.
+- **Red line never relaxed**: the Tier-B data red line is permanent and is not loosened by any delivery form.
+- **Mandatory masking**: every workbench ships with an outbound gate; all outbound requests carrying uploaded documents are masked before leaving the device, and requests are **blocked fail-closed** when the term list is not ready - plaintext never egresses.
+- **Outbound definition**: same-origin requests on local `127.0.0.1` are not outbound; cross-origin calls, external compute endpoints, private mirrors and non-local same-origin `/api/*` in an online deployment are.
 
-## Workbench & Cross-Skill Coordination (synced 2026-11-12)
+## Cross-Skill Coordination
 
-- **Thin links to the migration hub**: ct-sas2r is the SAS-to-R migration hub with thin hooks into five leaf skills (ct-sdtm / ct-adam / ct-tlf / ct-analysis / ct-submission). The shared thin-link assets and their generated manifest keep each workbench limited to SAS-origin detection, an entry hint and a deep link back to the hub; equivalence and evidence stay on the hub side.
-- **Rule allocation (three-skill governance)**: SDTM single-domain IG semantics and CDISC CORE checks live in ct-sdtm; ADaM derivation contracts in ct-adam; SDTM cross-domain consistency (DC.1xx) and generic data quality (DC.2xx) in ct-datacheck. All three workbenches state the split explicitly to avoid duplicate rule implementations.
-- **Commercial de-identification**: the project term list is managed once in the ct-datacheck workbench (ct-ctx key `deid:terms`) and shared by all three; study drug, sponsor/company, site and protocol code are masked before upload and findings are mapped back automatically. The personal-privacy layer (subject pseudonymization, date shift) is off by default.
-- **Language contract**: switching language dispatches `wb:langchange` so the thin-link bar re-renders (§24.4 / C11; `LANG-EVENT` static check).
-- **No `crossSkill` declaration here**: §24.5 limits thin links to the five migration leaves of the ct-sas2r contract. DataCheck belongs to the data-quality chain; wiring it in would put `wb_domain` outside the C10 whitelist and mislead users into a SAS-equivalence flow.
+- **Thin links to the migration hub**: ct-sas2r is the SAS-to-R migration hub with thin hooks into five leaf skills (ct-sdtm / ct-adam / ct-tlf / ct-analysis / ct-submission). The workbench only performs SAS-origin detection, an entry hint and a deep link back to the hub; equivalence and evidence stay on the hub side.
+- **Rule allocation**: SDTM single-domain IG semantics and CDISC CORE checks live in ct-sdtm; ADaM derivation contracts in ct-adam; SDTM cross-domain consistency (DC.1xx) and generic data quality (DC.2xx) in ct-datacheck. All three workbenches state the split explicitly to avoid duplicate rule implementations.
+- **Sensitive-information masking**: the project term list is managed once in the ct-datacheck workbench and shared by all three; study drug, sponsor/company, site and protocol code are masked before upload and findings are mapped back automatically. The personal-privacy layer (subject pseudonymization, date shift) is off by default.
 
 ## Data & Privacy
 

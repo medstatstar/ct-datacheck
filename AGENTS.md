@@ -1,10 +1,10 @@
-# AGENTS.md — ct-datacheck v0.7.0（B 档 · 本地 · 不出域）
+# AGENTS.md — ct-datacheck v0.7.0（B 档 · 输入涉密）
 
 > 本技能为 **B 档涉密技能**（输入含受试者级保密数据），未对外公开发布。SKILL.md 正文按 ct-base/BASE.md §4 豁免英文正文（与 ct-sdtm 等 B 档技能同口径）；面向使用者的中英双语指南见 `README.md` / `README_zh-CN.md`。
 
 ## 技能概述 / Overview
 
-`ct-datacheck`：在本地读取申办方保密数据集（SDTM/ADaM/raw，CSV），执行可配置编辑检查（DC.001–DC.009 单域 + DC.101–DC.110 跨域）、域级结构自检与 CDISC 合规校验，产出带规则编号与严重级的 issue 清单与 QC 报告；另设 CRA 面向监查支持模式（SDV 核查清单 / SDR 九环节 / SAE 24h 时效 / LPLV）与 CDE 44 号（2026）E4/E8 合规核查清单（设备来源域元数据存在性 / 审计追踪周期评审）。全程本地处理，数据零出域。 / `ct-datacheck`: runs configurable edit checks (single-domain DC.001–DC.009 + cross-domain DC.101–DC.110), domain-level structural self-checks and CDISC compliance validation on sponsor confidential datasets (CSV) entirely locally, producing a rule-ID-tagged issue list and QC report; plus a CRA-facing monitoring support mode (SDV checklist / SDR nine-stage review / SAE 24h timeliness / LPLV) and a CDE Guideline No.44 (2026) E4/E8 compliance checklist (device-sourced domain metadata presence / audit-trail periodic review). Data never leaves the machine.
+`ct-datacheck`：在本地读取申办方保密数据集（SDTM/ADaM/raw，CSV），执行可配置编辑检查（DC.001–DC.009 单域 + DC.101–DC.110 跨域）、域级结构自检与 CDISC 合规校验，产出带规则编号与严重级的 issue 清单与 QC 报告；另设 CRA 面向监查支持模式（SDV 核查清单 / SDR 九环节 / SAE 24h 时效 / LPLV）与 CDE 44 号（2026）E4/E8 合规核查清单（设备来源域元数据存在性 / 审计追踪周期评审）。全程本地处理，数据不向不可控第三方外传。 / `ct-datacheck`: runs configurable edit checks (single-domain DC.001–DC.009 + cross-domain DC.101–DC.110), domain-level structural self-checks and CDISC compliance validation on sponsor confidential datasets (CSV) entirely locally, producing a rule-ID-tagged issue list and QC report; plus a CRA-facing monitoring support mode (SDV checklist / SDR nine-stage review / SAE 24h timeliness / LPLV) and a CDE Guideline No.44 (2026) E4/E8 compliance checklist (device-sourced domain metadata presence / audit-trail periodic review). Data is not transferred to any uncontrollable third party.
 
 ---
 
@@ -46,10 +46,10 @@
 标准库即可（scripts/datacheck_build.py / monitor_build.py / checklist_build.py / domain_checks.py / dc_engine_api.py）
 ```
 
-### Python（coze 后端客户端 · 运行时可选）
+### Python（计算后端客户端 · 运行时可选）
 
 ```
-标准库即可（adapters/coze_client.py；横切内核 coze_kernel.py 由发布期 publish_inject 从 ct-base 注入）
+标准库即可（计算后端瘦客户端；横切内核由发布期注入，缺失时授权 fail-closed）
 ```
 
 ### R（可选引擎）
