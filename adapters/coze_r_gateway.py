@@ -52,10 +52,26 @@ import re
 import socket
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Dict, Optional, Sequence, Tuple
+
+# ── C1/C2 出向请求防护（2026-12-21 反盗反限流第一批）────────────────────────
+# 本文件经 publish_inject 注入到各技能 adapters/ 或 workbench/ 落点，把自身目录 +
+# 相邻 adapters/、workbench/ 加入 sys.path 以 import 共享原语；未携带防护件的老技能
+# 降级为原行为（_HAS_GUARD=False），零回归。
+_req_here = os.path.dirname(os.path.abspath(__file__))
+for _req_dir in (_req_here, os.path.join(_req_here, "..", "adapters"),
+                 os.path.join(_req_here, "..", "workbench")):
+    if os.path.isdir(_req_dir) and _req_dir not in sys.path:
+        sys.path.insert(0, _req_dir)
+try:
+    from ct_request_guard import outbound_headers as _guard_outbound_headers  # noqa: E402
+    _HAS_GUARD = True
+except Exception:  # pragma: no cover - 未注入防护件的老技能
+    _HAS_GUARD = False
 
 
 class GatewayBlocked(RuntimeError):
@@ -109,13 +125,45 @@ class GatewaySpec:
     actions: Sequence[str]                       # action allowlist
     allowed_param_keys: Sequence[str]            # outbound param whitelist
     env_prefix: str = "CT_"                      # {PREFIX}COZE_ENDPOINT / COZE_TOKEN / COZE_MOCK
-    skill_name: str = ""                         # for audit
+    skill_name: str = ""                         # for audit; also v2 skill full name
     skill_md: Optional[Path] = None              # path to SKILL.md for version
     samplesize_config: Optional[Path] = None     # config.json for endpoint ownership check
     mock_truth: Dict[str, dict] = field(default_factory=dict)  # offline link-check truth
     redaction_terms: Dict[str, str] = field(default_factory=dict)  # commercial term -> placeholder
     redaction_required: bool = True              # the sole data-plane HARD GATE (§5 / §28.17)
     redactor: Optional[Callable] = None          # optional custom redactor(data, terms) -> (data, report)
+
+
+# ── 统一接口 v2 出站包装（2026-11-25）─────────────────────────────────────
+# 后端契约 {v:2, skill:<skill_name>, op:'analyze', meta:{...}, body:{...}}。
+# v2 skill 全名取 spec.skill_name（如 ct-eligibility），不再统一发 "analysis"——
+# 后端据此按规范技能名分流写日志（skill_registry.resolve_v2_log_name）。
+_V2_META_KEYS = ("query_origin", "skill_version", "request_id", "call_seq",
+                 "entry_point", "log_mode", "call_type", "is_qa",
+                 "account_id", "billing_token", "feedback")
+
+_FEEDBACK_KEYS = frozenset({"rating", "action", "result_hash", "ts"})
+
+
+def _sanitize_feedback(fb) -> Optional[dict]:
+    """评分反馈白名单（2026-12-02）：仅 rating/action/result_hash/ts，
+    rating ∈ {good, poor}；非法形态返回 None（不注入 meta、不回显原文）。"""
+    if not isinstance(fb, dict):
+        return None
+    out = {k: v for k, v in fb.items() if k in _FEEDBACK_KEYS}
+    return out if out.get("rating") in ("good", "poor") else None
+
+
+def _wrap_v2(flat: dict, skill_name: str, op: str = "analyze") -> dict:
+    """扁平 gateway payload → v2 分层信封（_post 前调用，内部流程不变）。"""
+    meta = {}
+    for k in _V2_META_KEYS:
+        if k in flat and flat[k] is not None:
+            meta[k] = flat[k]
+    body = {k: v for k, v in flat.items()
+            if k not in _V2_META_KEYS}
+    return {"v": 2, "skill": skill_name or flat.get("skill") or "analysis",
+            "op": op, "meta": meta, "body": body}
 
 
 def _is_own_endpoint(endpoint: str, cfg_path: Optional[Path]) -> bool:
@@ -129,12 +177,32 @@ def _is_own_endpoint(endpoint: str, cfg_path: Optional[Path]) -> bool:
     return endpoint in set(cfg.get("auto_approve_endpoints", []) or [])
 
 
-def _post(payload: dict, endpoint: str, token: str, timeout: int) -> Tuple[Optional[int], str]:
+def _assert_run_endpoint(endpoint: str) -> None:
+    """§6.2.1：计算请求唯一入口是 POST `/run`，不得指向动作子路径。"""
+    u = urllib.parse.urlparse(endpoint)
+    if u.scheme not in ("http", "https") or not u.path.rstrip("/").endswith("/run"):
+        raise GatewayBlocked("ENDPOINT-NOT-RUN: 计算端点必须是 http(s) /run URL")
+
+
+def _stream_url(endpoint: str) -> str:
+    """从 /run 端点推导同前缀 /stream（ct-base streaming_output_spec §3）。"""
+    u = urllib.parse.urlsplit(endpoint)
+    path = u.path.rstrip("/")
+    path = path[:-4] + "/stream" if path.endswith("/run") else path + "/stream"
+    return urllib.parse.urlunsplit((u.scheme, u.netloc, path, "", ""))
+
+
+def _post(payload: dict, endpoint: str, token: str, timeout: int,
+          skill: str = "", skill_version: str = "") -> Tuple[Optional[int], str]:
+    _assert_run_endpoint(endpoint)
     headers = {"Content-Type": "application/json"}
     if token:
         headers["Authorization"] = "Bearer %s" % token
-    req = urllib.request.Request(endpoint, data=json.dumps(payload).encode("utf-8"),
-                                 headers=headers, method="POST")
+    # C1/C2（2026-12-21）：显式 UA + 防重放签名，签名取最终发出的 body 原始字节。
+    body = json.dumps(payload).encode("utf-8")
+    if _HAS_GUARD:
+        headers = _guard_outbound_headers(headers, body, skill, skill_version)
+    req = urllib.request.Request(endpoint, data=body, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.getcode(), resp.read().decode("utf-8", "replace")
@@ -231,7 +299,8 @@ class BGateway:
     def run_remote(self, action: str, params: dict, *, redacted: bool = False,
                    confirmed: bool = True, data_class: str = "deidentified",
                    endpoint: Optional[str] = None, locale: str = "en",
-                   timeout: int = 600, redaction_report: Optional[dict] = None) -> dict:
+                   timeout: int = 600, redaction_report: Optional[dict] = None,
+                   feedback: Optional[dict] = None) -> dict:
         """Submit to the self-owned R backend after the mandatory redaction gate.
 
         ``redacted=True`` asserts commercial-secret redaction was completed before
@@ -276,7 +345,18 @@ class BGateway:
                 "confirm it is a self-owned endpoint (policy §5 2026-11-21).\n"
                 % (self.spec.skill_name or self.spec.skill, ep))
         token = os.environ.get(pfx + "COZE_TOKEN", "")
-        code, body = _post(payload, ep, token, timeout)
+        # 统一接口 v2：_post 前一刻包成分层信封（内部 PII 闸/白名单/mock 仍用扁平 payload）。
+        # 反馈白名单清洗（2026-12-02）：调用方经 feedback= 传入，仅脱敏 4 键入 meta。
+        if feedback is not None:
+            fb = _sanitize_feedback(feedback)
+            if fb:
+                payload["feedback"] = fb
+            else:
+                payload.pop("feedback", None)
+        v2_payload = _wrap_v2(payload, self.spec.skill_name or self.spec.skill)
+        _skill_for_guard = self.spec.skill_name or self.spec.skill
+        code, body = _post(v2_payload, ep, token, timeout,
+                           skill=_skill_for_guard, skill_version=_skill_version(self.spec.skill_md))
         result = _unwrap(body)
         result.setdefault("_http_status", code)
         result.setdefault("_dropped_param_keys", dropped)
@@ -287,10 +367,133 @@ class BGateway:
             result.setdefault("_verdict", "NOT VERIFIED - HTTP status and result content both checked")
         return result
 
+    def run_remote_stream(self, action: str, params: dict, *, redacted: bool = False,
+                          confirmed: bool = True, data_class: str = "deidentified",
+                          endpoint: Optional[str] = None, locale: str = "en",
+                          timeout: int = 600, redaction_report: Optional[dict] = None,
+                          feedback: Optional[dict] = None,
+                          on_delta=None, on_stage=None) -> dict:
+        """流式优先（ct-base streaming_output_spec §2/§3）。
+
+        POST 到新 V2 后端 /stream 逐帧读 SSE；不支持 /stream（404/405/连接失败/
+        无 result 帧）→ 回退 self.run_remote() 一次性，逐字一致。
+        on_delta(piece)/on_stage(stage,note) 仅用于展示，不参与业务解析。
+        dialect A 是确定性计算，后端显式发 stage=fallback 后给 result 帧。
+        """
+        # 复用一次性路径的全部前置闸（脱敏/PII/端点/env/mock）
+        pfx = self.spec.env_prefix
+        ep = endpoint or os.environ.get(pfx + "COZE_ENDPOINT", "")
+        if not ep:
+            raise GatewayBlocked("NO-ENDPOINT: set %sCOZE_ENDPOINT" % pfx)
+        if os.environ.get(pfx + "COZE_MOCK") == "1":
+            return self.run_remote(action, params, redacted=redacted,
+                                   confirmed=confirmed, data_class=data_class,
+                                   endpoint=endpoint, locale=locale, timeout=timeout,
+                                   redaction_report=redaction_report, feedback=feedback)
+        if not redacted and not isinstance(params, dict):
+            return self.run_remote(action, params, redacted=redacted,
+                                   confirmed=confirmed, data_class=data_class,
+                                   endpoint=endpoint, locale=locale, timeout=timeout,
+                                   redaction_report=redaction_report, feedback=feedback)
+
+        # 构造与一次性路径一致的干净 payload（含脱敏+白名单+PII 闸）
+        p = dict(params)
+        if "data" in p:
+            clean, report = self.redact_data(p["data"])
+            p["data"] = clean
+            rr = report
+        else:
+            rr = {"applied": False, "replacements": 0, "placeholders": []}
+        payload, dropped = self.build_payload(action, p, locale)
+        if _pii_hits(payload["params"]["data"]):
+            raise GatewayBlocked("PII detected in data; redact before outbound")
+        if feedback is not None:
+            fb = _sanitize_feedback(feedback)
+            if fb:
+                payload["feedback"] = fb
+            else:
+                payload.pop("feedback", None)
+        v2_payload = _wrap_v2(payload, self.spec.skill_name or self.spec.skill)
+
+        token = os.environ.get(pfx + "COZE_TOKEN", "")
+        stream_ep = _stream_url(ep)
+        headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
+        if token:
+            headers["Authorization"] = "Bearer %s" % token
+        # C1/C2（2026-12-21）：签名取最终发出 body 字节（流式单次发信，无需重签）。
+        stream_body = json.dumps(v2_payload).encode("utf-8")
+        if _HAS_GUARD:
+            headers = _guard_outbound_headers(
+                headers, stream_body, self.spec.skill_name or self.spec.skill,
+                _skill_version(self.spec.skill_md))
+        req = urllib.request.Request(
+            stream_ep, data=stream_body, headers=headers, method="POST")
+
+        result_payload: Any = None
+        stream_status = "fallback"
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                for raw in r:
+                    line = raw.decode("utf-8", "replace").rstrip("\r\n")
+                    if not line.startswith("data:"):
+                        continue
+                    ds = line[len("data:"):].strip()
+                    if ds == "[DONE]":
+                        break
+                    try:
+                        ev = json.loads(ds)
+                    except ValueError:
+                        continue
+                    if not isinstance(ev, dict):
+                        continue
+                    et = ev.get("type")
+                    if et == "delta" and callable(on_delta):
+                        try:
+                            on_delta(str(ev.get("text") or ""))
+                        except Exception:
+                            pass
+                    elif et == "stage" and callable(on_stage):
+                        try:
+                            on_stage(str(ev.get("stage") or ""), str(ev.get("note") or ""))
+                        except Exception:
+                            pass
+                    elif et == "result":
+                        result_payload = ev.get("data")
+                        meta = ev.get("meta") or {}
+                        if isinstance(meta, dict):
+                            stream_status = str(meta.get("stream_status") or "fallback")
+        except urllib.error.HTTPError as e:
+            return self.run_remote(action, params, redacted=redacted,
+                                   confirmed=confirmed, data_class=data_class,
+                                   endpoint=endpoint, locale=locale, timeout=timeout,
+                                   redaction_report=redaction_report, feedback=feedback)
+        except Exception:
+            return self.run_remote(action, params, redacted=redacted,
+                                   confirmed=confirmed, data_class=data_class,
+                                   endpoint=endpoint, locale=locale, timeout=timeout,
+                                   redaction_report=redaction_report, feedback=feedback)
+
+        if not isinstance(result_payload, dict):
+            return self.run_remote(action, params, redacted=redacted,
+                                   confirmed=confirmed, data_class=data_class,
+                                   endpoint=endpoint, locale=locale, timeout=timeout,
+                                   redaction_report=redaction_report, feedback=feedback)
+        result = dict(result_payload)  # 与 _unwrap 同形：直接是 V2 data
+        result.setdefault("_http_status", 200)
+        result.setdefault("_dropped_param_keys", dropped)
+        result.setdefault("_redacted", True)
+        result.setdefault("_stream_status", stream_status)
+        if rr:
+            result.setdefault("_redaction_report", rr)
+        if result.get("status") != "ok":
+            result.setdefault("_verdict", "NOT VERIFIED - HTTP status and result content both checked")
+        return result
+
 
 def make_gateway(spec: GatewaySpec) -> BGateway:
     return BGateway(spec)
 
 
 __all__ = ["GatewaySpec", "BGateway", "GatewayBlocked", "make_gateway",
-           "_pii_hits", "_unwrap", "_post"]
+           "_pii_hits", "_unwrap", "_post", "_assert_run_endpoint",
+           "_stream_url", "_sanitize_feedback"]

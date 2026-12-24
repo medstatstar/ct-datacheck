@@ -8,16 +8,18 @@
 
 > **Tier: B (confidential input · local processing · no egress)** ｜ Lifecycle stage: ⑤ Data Management · Quality Control (pipeline gatekeeper)
 
-Reads sponsor-confidential datasets locally (SDTM / ADaM / raw), runs configurable edit checks (**DC.001–DC.021 single-domain + DC.101–DC.110 cross-domain + CORE**), domain-level structure self-inspection and CDISC compliance validation, producing issue lists and QC reports where every finding carries a rule ID and severity; plus a CRA-facing monitoring-support mode (**MN.001–MN.005**: SDV checklists / SDR nine-section review / SAE 24h reporting timeliness / LPLV) and the CDE Notice No. 44 (2026) E4/E8 compliance checklist (device-source-domain metadata presence / audit-trail periodic review). **Everything runs locally; subject-level confidential data never leaves the machine. Sitting in the middle of the ct-sdtm → ct-datacheck → ct-adam pipeline, it is the data-quality gate between standardization and analysis.**
+Reads sponsor-confidential datasets locally (SDTM / ADaM / raw), runs configurable edit checks (**DC.001–DC.021 single-domain + DC.101–DC.110 cross-domain + CORE**), domain-level structure self-inspection and CDISC compliance validation, producing issue lists and QC reports where every finding carries a rule ID and severity; plus a CRA-facing monitoring-support mode (**MN.001–MN.005**: SDV checklists / SDR nine-section review / SAE 24h reporting timeliness / LPLV) and the CDE Notice No. 44 (2026) E4/E8 compliance checklist (device-source-domain metadata presence / audit-trail periodic review). **Everything runs locally; subject-level confidential data is not transferred to any uncontrollable third party. Sitting in the middle of the ct-sdtm → ct-datacheck → ct-adam pipeline, it is the data-quality gate between standardization and analysis.**
 
 ---
 
 ## How to Use This Skill
 
-This is a **Tier B skill**: the skill package is **not publicly released** (only this guide and other whitelist files are public; for custom / on-prem deployment, contact the author). The two usage modes below are therefore **the full-featured edition vs. the shared web edition**:
+You can choose either of the following modes:
 
-1. **Conversation prompts (full-featured)**: Load this skill in WorkBuddy or another AI agent and describe your needs in natural language; the skill runs the real checks locally and reports results. All cases and capabilities described in this document are fully delivered through this mode.
-2. **Workbench UI (no installation required)**: Visit the ct-series unified web portal **https://ct.medstatstar.com** directly to use the publicly provided checking features in the browser — four views: Data Check (selectable rule sets), Monitoring Support, CDE 44 Checklist and Rule Set browsing, with CSV export and bundle download. The workbench backend **is** the skill's local engine (the same `run_envelope` entry, equivalent verdicts to the CLI, deterministic, zero third-party egress): uploaded data is processed on the server by the built-in engine and never touches any third-party public cloud. All users share a daily pool of free quota — evaluate and control the risk yourself; for subject-level confidential data prefer the local full-featured edition (data never leaves your machine).
+1. **Web interface (recommended for most users)**: Open **https://ct.medstatstar.com** and start right away — no installation. The interface includes guidance and examples; all users share a daily free quota, and data is masked before it is sent to our own server for processing.
+2. **Installed skill (local)**: For advanced users who need the full checking, monitoring-support and compliance workflow embedded in their own systems. Source code and calling interfaces are provided; contact the author for custom or on-prem deployment.
+
+Not sure which one? Start with the web interface on one or two scenarios, then install the skill when you really need local integration.
 
 ---
 
@@ -27,7 +29,7 @@ The `ct-*` clinical-trial skill family covers the full trial lifecycle. ct-datac
 
 - **Data managers and statistical programmers at pharma / CRO** — run edit checks, cross-domain consistency and CDISC compliance validation on SDTM / ADaM datasets before database lock;
 - **CRAs and clinical monitors** — turn the same subject-level data into actionable monitoring queues: SDV checklists, LPLV, SAE reporting timeliness;
-- **QA / audit and regulatory staff** — get issue lists with rule IDs traceable to standard sources, aligned with CORE / Pinnacle 21 conventions;
+- **QA / audit and regulatory staff** — get issue lists with rule IDs traceable to standard sources, aligned with CORE / 主流校验工具 conventions;
 - **Medical students learning clinical-trial methodology** — understand how SDTM data-quality checks, controlled terminology and CDISC validation rules operate in real projects.
 
 ---
@@ -44,7 +46,7 @@ Grouped by scenario; each row comes with a sentence you can **copy verbatim**.
 | Uniqueness checks | USUBJID primary key / (USUBJID, --SEQ) uniqueness | "Check for duplicate subjects or sequence numbers" |
 | Range checks | Numeric values outside plausible bounds | "Any AGE values out of range?" |
 | Date logic | End date not earlier than start date within a record | "Check AE end vs start dates" |
-| Date format | ISO 8601 partial dates (YYYY / YYYY-MM / YYYY-MM-DD) | "Are all dates ISO-formatted?" |
+| Date format | ISO 8601 partial dates (YYYY / YYYY-MM / YYYY-MM-DD) or datetime with time (--DTC legal form) | "Are all dates ISO-formatted?" |
 | Referential integrity | AE / LB / VS / EX subjects must exist in DM | "Any event records with no DM parent?" |
 | Controlled terminology | SEX / AESEV / AESER / RACE / flags against SDTM CT | "Do AESEV values conform to CT?" |
 | Zero variance / full duplicates | DC.008 constant columns, DC.009 fully duplicated rows | "Find constant columns and duplicate rows" |
@@ -112,19 +114,19 @@ Grouped by scenario; each row comes with a sentence you can **copy verbatim**.
 | Dual-programming reconciliation | Two independent productions compared into a difference table | "Compare the two programmers' outputs" |
 | Post-fix re-scan | Full re-scan against an existing issue list (detect → full scan → fix → verify) | "I fixed them — rescan to confirm" |
 
-### ⑨ Unified Coze backend (envelope entry + thin client)
+### ⑨ Unified compute backend (envelope entry + thin client)
 
 | Capability | Notes | Try saying |
 |:---|:---|:---|
-| Envelope engine layer | `run_envelope` single entry dispatching five actions (run_checks / run_monitor / run_cde44_checklist / list_rules / ruleset_digest), verdict-equivalent to the CLI, fully offline | "Run the checks through the envelope API" |
-| Thin-client five states | `run()` reports coze / mock / unconfigured / blocked / error; `run_local()` degrades straight to the local engine | "Is the cloud backend available now?" |
-| Tier-B data boundary | Raw client data never leaves the device; only de-identified data may egress through the workbench with no opt-out (§28.15); boundary notices always carry meta and error envelopes never echo data | "Send this de-identified data to the cloud" |
+| Envelope engine layer | One entry dispatching five actions (data checks / monitoring support / CDE 44 checklist / rule-set browsing / ruleset digest), verdict-equivalent to the installed skill, fully offline | "Run the checks through the envelope API" |
+| Thin-client five states | `run()` reports remote / mock / unconfigured / blocked / error; `run_local()` degrades straight to the local engine | "Is the cloud backend available now?" |
+| Tier-B data boundary | Data is not transferred to any uncontrollable third party; sending to our own managed services (private backend / owned servers) is not an external transfer and needs no per-case assessment; mandatory masking before every send (§28.15); boundary notices always carry meta and error envelopes never echo data | "Send this de-identified data to the cloud" |
 
 ### ⑩ Upload-boundary sensitive information masking (commercially sensitive information)
 
 | Capability | Notes | Try saying |
 |:---|:---|:---|
-| Automatic pre-upload commercial masking | Masks drug / sponsor / institution and other commercially sensitive information (term-list driven, consistent placeholders); mapping table never leaves your browser; project term files and paste-in both supported | "Check my real data, but don't send the trial drug name out" |
+| Automatic pre-upload commercial masking | Masks drug / sponsor / institution and other commercially sensitive information (term-list driven, consistent placeholders); mapping table stays in your browser only; project term files and paste-in both supported | "Check my real data, but don't send the trial drug name out" |
 | Automatic result re-mapping | Findings are mapped back to the original wording on return; privacy options (ID pseudonymization / date shift) are off by default and opt-in | "What drug is <DRUG_01> in the results?" |
 | Structure-preserving | Transforms never break QC verdicts: cross-domain references, date ordering and duplicate detection all keep working | "Are results still accurate after de-identification?" |
 
@@ -156,7 +158,7 @@ Grouped by scenario; each row comes with a sentence you can **copy verbatim**.
 > Done — restricted to DC.001 (missing values) and DC.007 (controlled terminology): 1 Error (AESER="YES" not in the closed codelist; should be Y), 3 Warnings (ETHNIC undeclared). Other rules not executed; `qc_issues.csv` contains only hits from these two rules. Say the word to restore the full set.
 
 **🖥️ Workbench:**
-> Switch the "Data Check" rule set to the single-domain subset; or, in the local full-featured edition, specify the ID list directly in the request.
+> Switch the "Data Check" rule set to the single-domain subset; or, in the installed skill, specify the ID list directly in the request.
 
 ### Case 3 · Zero-variance columns and fully duplicated rows
 
@@ -202,7 +204,7 @@ Grouped by scenario; each row comes with a sentence you can **copy verbatim**.
 > Thresholds overridden: AGE range adjusted to 18–80, height 120–220, AESER added to the required-variable set. Rerun results: 2 AGE violations (one 17-year-old, one 82-year-old — Errors), 0 height violations, 1 blank AESER (Error). The overridden config is stored alongside the report; same input reruns identically.
 
 **🖥️ Workbench:**
-> Threshold overrides are configured in the local full-featured edition (config stored with the report); the workbench checks run on built-in defaults.
+> Threshold overrides are configured in the installed skill (config stored with the report); the workbench checks run on built-in defaults.
 
 ### Case 7 · Cross-domain consistency deep-dive
 
@@ -224,7 +226,7 @@ Grouped by scenario; each row comes with a sentence you can **copy verbatim**.
 > Eight-facet structure check complete, zero rule configuration needed: 2 duplicate sequence keys (AE, DC003), 5 ISO 8601 violations (VS contains "2025/06/01"-style dates, DC005), 1 cross-domain USUBJID mismatch (an AE subject not in DM, DC007). The full report is in `domain_checks.md`, facet hit counts in `domain_checks.json`. Facets lacking variable metadata fall back to a built-in minimal dictionary with explicit skip labels — no guessing.
 
 **🖥️ Workbench:**
-> Selecting the structural rule classes in the "Data Check" view covers the main facets; the full eight-facet report exports from the local full-featured edition.
+> Selecting the structural rule classes in the "Data Check" view covers the main facets; the full eight-facet report exports from the installed skill.
 
 ### Case 9 · Custom rule package (enterprise rules)
 
@@ -235,7 +237,7 @@ Grouped by scenario; each row comes with a sentence you can **copy verbatim**.
 > Custom rule package loaded (CORE-style rule arrays), each entry JSON-Schema-validated on load before joining the rule set: NEW.001 worsening AE severity without action record → Warning; NEW.002 USUBJID contains spaces → Error; NEW.003 INVID not a 3-digit code → Error. The package self-checks before saving (ID conflicts / severity / conditions / required parameters); invalid packages are rejected, never silently skipped; emptying the package disables the custom layer. Exported rule documentation lists custom rules alongside built-ins.
 
 **🖥️ Workbench:**
-> Custom rules are configured in the local full-featured edition; the "Rule Set" view browses the full active rule set (IDs and severities included).
+> Custom rules are configured in the installed skill; the "Rule Set" view browses the full active rule set (IDs and severities included).
 
 ### Case 10 · Death-consistency deep-dive (with partial-date precision protection)
 
@@ -254,7 +256,7 @@ Grouped by scenario; each row comes with a sentence you can **copy verbatim**.
 > The ADaM datasets also need a quality pass — flags, duplicate keys, date logic.
 
 **Assistant replies (sketch):**
-> Checks executed on the ADaM directory (this skill accepts SDTM / ADaM / raw): ADSL USUBJID primary-key uniqueness ✓; 3 ADAE rows with TRTEMFL='Y' but ASTDT earlier than TRTSDT (date-logic Errors); ADLB has multiple ABLFL='Y' per subject × parameter (baseline-uniqueness Warnings); 2 fully duplicated rows in ADVS (Errors). ADaMIG-specific rules (e.g. TRTEMFL logic) belong to ct-adam's P21 track; this skill covers the general data-quality layer — the two gates complement each other.
+> Checks executed on the ADaM directory (this skill accepts SDTM / ADaM / raw): ADSL USUBJID primary-key uniqueness ✓; 3 ADAE rows with TRTEMFL='Y' but ASTDT earlier than TRTSDT (date-logic Errors); ADLB has multiple ABLFL='Y' per subject × parameter (baseline-uniqueness Warnings); 2 fully duplicated rows in ADVS (Errors). ADaMIG-specific rules (e.g. TRTEMFL logic) belong to ct-adam's 主流校验工具 track; this skill covers the general data-quality layer — the two gates complement each other.
 
 **🖥️ Workbench:**
 > Upload adam_*.csv in the "Data Check" view to run the general rule set; pair with ct-adam's "Validate" view for ADaMIG-specific checks.
@@ -292,7 +294,7 @@ Grouped by scenario; each row comes with a sentence you can **copy verbatim**.
 > E8.2 periodic review across the last three runs: Q1 3 → Q2 5 (1.67×, PASS) → Q3 14 (2.8× with increment 9 > 5, **WARNING**). Anomalies are not auto-attributed — common causes (new sites onboarded / eCRF version change / rule-set update) are listed as investigation hints only, escalated for human attribution. The review conclusion is written back to `cde44_checklist.md`, evidence that QC operates under controlled review for audits.
 
 **🖥️ Workbench:**
-> Periodic review requires at least two run inputs via the local full-featured edition (historical issue lists); the "CDE 44 Checklist" view shows the current result and trend status.
+> Periodic review requires at least two run inputs via the installed skill (historical issue lists); the "CDE 44 Checklist" view shows the current result and trend status.
 
 ### Case 15 · Dual-programming reconciliation
 
@@ -303,7 +305,7 @@ Grouped by scenario; each row comes with a sentence you can **copy verbatim**.
 > Dual-programming comparison complete (domain → record → value convergence): AE domain — programmer A 38 rows / B 40 rows; B's 2 extra rows verified as duplicate submissions (same USUBJID+AESEQ); LB domain — 6 value-level differences (LBORRES unit annotation ×4, LBSTRESN conversion ×2). The difference table is ranked by "does it affect analysis conclusions" — value-level differences that feed ADaM inputs rank first. Both productions are preserved verbatim; nothing is merged or adjudicated — rulings belong to data management.
 
 **🖥️ Workbench:**
-> Dual-programming comparison runs in the local full-featured edition (`reconcile`); the difference table exports with the QC report.
+> Dual-programming comparison runs in the installed skill (`reconcile`); the difference table exports with the QC report.
 
 ### Case 16 · Post-fix re-scan confirmation
 
@@ -325,7 +327,7 @@ Grouped by scenario; each row comes with a sentence you can **copy verbatim**.
 > Rule documentation exported to `rules_doc.md`: 21 single-domain (DC.001–DC.021) + 10 cross-domain (DC.101–DC.110) + 5 monitoring (MN.001–MN.005) + CORE subset entries, each with ID / name / type / default severity / condition description; deterministic assertions vs configurable items clearly separated. The maturity view adds the verified / pilot / draft distribution — QA can decide which rules enter the SOP first and which observe another cycle.
 
 **🖥️ Workbench:**
-> The "Rule Set" view browses the full rule set of the current engine version (ruleset digest included); full document export runs in the local full-featured edition.
+> The "Rule Set" view browses the full rule set of the current engine version (ruleset digest included); full document export runs in the installed skill.
 
 ### Case 18 · Ruleset fingerprints — proving two reports share one caliber
 
@@ -389,9 +391,9 @@ A: Yes. Custom rule files follow a public JSON Schema: conditions, severities an
 
 A: Three patterns:
 
-- Local full-featured edition: zero network, never leaves your machine — datasets, rules and artifacts all stay local;
+- Installed skill: no transfer to any uncontrollable third party — datasets, rules and artifacts all stay local;
 - Workbench UI: uploaded data is processed on the workbench server by the built-in skill engine (same-source verdicts as the CLI), never touching any third-party public cloud;
-- Coze private-deployment path (in-conversation envelope calls, optional): only de-identified data may egress, with no opt-out; the Tier-B skill package is never published and is delivered solely through the workbench UI (§28.15). Use the local full-featured edition for subject-level confidential data.
+- Private-deployment compute path (in-conversation envelope calls, optional): only de-identified data may egress, with no opt-out (§28.15). Use the installed skill for subject-level confidential data.
 
 **Q: Must I install R?**
 
@@ -424,13 +426,13 @@ A: No. The default engine is deterministic Python with zero third-party dependen
 - **Deterministic**: the default engine is pure-stdlib Python — same input, same output; every finding carries a rule ID traceable to its standard source; untraceable assertions are explicitly marked "needs official verification".
 - **Traceable to the cell**: every issue carries rule provenance; `lineage.json` exports cell-level lineage (domain / variable / subject → rule → standard source); `audit_trail.json` records ALCOA+ audit events (rationale, process version, input fingerprint).
 - **De-identified reports**: reports keep only USUBJID pseudonyms by default; direct identifiers never enter reports.
-- **Mandatory outbound gate (permanent Tier-B ruling)**: the Tier-B red line is never relaxed; the skill package is never published and is delivered only through the workbench UI; every outbound request carrying uploaded documents must be masked first and is blocked fail-closed when the term list is not ready; error envelopes never echo data.
+- **Mandatory outbound gate (permanent Tier-B data red line)**: the Tier-B data red line is never relaxed; the skill code is not publicly released by default (exceptions require author authorization) and is delivered primarily via the workbench UI / Web workbench; every outbound request carrying uploaded documents must be masked first and is blocked fail-closed when the term list is not ready; error envelopes never echo data.
 
 ## Tier-B Red Line & Mandatory Outbound Masking (permanent ruling, 2026-11-12)
 
-- **Never relaxed**: the Tier-B red line is permanent; this skill package is **never published** (no GitHub / SkillHub / ClawHub package) and is delivered solely through the workbench application UI.
+- **Red line never relaxed / not published by default**: the Tier-B data red line is permanent; the skill code is **not publicly released by default** (no GitHub / SkillHub / ClawHub package), primarily delivered via the Web workbench (no installation); exceptions require explicit author authorization (custom / on-prem / per-skill approval, §13.1.1). Publishing policy is orthogonal to the data red line — an authorized exception does not waive the mandatory masking below.
 - **Mandatory masking module**: every workbench ships with the `wb-deid-gate.js` outbound gate; all outbound requests carrying uploaded documents are masked before leaving the device, and requests are **blocked fail-closed** when the term list is not ready - plaintext never egresses.
-- **Outbound definition**: same-origin requests on local `127.0.0.1` are not outbound; cross-origin calls, Coze / private mirror endpoints and non-local same-origin `/api/*` in an online deployment are. Publishing a skill package and publishing a workbench app are different things: the former is forbidden, the latter must satisfy the gate.
+- **Outbound definition**: same-origin requests on local `127.0.0.1` are not outbound; cross-origin calls, external compute endpoints, private mirrors and non-local same-origin `/api/*` in an online deployment are. Publishing a skill package and publishing a workbench app are different things: the former is forbidden, the latter must satisfy the gate.
 - **Config & verification**: the workbench declares its compliance profile (Tier B, masking gate required, package publishing forbidden); static checks plus three end-to-end browser paths guard it. Implementation references stay in the skill's own documents.
 
 ## Workbench & Cross-Skill Coordination (synced 2026-11-12)
@@ -445,13 +447,13 @@ A: No. The default engine is deterministic Python with zero third-party dependen
 
 | Usage mode | Where data goes | Notes |
 |:---|:---|:---|
-| Local full-featured edition (conversation prompts) | **Never leaves your machine** | Datasets, rules and artifacts are processed locally; zero network by default; reports de-identified by default |
-| Workbench UI (unified portal) | **Built-in engine on the workbench server** | Uploaded data is processed server-side by the skill's local engine (same-source `run_envelope` as the CLI, deterministic, zero third-party egress); all users share the daily free quota |
-| Coze private-deployment path (envelope calls, optional) | **Privately deployed Coze engine** | Only de-identified data may egress, with no opt-out; TLS + token authenticated; never shared with any third-party public cloud; error responses never echo data |
+| Installed skill (conversation prompts) | **No transfer to any uncontrollable third party** | Datasets, rules and artifacts are processed locally; reports de-identified by default |
+| Workbench UI (unified portal) | **Built-in engine on the workbench server** | Uploaded data is processed server-side by the skill's own engine (same engine as the installed skill, deterministic, no third-party egress); all users share the daily free quota |
+| Private-deployment compute path (envelope calls, optional) | **Our own server** | Only de-identified data may egress, with no opt-out; TLS + token authenticated; never shared with any third party; error responses never echo data |
 
 ---
 
-**Version**: v0.6.1 | **License**: MIT | **Authors**: medstatstar, phoe-zip
+**Version**: v0.7.0 | **License**: MIT | **Authors**: medstatstar, phoe-zip
 
 For feature requests, bug reports, or other feedback, please contact the author directly at medstatstar@gmail.com (Wintone Zhang / 张文彤).
 
@@ -462,5 +464,4 @@ For feature requests, bug reports, or other feedback, please contact the author 
 > The CT series consists of 20+ skills, organized into **two tiers — A and B** — by "whether the input contains confidential information", providing full coverage of the new-drug clinical trial lifecycle.
 >
 > - **Tier A (non-confidential input)**: the input is ordinary data and involves no confidential information. Tier A skills can run after local installation or be used via the Web interface, and all Tier A skills are published openly on GitHub.
-> - **Tier B (confidential input)**: the input contains clinical-trial data / protocols / CRFs that pharma sponsors must keep strictly confidential. Tier B skills can either be installed and processed locally (data never leaves your domain) or be used via the Web interface with no installation required (data is de-identified before upload), but Tier B skills themselves are not published openly. For custom / on-prem deployment needs, contact the author.
-
+> - **Tier B (confidential input)**: requires input of clinical-trial data / protocols / CRFs and other information that pharma sponsors must keep strictly confidential. All of these skills use a front-end + back-end service architecture and are mainly used via the Web with no installation required (data is mandatorily masked before being sent to cloud services for processing); local deployment keeps the entire workflow inside the enterprise boundary, but Tier B skills are not publicly released by default. For custom / on-prem deployment, please contact the author.

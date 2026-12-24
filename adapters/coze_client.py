@@ -5,8 +5,8 @@ coze_client.py — ct-datacheck Coze 统一后端瘦客户端（本地侧预研 
 
 定位（ct-base §20.19.5 / §20.19.6）：
   ct-datacheck 已通过 coze 后端合并判定五原则（第一梯队），归属
-  **Python 数据管道族**（宿主端点 ct-sdtm.coze.site/run，与 sdtm / adam
-  同一信封族，以 `skill` 字段路由）。服务端 `handler.py` `_SKILLS` 登记 +
+  **Python 数据管道族**（与 ct-sdtm / ct-adam 同一信封族，以 `skill` 字段
+  路由）。服务端入口与引擎属部署目录，
   `src/datacheck_engine.py`（引擎函数化分层入口 = 本技能
   `scripts/dc_engine_api.py` 的 vendored 副本）属 coze 部署目录，
   由用户人工部署——**本文件只做本地客户端，不触碰服务端**。
@@ -65,6 +65,7 @@ ACTIONS = (
     'structure_check',      # 域级结构自检（domain_checks；与引擎同源）
     'list_rules',           # 规则清单
     'ruleset_digest',       # 规则集摘要
+    'dataset_preview',      # 核对视图（二进制 .xpt/.sas7bdat 内存直读；§21）
 )
 
 _MOCK_ENV = 'CTDC_COZE_MOCK'
@@ -79,7 +80,7 @@ DATA_BOUNDARY_NOTE = (
     'B 档（输入涉密）：受试者级保密数据默认本地处理；云端计算仅限已脱敏/'
     '合成数据的显式 opt-in，本地引擎为默认参考形态')
 
-_FAMILY_ENDPOINT_DOC = 'https://ct-sdtm.coze.site/run'  # 家族宿主端点（完整 URL 含 /run）
+_FAMILY_ENDPOINT_DOC = os.environ.get('CTDC_COZE_ENDPOINT', '')  # 家族宿主端点由部署方经环境变量配置
 
 # ---------------------------------------------------------------------------
 # 横切内核委托配置（算法见 coze_kernel，技能差异外置于此）

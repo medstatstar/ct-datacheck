@@ -75,24 +75,156 @@ _SAFE_TOKEN_RE = re.compile(r'^[A-Za-z0-9_\-]+$')
 _SAFE_PATH_RE = re.compile(r'^[A-Za-z0-9_.\- /\\:一-鿿]+$')
 
 
-def find_rscript():
-    """Locate the Rscript executable (env override, PATH lookup, then known paths)."""
-    env_path = os.environ.get("RSCRIPT_PATH")
-    if env_path and os.path.isfile(env_path):
-        return env_path
-    from shutil import which
-    path = which("Rscript")
-    if path:
-        return path
-    defaults = [
-        r"C:\Tools\R-4.5.1\bin\x64\Rscript.exe",
-        r"C:\Program Files\R\R-4.5.1\bin\x64\Rscript.exe",
+# ── R 版本探测与用户裁决（2026-12-14，NL→R 决策 P0）──────────────────────
+# 用户裁定：不做多版本兼容、不自动取最新。0 个给下载地址；1 个直接用；
+# ≥2 个列出版本+路径交用户裁决，确认后固化到用户级配置（不进技能包，
+# 否则 publish_inject 同步 24 叶子会冲掉）。RSCRIPT_PATH 升格为必填裁决项。
+_R_VERSION_RE = re.compile(r"R[-_](\d+\.\d+(?:\.\d+)?)", re.I)
+_CRAN_LATEST_URL = "https://cran.r-project.org/"
+
+
+def _user_rscript_config_path():
+    """用户级主版本固化配置路径（跨技能共享，绝不随技能包分发）。"""
+    return os.path.join(os.path.expanduser("~"), ".workbuddy", "ct-runtime", "rscript.json")
+
+
+def _candidate_rscript_paths():
+    """版本无关枚举所有候选 Rscript 路径（只发现，不校验、不裁决）。"""
+    from glob import glob
+    patterns = [
+        r"C:\Tools\R-*\bin\x64\Rscript.exe",
+        r"C:\Tools\R-*\bin\Rscript.exe",
+        r"C:\Program Files\R\R-*\bin\x64\Rscript.exe",
+        r"C:\Program Files\R\R-*\bin\Rscript.exe",
         "/usr/local/bin/Rscript",
         "/usr/bin/Rscript",
+        "/opt/R/*/bin/Rscript",
+        "/Library/Frameworks/R.framework/*/Resources/bin/Rscript",
     ]
-    for d in defaults:
-        if os.path.isfile(d):
-            return d
+    found = []
+    for pattern in patterns:
+        for match in glob(pattern):
+            if match not in found:
+                found.append(match)
+    return found
+
+
+def _extract_r_version(path):
+    """从路径中的 R-X.Y.Z 片段提取版本号；取不到返回 'unknown'。"""
+    m = _R_VERSION_RE.search(path.replace("\\", "/"))
+    return m.group(1) if m else "unknown"
+
+
+def _load_preferred_rscript():
+    """读取用户级固化主版本；路径无效/文件损坏返回 None（fail-closed）。"""
+    cfg = _user_rscript_config_path()
+    if not os.path.isfile(cfg):
+        return None
+    try:
+        import json
+        with open(cfg, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        path = data.get("rscript_path") or data.get("path")
+        if path and is_valid_rscript(path):
+            return path
+    except (OSError, ValueError, TypeError):
+        pass
+    return None
+
+
+def set_preferred_rscript(path):
+    """用户裁决后固化唯一核心主版本（写用户级配置，不写技能包）。
+
+    Returns True on success; False if path is not a valid Rscript.
+    """
+    if not is_valid_rscript(path):
+        return False
+    cfg = _user_rscript_config_path()
+    os.makedirs(os.path.dirname(cfg), exist_ok=True)
+    import json
+    with open(cfg, "w", encoding="utf-8") as fh:
+        json.dump(
+            {"rscript_path": os.path.abspath(path), "version": _extract_r_version(path)},
+            fh, ensure_ascii=False, indent=2,
+        )
+    return True
+
+
+def probe_rscript():
+    """结构化探测，返回 (status, chosen_path, candidates)。
+
+    status ∈ {'ok', 'none', 'ambiguous'}:
+      ok        — 单一候选，或已由 RSCRIPT_PATH / 用户级配置裁决
+      none      — 未检测到任何 R（调用方应 fail-closed）
+      ambiguous — ≥2 个候选且无裁决（调用方必须交用户选择）
+    """
+    env_path = os.environ.get("RSCRIPT_PATH")
+    if env_path and is_valid_rscript(env_path):
+        return ("ok", env_path, [])
+    preferred = _load_preferred_rscript()
+    if preferred:
+        return ("ok", preferred, [])
+    from shutil import which
+    path_candidates = []
+    on_path = which("Rscript")
+    if on_path:
+        path_candidates.append(on_path)
+    path_candidates.extend(_candidate_rscript_paths())
+
+    # 按版本聚合：同一版本只保留一个代表路径（优先 bin\x64），
+    # 避免把 x64 / 非 x64 双路径误报成「多版本」。
+    by_version = {}
+    for path in path_candidates:
+        if not is_valid_rscript(path):
+            continue
+        version = _extract_r_version(path)
+        preferred = bool(re.search(r"[\\/]bin[\\/]x64[\\/]", path.replace("\\", "/")))
+        current = by_version.get(version)
+        if current is None or (preferred and not current[1]):
+            by_version[version] = (path, preferred)
+    # 版本号降序排列，展示稳定（仅用于展示，不自动选取）
+    candidates = [entry[0] for _, entry in sorted(
+        by_version.items(), key=lambda kv: kv[0], reverse=True
+    )]
+    if not candidates:
+        return ("none", None, [])
+    if len(candidates) == 1:
+        return ("ok", candidates[0], candidates)
+    return ("ambiguous", None, candidates)
+
+
+def current_r_version():
+    """返回当前主版本字符串（探测不到返回 None）；供 U9 预览展示。"""
+    status, path, _ = probe_rscript()
+    return _extract_r_version(path) if status == "ok" and path else None
+
+
+def find_rscript():
+    """Locate the single Rscript executable; fail-closed on ambiguity.
+
+    保持既有返回接口（str path 或 None），run_r() 调用方无需改动。
+    多版本时打印候选与裁决指引到 stderr 并返回 None —— 绝不自动选取。
+    """
+    status, path, candidates = probe_rscript()
+    if status == "ok":
+        return path
+    if status == "none":
+        sys.stderr.write(
+            "[R 环境] 未检测到 R。建议安装最新版：%s\n"
+            "安装后如需指定主版本，可设置 RSCRIPT_PATH 环境变量。\n"
+            "[R env] No R detected. Install the latest: %s\n"
+            % (_CRAN_LATEST_URL, _CRAN_LATEST_URL)
+        )
+        return None
+    lines = [
+        "[R 环境] 检测到 %d 个 R 版本；按裁定不做多版本兼容，未自动选择。" % len(candidates),
+        "[R env] %d R installations detected; no automatic selection (by design)." % len(candidates),
+    ]
+    for item in candidates:
+        lines.append("  - R %s  %s" % (_extract_r_version(item), item))
+    lines.append("请指定唯一核心主版本：设置 RSCRIPT_PATH，或调用 set_preferred_rscript(path) 固化。")
+    lines.append("Please pin ONE primary version via RSCRIPT_PATH or set_preferred_rscript(path).")
+    sys.stderr.write("\n".join(lines) + "\n")
     return None
 
 

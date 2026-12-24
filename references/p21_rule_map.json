@@ -2,7 +2,7 @@
   "metadata": {
     "version": "1.0",
     "generated": "2026-10-19",
-    "source": "ct-base/references/pinnacle21_validation_rules/SDTM.json (Certara Pinnacle 21 Community 公开规则库, 2026-10-14 抓取)",
+    "source": "公开社区维护的 CDISC 校验规则快照（2026-10-14 采集）",
     "note": "DC/CORE → P21 精选语义映射；confidence=exact 语义同构 / related 相关不等同；P21 无对应规则的 DC 条目如实留空，不编造编号。"
   },
   "map": {

@@ -67,7 +67,7 @@
       "standard": "SDTM",
       "version": "3.4",
       "substandard": "GENERAL",
-      "rule": "AE.AESTDAT 必须存在且为合法 ISO 8601 日期"
+      "rule": "AE.AESTDTC 必须存在且为合法 ISO 8601 日期"
     },
     {
       "core_id": "CORE-008",
@@ -76,7 +76,7 @@
       "standard": "SDTM",
       "version": "3.4",
       "substandard": "GENERAL",
-      "rule": "AE.AEENDAT 必须晚于或等于 AE.AESTDAT"
+      "rule": "AE.AEENDTC 必须晚于或等于 AE.AESTDTC"
     },
     {
       "core_id": "CORE-009",

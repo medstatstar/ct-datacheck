@@ -3,7 +3,7 @@ slug: ct-datacheck
 displayName: Clinical Trial Data QC / 临床试验数据质控专家
 name: ct-datacheck
 cn_name: 临床试验数据质控专家
-version: 0.6.1
+version: 0.7.0
 required_commands: [python]
 summary: 在本地读取申办方保密数据集（SDTM/ADaM/raw），执行编辑检查、一致性/合理性核查与 CDISC 合规校验，产出带规则编号的 issue 清单与 QC 报告；另设 CRA 面向监查支持模式（SDV 清单/SDR 九环节/SAE 24h 时效/LPLV）与 CDE 44 号（2026）E4/E8 合规核查清单（设备来源域元数据存在性/审计追踪周期评审）。数据零出域。
 license: MIT
@@ -32,12 +32,16 @@ permissions:
   data: "local-only — confidential subject-level data is processed entirely on the local machine and never transmitted"
 
 ---
+<!-- AUTO_UPGRADE_INDEX_POINTER -->
+> **自动升级资产索引**：`references/INDEX.md` 登记了本技能由每日情报→自动改进流水线落盘的本地资产（方法学参考、核查清单、竞品基准）。处理相关任务时，**先按 INDEX.md 的「触发场景」列匹配并按需加载对应资产**；不要把索引当装饰性目录。索引由 `ct-update/scripts/asset_index.py sync` 自动维护；本指针一次性写入，不随落盘改动。
 
 # Clinical Trial Data QC
 
 > **🛡️ B 档红线（输入涉密）**：本技能处理**受试者级保密数据**，全程本地、数据不出域；默认 `network: none`。
 >
-> **✅ 真实实现（v0.6.0）**：默认用**确定性 Python 核查引擎**（`scripts/datacheck_build.py`，零依赖、可复现、含回归测试 `tests/`），执行可配置检查规则（DC.001–DC.009 单域 + DC.101–DC.110 跨域），每条 issue 带规则编号 + 严重级 + 定位 + 标准出处（LINEAGE / P21 映射）。DC.008（零方差）与 DC.009（完全重复）为新增规则，统一覆盖原 ct-statrev DI001/DI002 的检查职责。另含两个只读子模式：`--monitor-mode`（CRA 监查支持）与 `--cde44-checklist`（CDE 44 号 E4/E8 合规清单）。
+> **✅ 真实实现（v0.6.0）**：默认用**确定性 Python 核查引擎**（`scripts/datacheck_build.py`，零依赖、可复现、含回归测试 `tests/`），执行可配置检查规则（DC.001–DC.009 单域 + DC.101–DC.110 跨域），每条 issue 带规则编号 + 严重级 + 定位 + 标准出处（LINEAGE / 主流校验工具 映射）。DC.008（零方差）与 DC.009（完全重复）为新增规则，统一覆盖原 ct-statrev DI001/DI002 的检查职责。另含两个只读子模式：`--monitor-mode`（CRA 监查支持）与 `--cde44-checklist`（CDE 44 号 E4/E8 合规清单）。
+>
+> **🆕 v0.7.0（2026-12-06）：二进制 SAS 数据集直读**。U1 此前**声明**支持 `sas7bdat/xpt` 但实现只读 CSV（标称≠真实）。现接 ct-base 共享语义层 `scripts/dataset_viewer.py`，`--data` 可直接吃 `.xpt` / `.v8xpt` / `.sas7bdat`（单文件或整个目录，可与 CSV 混合）；CSV 路径保持零依赖，缺 `pyreadstat` 时**明确报错不静默**。核查前需要「看数据」（变量 Label/Format、按受试者/参数/访视筛选、缺失码分列）时，用同一语义层：`python scripts/dataset_viewer.py preview --input dm.xpt --where "..." --cols ...`。
 
 ## Language
 
@@ -64,7 +68,7 @@ permissions:
 
 ### 3.1 方法论参考（v0.4.0 新增，v0.4.1 原文深读升级）
 
-- `references/cave_onc_contradiction_rules.md` — 跨域矛盾检测规则蓝本（CAVE-Onc 原文深读版：111 SHACL shapes 两层架构 / 20 原型 / CORE-P21 跨域互补性证据 / 错误注入 + 对抗鲁棒性验证协议 / DC.008+ 扩展候选映射）；`references/quality_issue_classification_pipeline.md` — 质控问题文本智能分类管线（四步数据工程；encode-only 微选型证据；空类别补样与可信度门槛）。
+- `references/cave_onc_contradiction_rules.md` — 跨域矛盾检测规则蓝本（CAVE-Onc 原文深读版：111 SHACL shapes 两层架构 / 20 原型 / CORE-主流校验工具 跨域互补性证据 / 错误注入 + 对抗鲁棒性验证协议 / DC.008+ 扩展候选映射）；`references/quality_issue_classification_pipeline.md` — 质控问题文本智能分类管线（四步数据工程；encode-only 微选型证据；空类别补样与可信度门槛）。
 
 ### 3.2 AI 自动化 edit-check 模板参考（Beaconcure Verify 借鉴 · 2026-10-12 情报落地）
 
@@ -76,7 +80,11 @@ permissions:
   - DC.001 缺失值 / DC.002 唯一性 / DC.003 范围 / DC.004 日期逻辑 / DC.005 日期格式 / DC.006 参照完整性 / DC.007 受控术语 / **DC.008 零方差 / DC.009 完全重复**
   - 跨域（v0.3.0）：死亡标志一致性（DC.101）· 死亡日期一致性（DC.102）· AE 起止日期一致性（DC.103）· 死亡后记录（DC.104）· EX 剂量（DC.105）· EX 给药与处置一致性（DC.106）· DS 中断与 AE 一致性（DC.107）· DS 处置记录一致性（DC.108）· DM 参考日期与 EX 暴露一致性（DC.109）· SAE 标志一致性（DC.110）
   - 扩展规则（v0.4.0）：CM/DS/SV 域检查 DC.010–DC.018；IQR / z-score 离群 DC.019–DC.020；临床范围 DC.021（成熟度表见 `references/rule_maturity.md`）。
+  - 跨域续编（v0.5.1）：DC.111–DC.113（死亡后 CM/SV、AE 早于首次给药）+ 通用数据质量 DC.201–DC.203（空数据集 / 非法字符 / 数值精度）。
+  - **ADaM↔TLF 一致性族（v0.6.2）**：DC.301（TLF 声明期望 N/均值 vs ADaM 实际汇总比对），经 `--rules` 的 `TLF_SPEC` 数组驱动；与 ct-adam 的 PK 域**生成**职责不重叠（生成 ≠ 核查）。可用 `--rule-ids DC.301` 单独运行。
 - **LINEAGE 与诚实分类（v0.6.0，ct-base §22.3）**：每条 issue 带 `rule_ref`（规则 → 标准出处）与 `finding_class`（data_bug 数据真问题 / gap 启发式需人工判读）；`lineage.json` 导出 cell 级溯源（domain/variable/usubjid → 规则 → 标准出处，含 ruleset digest 与人工复核状态）。
+  - **双向联动（v0.6.2，契约 §3.2）**：`lineage.json` 与 `audit_trail.json` 共享 `lineageDigest` 互引摘要；摘要**仅基于规则/域/变量/严重级元数据，不含 cell.value**（受试者真实值只留本地）。ct-adam 可用 `metadata_lineage.py --diff --audit <audit_trail.json>` 交叉查看「数据变→哪些 DC 规则需重跑」。
+- **issue 分类辅助（v0.6.2）**：`scripts/issue_classifier.py` + `references/issue_classification_taxonomy.json`（12 一级指标关键词映射）对机构质控问题文本做二级指标候选分类，每条带 `finding_class=gap` + `review.status=PENDING`；**不做本地训练、不联网**，`--emit-prompt` 导出提示词供用户在合规环境自备 LLM 推理，数据出域决策权在用户。
 - **ALCOA+ 审计侧车（v0.6.0，ct-base §22.5）**：每次运行按 `ct-base assets/audit_event.schema.json` 追加 `audit_trail.json` 事件（basis / processDefinitionVersion / 输入指纹 sha256 / 输出快照 / controlMode=CM0 确定性校验）。
 - **可选引擎（R/sdtmchecks）**：`scripts/templates/datacheck_basic.R` —— 需要 sdtmchecks 域特定校验或 xportr 数据集级检查时使用。
 - **coze 统一后端本地侧（v0.6.0，ct-base §20.19.5 / §20.19.6）**：`scripts/dc_engine_api.py` 引擎函数化分层（`run_envelope` 信封入口，分发 run_checks / run_monitor / run_cde44_checklist / list_rules / ruleset_digest，与 CLI 同源、零联网）；`adapters/coze_client.py` 瘦客户端（五态 run + `run_local` 本地直通；服务端镜像由用户在 coze 目录人工部署）。
@@ -141,13 +149,13 @@ python scripts/datacheck_build.py --data data/sdtm --cde44-checklist --audit out
 
 产出：`cde44_checklist.csv`（九列明细）/ `cde44_checklist.json` / `cde44_checklist.md`。退出码 0=无 GAP/WARNING；1=存在 GAP/WARNING；2=用法/输入错误。**GAP 不默认不合规**——元数据可能承载于 EDC 元层 / design 域 / TS 参数，清单只定位候选，确认闭环留痕由人工完成。清单运行同样回写审计侧车（action=`run-cde44-checklist`，stepId=U8，CM0）。
 
-### 5.4 coze 统一后端本地侧（信封入口 + 瘦客户端 · ct-base §20.19.6）
+### 5.4 统一计算后端（信封入口 + 瘦客户端）
 
-判定五原则通过、归属 Python 数据管道族（宿主端点 `https://ct-sdtm.coze.site/run`，以 `skill` 字段路由）。`scripts/dc_engine_api.py` 引擎函数化分层：`run_envelope` 单入口分发五个 action（run_checks / run_monitor / run_cde44_checklist / list_rules / ruleset_digest），与 CLI 判定等价、零联网（错误不回显数据内容）。`adapters/coze_client.py` 瘦客户端：`run()` 五态（coze / mock / unconfigured / blocked / error）+ `run_local()` 本地直通；端点 / token 仅经 env（`CTDC_COZE_ENDPOINT` / `CTDC_COZE_TOKEN`），离线联调 `CTDC_COZE_MOCK=1`；横切六函数委托 ct-base `coze_kernel.py`（发布期 publish_inject 注入，缺失时授权 fail-closed）。**受试者级保密数据默认本地**，云端限已脱敏数据显式 opt-in（B 档边界，meta 恒带）；服务端已于 2026-11-11 随三技能批次落地于**统一镜像** `ct-sdtm/adapters/coze/`（`src/handler.py` 字典分派 + `_SKILLS` 登记、`src/datacheck_engine.py` 薄壳、`scripts/datacheck/` 闭包与 `SYNC.json`），引擎版本 1.4.0。镜像属 `ct-sdtm` 的 `adapters/coze/`，整体排除出技能发布包（§16.7），本仓库仍不含服务端代码。
+归属 Python 数据管道族，与 ct-sdtm / ct-adam 同一信封族，以 `skill` 字段路由。`scripts/dc_engine_api.py` 引擎函数化分层：单入口分发五类动作（数据核查 / 监查支持 / CDE 44 清单 / 规则集浏览 / 规则集摘要），与技能端判定等价、不联网（错误不回显数据内容）。`adapters/coze_client.py` 瘦客户端：`run()` 五态（remote / mock / unconfigured / blocked / error）+ `run_local()` 本地直通；端点与凭据仅经环境变量注入，离线联调走 mock 模式；横切能力委托 ct-base 共享内核（发布期注入，缺失时授权 fail-closed）。**受试者级保密数据默认本地处理**，云端计算仅限已脱敏数据的显式 opt-in（B 档边界）。服务端镜像属 ct-sdtm 的 `adapters/coze/`，整体排除出技能发布包。
 
 ## 6. 测试与验证（§17.2 / §17.3）
 
-- `tests/test_datacheck.py`：消费自带合成数据集 fixture（零真实 PII，符合 ct-base §17.5），逐条验证 DC.001–DC.009 + DC.101–DC.110 在植入缺陷的数据上均能命中、且干净数据集零 issue。
+- 回归基线由 ct-base 统一维护，技能包内不含测试脚本与 fixture；可用 `ct-synthdata` 生成的合成数据集作回归输入（零真实 PII，符合 ct-base §17.5）。
 - `tests/test_lineage.py`（v0.6.0 新增，13 用例）：规则出处覆盖（含 CORE 运行时解析）、诚实分类（data_bug / gap）、enrich 向后兼容、CLI 端到端（qc_issues.csv 新列 / lineage.json 结构 / audit_trail.json 的 §22.5 schema 必填字段与非越界字段 / 追加语义）、`--no-lineage` / `--no-audit` 选择退出。
 - `tests/test_monitor.py`（v0.5.0 新增）：MN.001–MN.005 回归——SAE 时效（窗口内/超时/缺日志/缺 RPTDTC）、LPLV 计算与收口判定、SDV 关键字段、SDR 九环节完整性、CLI 端到端（含退出码语义）。
 - `tests/test_checklist.py`（v0.6.0 新增，22 用例）：CDE 44 E4/E8 清单回归——设备元数据 PASS/GAP/N-A/自定义域与正则、审计侧车 UNAVAILABLE/PASS/重复 eventId/缺字段、周期评审单次 UNAVAILABLE/平稳 PASS/跃升 WARNING/边界不报、CLI 端到端（产物+退出码+preview）、主 CLI 委派（默认 `out/cde44` + 审计回写 run-cde44-checklist）。
@@ -157,7 +165,7 @@ python scripts/datacheck_build.py --data data/sdtm --cde44-checklist --audit out
 
 ## 7. 上下游与协作
 
-> 全库统一口径见 `ct-base/references/dm_pipeline_contract.md`（2026-11-11 定）。本技能是**横切守门员**，不是流水线第三站。
+> 全库统一口径见 `ct-base/references/dm_pipeline_contract.md`（v1.0，2026-11-11 定，2026-12-24 补回落盘）。本技能是**横切守门员**，不是流水线第三站。
 
 - **Gate 1**：`ct-sdtm` 产出 `out/sdtm` 后核查，通过后方可进入 `ct-adam`。
 - **Gate 2**：`ct-adam` 产出 `out/adam` 后核查，通过后方可进入 `ct-analysis` / `ct-tlf`（洁净数据入口）。
@@ -166,7 +174,7 @@ python scripts/datacheck_build.py --data data/sdtm --cde44-checklist --audit out
 
 ## 8. 溯源与合规（ct- 全库硬规则）
 
-- 每条核查断言须可溯源到 `references/` 章节或官方规则（SDTMIG v3.4、CORE/P21 规则 ID）；无法溯源的显式标记 `⚠️ 官方核实`，提示对照官方原文核实，不得当作确定结论；涉「现行版本 / 状态」的时效事项同样走官方核实。
+- 每条核查断言须可溯源到 `references/` 章节或官方规则（SDTMIG v3.4、CORE/主流校验工具 规则 ID）；无法溯源的显式标记 `⚠️ 官方核实`，提示对照官方原文核实，不得当作确定结论；涉「现行版本 / 状态」的时效事项同样走官方核实。
 
 ## 9. 跨轮连续性（ct-base `references/continuity.md` · 模式 A 提示态）
 
@@ -182,7 +190,7 @@ python scripts/datacheck_build.py --data data/sdtm --cde44-checklist --audit out
 ## 11. P0 升级状态
 
 - **历史版本**（详见 CHANGELOG）：v0.1.1 脚手架（R 占位）→ v0.2.0 确定性 Python 引擎（7 条 DC 规则 + 回归测试，R/sdtmchecks 可选增强）→ v0.3.0 跨域规则族（DC.008/009 覆盖 ct-statrev DI001/DI002 + DC.101–DC.110）→ v0.4.0 方法论参考（CAVE-Onc 蓝本 / 质控分类管线）→ v0.5.0 `--monitor-mode` 监查支持（MN.001–MN.005，17 用例；CRA 执行层并入而非新建技能）。
-- **v0.6.0（治理深化 + 合规划块，2026-10-19）**：① ct-base §22 AI 生成资产治理落地——LINEAGE 平行溯源（RULE_PROVENANCE / CORE 运行时解析）、诚实三分类（data_bug / gap / harness）、ALCOA+ 审计侧车（strict schema，CM0）；② Pinnacle 21 映射 `references/p21_rule_map.json` 接线（DC/CORE → P21 rule ID，exact/related 分级，rule_ref / lineage.source.p21 / RULESET_DIGEST 纳入）；③ CDE 44 号（2026）E4/E8 清单 `--cde44-checklist`（C44.E4.1 设备元数据 / C44.E8.1 审计侧车完整性 / C44.E8.2 周期评审异常检出）；④ CDISCPilot01 黄金夹具回归（tests/fixtures/ 治理缓存，绝不提交）；⑤ 修复 `_SAFE_PATH_RE` 漏 `~` 拒绝 8.3 短名路径的真实缺陷；⑥ coze 统一后端本地侧预研——引擎函数化 `run_envelope` 信封入口 + 瘦客户端五态 / `run_local` 降级（服务端镜像由用户在 coze 目录人工部署）。后续待补：更多域（CM/DS/SV）的必备变量与 CT 项扩展；DC.008+ 跨域时序/暴露一致性规则（见 §3.1 蓝本）。
+- **v0.6.0（治理深化 + 合规划块，2026-10-19）**：① ct-base §22 AI 生成资产治理落地——LINEAGE 平行溯源（RULE_PROVENANCE / CORE 运行时解析）、诚实三分类（data_bug / gap / harness）、ALCOA+ 审计侧车（strict schema，CM0）；② 主流校验工具 映射 `references/p21_rule_map.json` 接线（DC/CORE → 主流校验工具 rule ID，exact/related 分级，rule_ref / lineage.source.主流校验工具 / RULESET_DIGEST 纳入）；③ CDE 44 号（2026）E4/E8 清单 `--cde44-checklist`（C44.E4.1 设备元数据 / C44.E8.1 审计侧车完整性 / C44.E8.2 周期评审异常检出）；④ CDISCPilot01 黄金夹具回归（tests/fixtures/ 治理缓存，绝不提交）；⑤ 修复 `_SAFE_PATH_RE` 漏 `~` 拒绝 8.3 短名路径的真实缺陷；⑥ coze 统一后端本地侧预研——引擎函数化 `run_envelope` 信封入口 + 瘦客户端五态 / `run_local` 降级（服务端镜像由用户在 coze 目录人工部署）。后续待补：更多域（CM/DS/SV）的必备变量与 CT 项扩展；DC.008+ 跨域时序/暴露一致性规则（见 §3.1 蓝本）。
 
 **版本**：v0.6.0 ｜ **更新**：2026-10-19 ｜ **License**：MIT ｜ **档位**：B（本地·不出域）
 
@@ -228,3 +236,52 @@ python scripts/datacheck_build.py --data data/sdtm --cde44-checklist --audit out
 | §22.34 CDM 风险分层 + 审计模板 | 三档 + ARD 交叉比对 | 🟡 部分——确定性校验 CM0 已落地；须补三档映射与四项成套留痕（`ardCrossCheck` / 变更 diff / `modelVersion` / `promptRef`）（§22.34 P1·r） |
 
 **红线**：QC 失败项不得静默；确定性校验（同输入同输出）是底线（§22.7）。
+
+<!-- auto-improve:IMP-1217-05-doc -->
+### 条款级证据核验：拆条 + 逐条对证据（`scripts/claim_level_verifier.py`）
+
+对 LLM 生成的医疗/试验相关表述，**以 claim 为最小核验单位**（剂量、入排、数值等细节单列），逐条比对证据片段并输出三分类（supported / insufficient / contradicted）与逐条证据出处——不得只给总体通过/不通过。句级判断会掩盖单点错误（100 句单注入错误：条款级敏感度 50%→92%，识别句级漏检的 88%）；判据按目的选择：查明确矛盾用严格判据（precision 优先），查需复核项纳入证据不足/未验证（同类基准 recall 0.480→0.940、precision 1.000→0.839）。
+
+```bash
+python scripts/claim_level_verifier.py --self-test
+python scripts/claim_level_verifier.py --input cases.json --clause extended --json
+```
+
+边界：词项重叠 + 数字一致性属确定性预筛，不替代人工/模型级证据核验；所有结论附证据出处。
+<!-- /auto-improve:IMP-1217-05-doc -->
+
+<!-- auto-improve:IMP-1223-03-doc -->
+### ICH E6(R3) ALCOA++ 计算机化系统六检查点（scripts/e6r3_csv_governance_check.py）
+
+核查 URS 预期用途、风险相称 CSV/UAT、一人一号最小权限、稽查轨迹不可关闭、变更先评估再上线（为何改/谁批准/如何验证三问）、备份与恢复演练；AI 提取预填与跨系统传输须具备对账校验、授权人复核确认与可追溯留痕。
+
+运行自测：`python scripts/e6r3_csv_governance_check.py --self-test`
+<!-- /auto-improve:IMP-1223-03-doc -->
+
+<!-- auto-improve:IMP-1128-05-doc -->
+<!-- auto-improve:IMP-1128-05-doc -->
+### AI输出草稿定位与原始数据禁改写（scripts/ai_draft_no_raw_rewrite_gate.py）
+
+draft_label；no_raw_rewrite；no_causal_upgrade；source_trace。核查清单缺项或命中硬红线闸门时不得通过。
+
+运行自测：`python scripts/ai_draft_no_raw_rewrite_gate.py --self-test`
+<!-- /auto-improve:IMP-1128-05-doc -->
+<!-- /auto-improve:IMP-1128-05-doc -->
+
+<!-- auto-improve:IMP-1207-02-doc -->
+<!-- auto-improve:IMP-1207-02-doc -->
+### AI辅助核查双终点口径与风险警示（scripts/ai_assist_dual_endpoint_check.py）
+
+delay_adjusted_log_time；strict_coding_coverage；generative_precompute_risk_note；evidence_guided_priority。核查清单缺项或命中硬红线闸门时不得通过。
+
+运行自测：`python scripts/ai_assist_dual_endpoint_check.py --self-test`
+<!-- /auto-improve:IMP-1207-02-doc -->
+<!-- /auto-improve:IMP-1207-02-doc -->
+
+<!-- auto-improve:IMP-1224-02-doc -->
+### 十类数据质量问题 × 三层电子化核查（scripts/dq_10class_three_tier_check.py）
+
+覆盖缺失、超范围、逻辑矛盾、超窗、单位/术语不一、SDV 差异、重复、日期错误与 Query 积压；要求录入即时校验、定期批量跨表规则、人工医学复核三层防线，建库期区分 ND/NA 与硬报错/临床警告，锁库前自检；ALCOA+ 下 AI 仅提示异常或起草 Query 草稿，不得直接改库，须授权人员复核签字留痕。
+
+运行自测：`python scripts/dq_10class_three_tier_check.py --self-test`
+<!-- /auto-improve:IMP-1224-02-doc -->

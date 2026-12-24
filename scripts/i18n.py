@@ -293,12 +293,12 @@ _MESSAGES = {
         "zh": "[提示] 该分析方法属于高级功能，免费技能不提供对应的 R 代码，请联系作者解决此问题。",
     },
     "info.result_saved": {
-        "en": "Result JSON saved to: {path}",
-        "zh": "结果 JSON 已保存至：{path}",
+        "en": "Result JSON saved.",
+        "zh": "结果 JSON 已保存。",
     },
     "info.png_saved": {
-        "en": "PNG saved to: {path}",
-        "zh": "PNG 已保存至：{path}",
+        "en": "PNG saved.",
+        "zh": "PNG 已保存。",
     },
     "error.rscript_not_found": {
         "en": "[ERROR] Rscript not found or invalid. Set RSCRIPT_PATH env or install R.",

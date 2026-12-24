@@ -38,6 +38,7 @@ if _HERE not in sys.path:
 from datacheck_build import (  # noqa: E402
     SKILL_VERSION, RULES, RULE_SETS, RULESET_DIGEST, run_checks, load_cfg,
 )
+import datacheck_build  # noqa: E402 —— 文件名推域（_binary_rows_from_payload）
 
 #: 云端 action 枚举（契约 manifest.json 的输入 schema 随服务端部署生成）
 ACTIONS = (
@@ -47,7 +48,19 @@ ACTIONS = (
     'structure_check',     # 域级结构自检（domain_checks 八大检查面）
     'list_rules',          # 规则清单（编号/说明/严重级/分组）
     'ruleset_digest',      # 规则集摘要（确定性 digest）
+    'dataset_preview',     # 核对视图（二进制 .xpt/.sas7bdat 内存直读；§21 dataset_viewer）
 )
+
+#: 二进制 SAS 数据集扩展名（与 datacheck_build._BINARY_EXT 同口径）
+_BINARY_EXT = ('.xpt', '.v8xpt', '.sas7bdat')
+
+
+class DatasetLoadError(ValueError):
+    """数据集加载失败（缺共享件 / 缺 pyreadstat / 解码失败）。
+
+    继承 ValueError：属**入参/环境契约错误**，run_envelope 如实回传文案；
+    与「引擎内部异常」区分开——后者收敛成「引擎内部错误」不泄漏堆栈。
+    """
 
 
 def _err(action, message):
@@ -55,11 +68,96 @@ def _err(action, message):
             'error': message}
 
 
+def _import_dataset_viewer():
+    """临时把本引擎 scripts/ 挂入 sys.path 加载共享件 dataset_viewer，用后恢复。
+
+    背景：V2 后端 native_engines 加载本模块后会恢复 sys.path，函数内直接
+    import dataset_viewer 会 ImportError（ct-base §21 外部端契约）。
+    """
+    added = _HERE not in sys.path
+    if added:
+        sys.path.insert(0, _HERE)
+    try:
+        import dataset_viewer as dv
+    finally:
+        if added:
+            try:
+                sys.path.remove(_HERE)
+            except ValueError:
+                pass
+    return dv
+
+
+def _binary_rows_from_payload(params):
+    """params['files']=[{name,b64}] → {DOM: [行对象]}（外部端/Web 二进制通道）。
+
+    与 CSV 通道同构返回值，供 run_checks / structure_check 直接消费。
+    缺共享件 dataset_viewer 或 pyreadstat 时 fail-closed 抛 RuntimeError（不静默降级）。
+    """
+    import base64 as _b64
+
+    files = params.get('files')
+    if not isinstance(files, list) or not files:
+        raise ValueError("缺少 files（需 [{name, b64}]，.xpt/.v8xpt/.sas7bdat）")
+    try:
+        dv = _import_dataset_viewer()
+    except ImportError:
+        raise DatasetLoadError(
+            "二进制数据集读取需要 ct-base 共享件 dataset_viewer.py"
+            "（应随发布注入本目录）；缺失请检查技能包完整性。")
+    out = {}
+    for item in files:
+        if not isinstance(item, dict):
+            continue
+        name = os.path.basename(str(item.get('name') or ''))
+        ext = os.path.splitext(name)[1].lower()
+        if ext not in _BINARY_EXT:
+            raise ValueError("不支持的文件类型：%s（仅 %s）"
+                             % (name or '(空)', '/'.join(_BINARY_EXT)))
+        b64 = str(item.get('b64') or '')
+        if not b64:
+            raise ValueError("数据集 %s 缺少 b64 载荷" % name)
+        try:
+            raw = _b64.b64decode(dv._strip_b64_prefix(b64))
+        except Exception as exc:  # noqa: BLE001
+            raise ValueError("数据集 %s base64 解码失败：%s" % (name, type(exc).__name__))
+        if not raw:
+            raise ValueError("数据集 %s 为空" % name)
+        df, _cols, _meta = dv.preview_records(raw, name)
+        dom = datacheck_build._infer_domain_from_filename(name)
+        rows = []
+        for rec in df.to_dict(orient='records'):
+            clean = {}
+            for k, v in rec.items():
+                if v is None or (isinstance(v, float) and v != v):
+                    clean[k] = None
+                else:
+                    clean[k] = v
+            rows.append(clean)
+        if dom in out:
+            raise ValueError("域 %s 重复定义（%s 覆盖前者）" % (dom, name))
+        out[dom] = rows
+    if not out:
+        raise ValueError("没有可解析的二进制数据集")
+    return out
+
+
+def _resolve_datasets(params):
+    """入参契约完整性优先（§6.2.1 第 8 条）：files（二进制）> datasets（行对象）> csv（文本）。
+
+    三者互斥且按优先级取一；给了 files 就必须走二进制通道，不再回落本地/CSV 分支。
+    """
+    if params.get('files'):
+        return _binary_rows_from_payload(params), None
+    return _norm_datasets(params)
+
+
 def _norm_datasets(params):
     """params['datasets'] → {DOM: [row, ...]}；域名统一大写、行统一为 dict。"""
     raw = params.get('datasets')
     if not isinstance(raw, dict) or not raw:
-        return None, 'params.datasets 缺失或为空（需 {DOM: [行对象, ...]}）'
+        return None, ('params.datasets 缺失或为空（需 {DOM: [行对象, ...]}；'
+                      '二进制 .xpt/.sas7bdat 请用 params.files=[{name,b64}]）')
     out = {}
     for dom, rows in raw.items():
         if not isinstance(rows, list):
@@ -77,7 +175,7 @@ def action_run_checks(params):
     规则文本关键词做执行家族预判，未命中家族的规则如实登记为 advisory
     （不执行、不静默丢弃），符合 ct-base §17 反奘栏。
     """
-    datasets, err = _norm_datasets(params)
+    datasets, err = _resolve_datasets(params)
     if err:
         return _err('run_checks', err)
     cfg = params.get('cfg') or {}
@@ -114,7 +212,7 @@ def action_run_checks(params):
             return _err('run_checks', '自定义规则未通过 schema 校验：%s'
                         % '; '.join(errors[:8]))
         _FAMILIES = (('structure', 'DOMAIN'), ('uniqueness', 'USUBJID'),
-                     ('consistency', 'BRTHDTC'), ('cross_variable', 'AEENDAT'))
+                     ('consistency', 'BRTHDTC'), ('cross_variable', 'AEENDTC'))
         accepted, advisory = [], []
         for r in custom_rules:
             if not isinstance(r, dict):
@@ -167,7 +265,7 @@ def action_structure_check(params):
     domain_checks 的 {DOM: {header, rows}}：表头取各域行键的首次出现顺序。
     vars_map/codelists 未提供时退回内置最小字典并在 skipped 中如实说明。
     """
-    datasets, err = _norm_datasets(params)
+    datasets, err = _resolve_datasets(params)
     if err:
         return _err('structure_check', err)
     try:
@@ -205,7 +303,7 @@ def action_structure_check(params):
 
 def action_run_monitor(params):
     """监查支持：等价 monitor_build.run_monitor（只读数据集）。"""
-    datasets, err = _norm_datasets(params)
+    datasets, err = _resolve_datasets(params)
     if err:
         return _err('run_monitor', err)
     sae_log = params.get('sae_log')
@@ -228,7 +326,7 @@ def action_run_monitor(params):
 
 def action_run_cde44_checklist(params):
     """CDE 44 号 E4/E8 清单：等价 checklist_build.run_checklist。"""
-    datasets, err = _norm_datasets(params)
+    datasets, err = _resolve_datasets(params)
     if err:
         return _err('run_cde44_checklist', err)
     audit_events = params.get('audit_events')
@@ -280,6 +378,61 @@ def action_ruleset_digest(params):
             'ruleset_digest': RULESET_DIGEST}
 
 
+def action_dataset_preview(params):
+    """核对视图（§21 dataset_viewer 六条语义纪律）：二进制 .xpt/.sas7bdat 内存直读。
+
+    入参：files=[{name, b64}|{name, csv}]；可选 where / cols / limit / raw_values / encoding。
+    出参：dataset_payload 同构 {meta, columns, rows, missing_counts[, raw_rows]}，
+    额外附 datasets={DOM:[行]} 供前端「拿去核查」直接复用。
+    """
+    files = params.get('files')
+    if not isinstance(files, list) or not files:
+        return _err('dataset_preview',
+                    '缺少 files（需 [{name, b64}|{name, csv}]）')
+    try:
+        dv = _import_dataset_viewer()
+    except ImportError:
+        return _err('dataset_preview',
+                    '核对视图需要 ct-base 共享件 dataset_viewer.py（技能包不完整）')
+    payloads = []
+    for item in files:
+        if not isinstance(item, dict):
+            continue
+        name = os.path.basename(str(item.get('name') or ''))
+        b64 = str(item.get('b64') or '')
+        csv_text = item.get('csv')
+        if not b64 and csv_text is None:
+            return _err('dataset_preview', '数据集 %s 缺少 b64 或 csv 载荷' % (name or '(空)'))
+        raw_payload = b64 if b64 else str(csv_text).encode('utf-8')
+        try:
+            pl = dv.dataset_payload(
+                raw_payload, name,
+                encoding=str(params.get('encoding') or 'auto'),
+                where=params.get('where'),
+                cols=([c.strip() for c in str(params['cols']).split(',')]
+                      if params.get('cols') else None),
+                limit=int(params.get('limit') or 100),
+                raw_values=bool(params.get('raw_values')),
+                user_missing=True)
+        except ValueError as exc:
+            return _err('dataset_preview', '%s：%s' % (name or '(空)', str(exc)[:200]))
+        except Exception as exc:  # noqa: BLE001
+            return _err('dataset_preview',
+                        '%s 读取失败：%s: %s'
+                        % (name or '(空)', type(exc).__name__, str(exc)[:160]))
+        payloads.append({'name': name, 'payload': pl})
+    if not payloads:
+        return _err('dataset_preview', '没有可解析的二进制数据集')
+    return {
+        'status': 'ok', 'action': 'dataset_preview',
+        'skill_version': SKILL_VERSION,
+        'views': payloads,
+        'summary': {'n_datasets': len(payloads),
+                    'rows': sum(int(v['payload']['meta'].get('row_count') or 0)
+                                for v in payloads)},
+    }
+
+
 _DISPATCH = {
     'run_checks': action_run_checks,
     'run_monitor': action_run_monitor,
@@ -287,6 +440,7 @@ _DISPATCH = {
     'structure_check': action_structure_check,
     'list_rules': action_list_rules,
     'ruleset_digest': action_ruleset_digest,
+    'dataset_preview': action_dataset_preview,
 }
 
 
@@ -301,8 +455,13 @@ def run_envelope(envelope):
     params = envelope.get('params') or {}
     if not isinstance(params, dict):
         return _err(action, 'params 应为对象')
+    # ValueError（含 DatasetLoadError）是**入参/环境契约错误**（缺 files / 扩展名不支持 /
+    # WHERE fail-closed / 缺共享件），必须如实回传文案；只有非预期异常才收敛成
+    # 「引擎内部错误」避免泄漏堆栈。
     try:
         return _DISPATCH[action](params)
+    except ValueError as e:
+        return _err(action, str(e)[:300])
     except Exception as e:  # 服务端不许把堆栈抛给前端；错误文案不回显数据内容
         return _err(action, '引擎内部错误：%s: %s' % (type(e).__name__, str(e)[:200]))
 

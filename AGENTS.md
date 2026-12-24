@@ -1,4 +1,4 @@
-# AGENTS.md — ct-datacheck v0.6.1（B 档 · 本地 · 不出域）
+# AGENTS.md — ct-datacheck v0.7.0（B 档 · 本地 · 不出域）
 
 > 本技能为 **B 档涉密技能**（输入含受试者级保密数据），未对外公开发布。SKILL.md 正文按 ct-base/BASE.md §4 豁免英文正文（与 ct-sdtm 等 B 档技能同口径）；面向使用者的中英双语指南见 `README.md` / `README_zh-CN.md`。
 

@@ -58,3 +58,46 @@ scripts/wb_ui_check.py
 # §37.2-C 开发期检查器 / 数据查看器（非运行部件；检查标准本身是 IP，严禁随包发布）
 scripts/query_entity.py
 references/dataset_viewer.md
+
+# ── 内部变更日志（含竞品对照，不随技能包发布；§9.1 / §21.9）──
+CHANGELOG.md
+
+# ── §16.8 测试不进包 ──
+tests/
+
+# ── 本地备份 / 运行时残留 ──
+*.bak
+*.bak_*
+*.bak2_*
+*.ctbase_bak_*
+.learnings/
+.pytest_cache/
+pytest-cache-files-*/
+.venv-core/
+antiscrape_telemetry*.jsonl
+*_telemetry.jsonl
+
+# ── §37.2-B 内部方法论 / 竞品情报 / 审计文档（严禁随包发布）──
+references/auto_improve_*.md
+references/intel_*.md
+references/qc_*.md
+references/INDEX.md
+references/.ctbase_refs_injected.json
+
+# ── Coze 引擎同步 / 内部映射构建工具（开发期用，非运行部件）──
+scripts/sync_coze_engine.py
+scripts/build_p21_map.py
+
+# ── §37.2-C 数据查看器（非运行部件，检查标准本身是 IP）──
+scripts/dataset_viewer.py
+
+# ── 内部评估 / 逆向 / 赛事材料（§37.2-B）──
+references/paper_evaluations.md
+references/paper_eval_template.md
+references/cdisc2026_ai_challenge.md
+references/p21_validator_reverse_engineering.md
+references/rea_reverse_engineering_methodology.md
+
+# ── 本地记忆与归档（绝不入发布包）──
+.workbuddy/
+_local_archive/

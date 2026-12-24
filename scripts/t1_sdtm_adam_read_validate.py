@@ -61,6 +61,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 
 __all__ = ["read_dataset", "validate_sdtm", "prepare", "REQUIRED_VARS", "main"]
 
@@ -70,7 +71,7 @@ RULE_VERSION = "1.0.0 (verified:False)"
 REQUIRED_VARS = {
     # SDTM 常用域
     "DM": ["STUDYID", "USUBJID", "SUBJID", "RFSTDTC"],
-    "AE": ["STUDYID", "USUBJID", "AESEQ", "AETERM", "AESTDAT", "AEENDAT"],
+    "AE": ["STUDYID", "USUBJID", "AESEQ", "AETERM", "AESTDTC", "AEENDTC"],
     "EX": ["STUDYID", "USUBJID", "EXSEQ", "EXTRT", "EXSTDAT", "EXENDAT"],
     "LB": ["STUDYID", "USUBJID", "LBSEQ", "LBTEST", "LBDAT", "LBORRES"],
     "VS": ["STUDYID", "USUBJID", "VSSEQ", "VSTEST", "VSDAT", "VSORRES"],
@@ -92,8 +93,93 @@ def _is_blank(v):
     return v is None or (isinstance(v, str) and not v.strip())
 
 
-def read_dataset(obj):
-    """从多种输入形态读取并归一化为 {domain, variables, records, source}。"""
+_BINARY_EXT = (".xpt", ".v8xpt", ".sas7bdat")
+
+
+def _domain_from_filename(path):
+    """从文件名推断 SDTM/ADaM 域名：dm.xpt -> DM；adsl.sas7bdat -> ADSL。"""
+    base = os.path.basename(path)
+    stem = os.path.splitext(base)[0]
+    m = re.match(r"^(AD[A-Z0-9]{1,6}|[A-Z]{2,8})$", stem or "", re.I)
+    return m.group(1).upper() if m else "UNSPECIFIED"
+
+
+def read_binary_dataset(path, encoding="auto", row_limit=0, cols=None,
+                        user_missing=False):
+    """读取真实 SAS 二进制/XPORT 数据集 → 归一化结构（U1 的真实文件能力）。
+
+    2026-12-06 新增：此前 U1 声明支持 `sas7bdat/xpt`，但实现只吃 dict/records，
+    零二进制读取能力（§21 登记为真实缺口）。现接 ct-base 共享语义层
+    `dataset_viewer.load_dataset()`，统一三行表头 / 缺失码 / 格式化值口径。
+
+    返回契约与 `read_dataset()` 完全一致：
+      {"domain", "variables", "records", "source",
+       "metadata": {列元数据 + 缺失统计}}   # metadata 仅二进制路径携带
+
+    依赖：pandas + pyreadstat（base 已装）。缺库时抛 ImportError，由调用方提示安装。
+    """
+    if not os.path.isfile(path):
+        raise FileNotFoundError(path)
+    import dataset_viewer as dv  # ct-base 注入副本（同目录）
+
+    df, columns, meta = dv.load_dataset(path, encoding=encoding,
+                                       row_limit=row_limit, cols=cols,
+                                       user_missing=user_missing)
+    records = []
+    for rec in df.to_dict(orient="records"):
+        clean = {}
+        for k, v in rec.items():
+            clean[k] = None if (v is None or (isinstance(v, float) and v != v)) else v
+        records.append(clean)
+
+    missing_stats = {}
+    for c in columns:
+        n_na = int(df[c["name"]].isna().sum()) if c["name"] in df.columns else 0
+        if n_na:
+            missing_stats[c["name"]] = n_na
+
+    return {
+        "domain": _domain_from_filename(path),
+        "variables": [c["name"] for c in columns],
+        "records": records,
+        "source": "binary:%s" % os.path.basename(path),
+        "metadata": {
+            "path": os.path.abspath(path),
+            "format": meta.get("format"),
+            "detected_encoding": meta.get("detected_encoding"),
+            "row_count": len(df),
+            "column_count": len(columns),
+            "missing_cells_by_column": missing_stats,
+            "columns": [
+                {k: c.get(k) for k in ("name", "label", "type", "format",
+                                       "display_width", "storage_width")}
+                for c in columns
+            ],
+            "value_labels": {
+                c["name"]: c["value_labels"] for c in columns if c.get("value_labels")
+            },
+        },
+    }
+
+
+def read_dataset(obj, binary_search_paths=None):
+    """从多种输入形态读取并归一化为 {domain, variables, records, source}。
+
+    2026-12-06 起支持**二进制 SAS 文件路径**（str）：`read_dataset("dm.xpt")` 会检测
+    扩展名并走 `read_binary_dataset()`；JSON 路径字符串仍按原 JSON 逻辑处理。
+    """
+    if isinstance(obj, str) and obj.lower().endswith(_BINARY_EXT):
+        candidates = []
+        if os.path.isabs(obj) or os.path.exists(obj):
+            candidates.append(obj)
+        for base in (binary_search_paths or []):
+            candidates.append(os.path.join(base, obj))
+        hit = next((p for p in candidates if os.path.isfile(p)), None)
+        if hit is None:
+            raise FileNotFoundError(
+                "未找到数据集文件：%s（可在 binary_search_paths 中指定搜索目录）" % obj)
+        return read_binary_dataset(hit)
+
     if isinstance(obj, list):
         records = [r for r in obj if isinstance(r, dict)]
         variables = []
@@ -318,10 +404,55 @@ def _case_complex():
     print("PASS complex")
 
 
+def _case_binary():
+    """二进制真实数据集（2026-12-06）：U1 补齐 sas7bdat/xpt 读取。缺夹具则 SKIP。"""
+    base = os.path.expanduser(
+        "~/.workbuddy/skills/ct-datacheck/tests/fixtures/pilot01-repo/"
+        "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01"
+    )
+    dm = os.path.join(base, "tabulations", "sdtm", "dm.xpt")
+    if not os.path.isfile(dm):
+        print("SKIP binary（未找到 %s）" % dm)
+        return
+
+    ds = read_dataset(dm)
+    _assert(ds["source"].startswith("binary:"), "binary: source 标记")
+    _assert(ds["domain"] == "DM", "binary: 从文件名推断域名 DM，实际 %r" % ds["domain"])
+    _assert(len(ds["records"]) == ds["metadata"]["row_count"], "binary: 行数一致")
+    _assert(ds["variables"][:3] == ["STUDYID", "DOMAIN", "USUBJID"],
+            "binary: 列顺序保真，实际 %r" % ds["variables"][:3])
+    labels = {c["name"]: c["label"] for c in ds["metadata"]["columns"]}
+    _assert(labels.get("USUBJID") == "Unique Subject Identifier",
+            "binary: Label 保真，实际 %r" % labels.get("USUBJID"))
+
+    v = validate_sdtm(ds)
+    _assert(v["valid"] is True,
+            "binary: 真实 DM 应通过结构校验，findings=%s" % v["findings"])
+
+    # 非二进制扩展名不得误走二进制分支：str 输入且非 .xpt/.sas7bdat 时保持既有契约
+    # （走 dict 分支，source='invalid'；真正的 JSON 文件由 CLI 层 json.load 处理）。
+    with tempfile.TemporaryDirectory() as td:
+        csv_path = os.path.join(td, "mini.csv")
+        import pandas as pd
+        pd.DataFrame({"STUDYID": ["X"], "USUBJID": ["S-1"], "AGE": [40]}
+                   ).to_csv(csv_path, index=False)
+        res = read_dataset(csv_path)
+        _assert(not res["source"].startswith("binary:"),
+                "非二进制扩展名不得走二进制分支，实际 %r" % res["source"])
+
+    # 大文件投影：row_limit 生效
+    lb = os.path.join(base, "tabulations", "sdtm", "lb.xpt")
+    if os.path.isfile(lb):
+        ds2 = read_binary_dataset(lb, row_limit=50)
+        _assert(len(ds2["records"]) == 50, "binary: row_limit 投影生效")
+    print("PASS binary")
+
+
 def _self_test():
     _case_simple()
     _case_boundary()
     _case_complex()
+    _case_binary()
     print("ALL PASS")
     return 0
 
@@ -333,10 +464,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser(
         description="CDISC SDTM/ADaM 读取·校验·制备（纯本地·零依赖）")
     ap.add_argument("--self-test", action="store_true", help="运行内置自检")
-    ap.add_argument("--input", help="数据集 JSON 文件")
+    ap.add_argument("--input", help="数据集文件（JSON 或 .xpt/.v8xpt/.sas7bdat）")
     ap.add_argument("--validate", action="store_true", help="运行结构性校验")
     ap.add_argument("--prepare", action="store_true", help="运行制备并输出")
     ap.add_argument("--out", help="--prepare 输出路径（省略打印到 stdout）")
+    ap.add_argument("--encoding", default="auto",
+                    help="二进制数据集编码（auto|utf-8|gb18030）")
+    ap.add_argument("--row-limit", type=int, default=0, help="二进制读取行数上限")
     args = ap.parse_args(argv)
 
     if args.self_test:
@@ -344,14 +478,22 @@ def main(argv=None):
     if not args.input:
         ap.error("需提供 --input，或使用 --self-test")
 
+    low = args.input.lower()
     try:
-        with open(args.input, encoding="utf-8") as f:
-            obj = json.load(f)
+        if low.endswith(_BINARY_EXT):
+            ds = read_binary_dataset(args.input, encoding=args.encoding,
+                                     row_limit=args.row_limit)
+        else:
+            with open(args.input, encoding="utf-8") as f:
+                obj = json.load(f)
+            ds = read_dataset(obj)
     except (OSError, json.JSONDecodeError) as exc:
         print("错误：读取 %s 失败：%s" % (args.input, exc), file=sys.stderr)
         return 2
-
-    ds = read_dataset(obj)
+    except ImportError as exc:
+        print("错误：读取二进制 SAS 数据集需要 pandas + pyreadstat → %s" % exc,
+              file=sys.stderr)
+        return 2
     if args.prepare:
         out = prepare(ds)
         text = json.dumps(out, ensure_ascii=False, indent=2)

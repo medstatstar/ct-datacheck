@@ -179,7 +179,7 @@ REQUIRED_VARS_ALL = {
 # 同记录内「结束 ≥ 开始」日期对
 DATE_ORDER_PAIRS = {
     'DM': [('RFSTDTC', 'RFENDTC')],
-    'AE': [('AESTDAT', 'AEENDAT')],
+    'AE': [('AESTDTC', 'AEENDTC')],
     'EX': [('EXSTDTC', 'EXENDTC')],
     'CM': [('CMSTDTC', 'CMENDTC')],
     'SV': [('SVSTDTC', 'SVENDTC')],
@@ -188,10 +188,10 @@ DATE_ORDER_PAIRS = {
 # 须为合法 ISO 日期的变量
 DATE_VARS = {
     'DM': ['RFSTDTC', 'RFENDTC', 'BRTHDTC'],
-    'AE': ['AESTDAT', 'AEENDAT'],
+    'AE': ['AESTDTC', 'AEENDTC'],
     'EX': ['EXSTDTC', 'EXENDTC'],
-    'LB': ['LBSTDAT'],
-    'VS': ['VSSTDAT'],
+    'LB': ['LBDTC'],
+    'VS': ['VSDTC'],
     'CM': DATE_VARS_CM,
     'DS': DATE_VARS_DS,
     'SV': DATE_VARS_SV,
@@ -273,6 +273,50 @@ def _read_csv(path):
         return list(csv.DictReader(f))
 
 
+# ── 二进制 SAS 数据集支持（2026-12-06，§21 吸收 Trial Dataset Viewer）──────────
+# U1 原子单元声明输入含 `sas7bdat/xpt`，但原实现只读 CSV（标称≠真实）。现接 ct-base
+# 共享语义层 `dataset_viewer`（pyreadstat + pandas）补齐，CSV 路径仍保持零依赖。
+# 缺 pyreadstat 时**明确报错并提示安装**，不静默降级（对齐 §8 fail-closed 纪律）。
+_BINARY_EXT = ('.xpt', '.v8xpt', '.sas7bdat')
+
+
+def _read_binary_rows(path):
+    """读取 .xpt/.sas7bdat → list[dict]（列名/Label/缺失语义由 dataset_viewer 统一）。"""
+    try:
+        import dataset_viewer as dv
+    except ImportError:
+        raise ValueError(
+            "二进制 SAS 数据集读取需要 ct-base 共享件 dataset_viewer.py"
+            "（应随发布注入本目录）；缺失请检查技能包完整性。")
+    try:
+        df, _cols, _meta = dv.load_dataset(path)
+    except ImportError as exc:
+        raise ValueError(
+            "读取二进制 SAS 数据集需要 pyreadstat + pandas：%s"
+            "（CSV 路径不受影响，可继续用 --data <目录/*.csv>）" % exc)
+    rows = []
+    for rec in df.to_dict(orient='records'):
+        clean = {}
+        for k, v in rec.items():
+            if v is None or (isinstance(v, float) and v != v):
+                clean[k] = None
+            elif isinstance(v, str):
+                clean[k] = v
+            else:
+                clean[k] = v
+        rows.append(clean)
+    return rows
+
+
+def _infer_domain_from_filename(fn):
+    """文件名 → 域：sdtm_dm.xpt → DM；adsl.sas7bdat → ADSL；dm.xpt → DM。"""
+    stem = os.path.splitext(os.path.basename(fn))[0]
+    low = stem.lower()
+    if low.startswith('sdtm_'):
+        return stem[5:].upper()
+    return stem.upper()
+
+
 def _write_csv(path, rows, fieldnames):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, 'w', newline='', encoding='utf-8') as f:
@@ -286,18 +330,38 @@ def _is_blank(v):
     return v is None or str(v).strip() == '' or str(v).strip().upper() in ('NA', 'N/A', 'NULL', 'NAN')
 
 
-_DATE_RE = re.compile(r'^\d{4}(-\d{2}(-\d{2})?)?$')
+# P3 附带修复（2026-12-05）：原正则只收 ISO **部分日期**，把 --DTC 的合法
+# datetime 形式（YYYY-MM-DDThh:mm[:ss]）判为非法。SDTMIG v3.4 规定 --DTC 为
+# ISO 8601（可含时间），故此处按「日期 + 可选时间」校验；仍保留部分日期
+# （YYYY / YYYY-MM / YYYY-MM-DD）合法。该缺陷此前被掩盖——改名前 DATE_VARS
+# 指向 --DAT（夹具中不存在），DC.005 在 LB 域从未真正执行；P3 迁移到规范名后
+# 立即命中 59355 条合法 datetime → 属预存在缺陷，非 P3 引入。
+_DATE_RE = re.compile(
+    r'^\d{4}(-\d{2}(-\d{2})?)?'                 # 日期：YYYY / YYYY-MM / YYYY-MM-DD
+    r'(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?$'         # 可选时间：Thh:mm[:ss[.frac]]
+)
 
 
 def _is_valid_date(s):
-    """CDISC 部分日期 YYYY / YYYY-MM / YYYY-MM-DD 均合法。"""
+    """CDISC 合法日期：ISO 8601 部分日期（YYYY/YYYY-MM/YYYY-MM-DD），或带时间的 datetime。"""
     return bool(_DATE_RE.match((s or '').strip()))
 
 
-def _norm_date(s):
-    """将 (部分) ISO 日期归一为可排序元组 (y, m, d)，缺省补 1。"""
+def _strip_time(s):
+    """P3 附带修复：去掉 datetime 的时间部分，只留 ISO 日期段用于比较/定精度。
+
+    仅按首个 'T' 截断（ISO 8601 的分隔符），不改动纯日期输入；无 'T' 时原样返回。
+    """
     s = (s or '').strip()
-    parts = s.split('-')
+    return s.split('T', 1)[0]
+
+
+def _norm_date(s):
+    """将 (部分) ISO 日期归一为可排序元组 (y, m, d)，缺省补 1。
+
+    P3 附带修复：先经 `_strip_time()` 去时间，故 datetime 与纯日期可比。
+    """
+    parts = _strip_time(s).split('-')
     y = int(parts[0])
     m = int(parts[1]) if len(parts) > 1 else 1
     d = int(parts[2]) if len(parts) > 2 else 1
@@ -305,8 +369,11 @@ def _norm_date(s):
 
 
 def _date_prec(s):
-    """返回 (部分) ISO 日期的精度：3=日 / 2=月 / 1=年 / 0=非法或空。"""
-    s = (s or '').strip()
+    """返回 (部分) ISO 日期的精度：3=日 / 2=月 / 1=年 / 0=非法或空。
+
+    P3 附带修复：精度按去时间后的日期段计算（datetime 不因带时间而改变精度）。
+    """
+    s = _strip_time(s)
     if not s or not _is_valid_date(s):
         return 0
     return len(s.split('-'))
@@ -406,7 +473,7 @@ RULE_PROVENANCE = {
     'DC.002': {'standard': 'SDTMIG v3.4', 'ref': 'Key 变量约定（USUBJID 主键 / (USUBJID,*SEQ) 唯一）'},
     'DC.003': {'standard': '临床通行做法', 'ref': 'references/clinical_ranges.json（--rules 可按 SOP 覆盖）'},
     'DC.004': {'standard': '一致性规则通行做法', 'ref': '结束日期 ≥ 开始日期（蓝本 references/cave_onc_contradiction_rules.md）'},
-    'DC.005': {'standard': 'SDTMIG v3.4 / ISO 8601', 'ref': '日期变量格式约定（YYYY / YYYY-MM / YYYY-MM-DD）'},
+    'DC.005': {'standard': 'SDTMIG v3.4 / ISO 8601', 'ref': '日期变量格式约定（YYYY / YYYY-MM / YYYY-MM-DD，或带时间的 ISO 8601 datetime）'},
     'DC.006': {'standard': 'SDTMIG v3.4', 'ref': 'USUBJID 参照完整性（子域受试者须存在于 DM）'},
     'DC.007': {'standard': 'CDISC SDTM CT', 'ref': '受控术语封闭码表检查（CT 本地内置）'},
     'DC.008': {'standard': '数据完整性通行做法', 'ref': '原 ct-statrev DI001 职责并入（ct-base §17.9 去重决议）'},
@@ -415,8 +482,8 @@ RULE_PROVENANCE = {
     'DC.011': {'standard': 'SDTMIG v3.4 / ISO 8601', 'ref': 'CM 域 CMSTDTC 日期格式'},
     'DC.012': {'standard': '一致性规则通行做法', 'ref': 'CM 域 CMINDC 文本有效性'},
     'DC.013': {'standard': 'SDTMIG v3.4', 'ref': 'DS 域 DSDECOD 与 DSDTC 配对'},
-    'DC.014': {'standard': '一致性规则通行做法', 'ref': 'DS 域日期一致性'},
-    'DC.015': {'standard': 'SDTMIG v3.4', 'ref': 'DS 域 (USUBJID,DSSEQ) 唯一'},
+    'DC.014': {'standard': 'SDTMIG v3.4', 'ref': 'DS 域 (USUBJID,DSSEQ) 唯一（2026-12-05 修正：原误记为日期一致性）'},
+    'DC.015': {'standard': 'SDTMIG v3.4', 'ref': 'DS 域 DSDECOD 有效值检查（2026-12-05 修正：原误记为 DSSEQ 唯一）'},
     'DC.016': {'standard': 'SDTMIG v3.4', 'ref': 'SV 域必备变量约定'},
     'DC.017': {'standard': '一致性规则通行做法', 'ref': 'SV 域日期逻辑'},
     'DC.018': {'standard': 'SDTMIG v3.4', 'ref': 'SV 域主键唯一'},
@@ -439,6 +506,10 @@ RULE_PROVENANCE = {
     'DC.201': {'standard': '数据完整性通行做法', 'ref': '空数据集 / 全空行（域无关数据质量）'},
     'DC.202': {'standard': '数据完整性通行做法', 'ref': '非法字符 / 编码混杂（零宽/控制/全角/不换行空格）'},
     'DC.203': {'standard': '数据完整性通行做法', 'ref': '数值精度异常（小数位超上限，QUALITY_CFG.MAX_DECIMALS 可覆盖）'},
+    # --- DC.3xx ADaM↔TLF 一致性族（Gate 2：ct-adam 产出后 / ct-tlf 之前）---
+    'DC.301': {'standard': 'TLF 一致性通行做法',
+               'ref': 'TLF 数值 vs ADaM 汇总一致性（cfg.TLF_SPEC 声明期望值；'
+                      '派生与核查分工：ct-adam 生成、本技能核查，不重复建设）'},
 }
 
 # §22.3 诚实分类：gap = 启发式 / 推导未实现 / 需人工判读；未列出的确定性规则默认 data_bug。
@@ -536,8 +607,24 @@ def _sha256_of(path):
 
 
 def write_lineage(path, issues, datasets, rule_ids):
-    """§22.3 LINEAGE：cell 级溯源导出（domain/variable/usubjid → 规则 → 标准出处）。"""
-    ds_meta = [{'domain': dom, 'rows': len(datasets[dom])} for dom in sorted(datasets)]
+    """§22.3 LINEAGE：cell 级溯源导出（domain/variable/usubjid → 规则 → 标准出处）。
+
+    返回值：lineage_digest（**仅对元数据**计算 sha256，不含 cell.value），
+    供 audit_trail.json 的 lineageDigest 字段双向互引。
+    B 档红线：本文件是本地产物（数据不出域）；ct-base bundle 外发时
+    **只可取 digest 与元数据，禁止携带 cell.value**（lineage_contract.md §2）。
+    """
+    ds_meta = []
+    for dom in sorted(datasets):
+        rows = datasets[dom]
+        # 仅对数据集内容计算指纹（域名 + 行数 + 行内容 canonical），不落真实值到 bundle
+        try:
+            _canon = json.dumps([[str(r.get(k, '')) for k in sorted(r)] for r in rows],
+                                ensure_ascii=False, sort_keys=True)
+            _digest = hashlib.sha256(_canon.encode('utf-8')).hexdigest()
+        except Exception:
+            _digest = ''
+        ds_meta.append({'domain': dom, 'rows': len(rows), 'inputFileSha256': _digest})
     items = []
     for i in issues:
         prov = resolve_rule_provenance(i['rule_id'])
@@ -563,15 +650,30 @@ def write_lineage(path, issues, datasets, rule_ids):
         'input_data_quality': {'datasets': ds_meta, 'domains_checked': sorted(datasets)},
         'human_review': {'required': True, 'status': 'pending',
                          'note': 'Error 级发现须人工确认后方可锁库；gap 类需人工判读'},
+        # 双向联动：digest 仅基于元数据（规则 ID / 域 / 变量 / 严重级），不含 cell.value；
+        # audit_trail.json 的同名字段可由 digest 反查本文件，实现「数据变→哪些 issue 重跑」。
+        'lineageDigest': '',
         'lineage': items,
     }
+    _meta_for_digest = {
+        'rules': sorted(rule_ids or DEFAULT_RULE_IDS),
+        'items': [{'rule': it['rule']['rule_id'], 'domain': it['cell']['domain'],
+                   'variable': it['cell']['variable'], 'severity': it['severity']}
+                  for it in items],
+        'inputs': ds_meta,
+    }
+    lineage_digest = hashlib.sha256(
+        json.dumps(_meta_for_digest, ensure_ascii=False, sort_keys=True).encode('utf-8')
+    ).hexdigest()
+    doc['lineageDigest'] = lineage_digest
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, indent=2)
+    return lineage_digest
 
 
 def append_audit_event(path, issues, datasets, rule_ids, args=None, mode='datacheck',
-                       description_override=None):
+                       description_override=None, lineage_digest=None):
     """§22.5 ALCOA+ 审计侧车：按 ct-base assets/audit_event.schema.json 追加一条事件。"""
     events = []
     if os.path.exists(path):
@@ -638,6 +740,9 @@ def append_audit_event(path, issues, datasets, rule_ids, args=None, mode='datach
         'verdict': 'auto',
         'controlMode': 'CM0',
     }
+    # 双向联动：lineageDigest → lineage.json 反查（仅元数据，不含受试者真实值）
+    if lineage_digest:
+        event['lineageDigest'] = lineage_digest
     events.append(event)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, 'w', encoding='utf-8') as f:
@@ -784,7 +889,8 @@ def rule_dc005_date_format(datasets, issues, cfg=None):
                     continue
                 if not _is_valid_date(val):
                     _add(issues, 'DC.005', dom, uid, v, 'Error',
-                         f"{v}='{val}' 不是合法 ISO 日期（YYYY/YYYY-MM/YYYY-MM-DD）")
+                         f"{v}='{val}' 不是合法 ISO 8601 日期/日期时间"
+                         "（YYYY / YYYY-MM / YYYY-MM-DD[Thh:mm[:ss]]）")
 
 
 def rule_dc006_referential(datasets, issues, cfg=None):
@@ -1790,6 +1896,99 @@ def rule_dc203_numeric_precision(datasets, issues, cfg=None):
 
 
 # ---------------------------------------------------------------------------
+# DC.3xx ADaM↔TLF 一致性族（Gate 2）
+# ---------------------------------------------------------------------------
+def rule_dc301_tlf_vs_adam(datasets, issues, cfg=None):
+    """DC.301 TLF 数值 vs ADaM 汇总一致性。
+
+    设计原则（Beaconcure Verify 四类模板中的 Within/Cross-Table 借鉴，
+    本地确定性实现）：TLF 的期望值由 cfg['TLF_SPEC'] 显式声明，本规则只做
+    「ADaM 实际汇总 vs 声明期望」的确定性比对，不解析 Word/PDF 报表，
+    不猜测口径。未声明 TLF_SPEC 时零 issue（不静默报错，属于无输入）。
+
+    TLF_SPEC 格式（list of dict）：
+      [
+        {"tlf_id": "T1", "dataset": "ADLB", "paramcd": "ALT",
+         "aval_var": "AVAL", "subset": {"TRT01A": "Drug"},
+         "expected_n": 10, "expected_mean": 30.5, "tolerance": 0.01}
+      ]
+    比对项：
+      - expected_n      : 子集记录数（精确匹配）
+      - expected_mean   : AVAL 均值（|实际-期望| ≤ tolerance）
+    期望值缺失的项跳过（不脑补）；数据集/参数不存在 → Warning（数据问题）。
+    """
+    spec = (cfg or {}).get('TLF_SPEC') or []
+    if not spec:
+        return
+    for item in spec:
+        if not isinstance(item, dict):
+            continue
+        tlf_id = str(item.get('tlf_id') or 'TLF')
+        dom = str(item.get('dataset') or '').upper()
+        paramcd = item.get('paramcd')
+        aval_var = str(item.get('aval_var') or 'AVAL')
+        subset = item.get('subset') or {}
+        tol = item.get('tolerance', 0.01)
+        try:
+            tol = float(tol)
+        except (TypeError, ValueError):
+            tol = 0.01
+
+        rows = datasets.get(dom) or []
+        if not rows:
+            _add(issues, 'DC.301', dom or 'ADaM', '', 'dataset', 'Warning',
+                 f"{tlf_id}: ADaM 数据集 {dom} 缺失或为空，无法比对")
+            continue
+        # 子集过滤：所有 subset 键须存在且值相等（字符串化比较）
+        work = []
+        for r in rows:
+            if paramcd and str(r.get('PARAMCD', '')).strip() != str(paramcd).strip():
+                continue
+            if all(str(r.get(k, '')).strip() == str(v).strip() for k, v in subset.items()):
+                work.append(r)
+        if not work:
+            _add(issues, 'DC.301', dom, '', 'PARAMCD', 'Warning',
+                 f"{tlf_id}: 子集 {subset or '(全量)'} / PARAMCD={paramcd} 在 {dom} 无匹配记录")
+            continue
+
+        exp_n = item.get('expected_n')
+        if exp_n is not None:
+            try:
+                exp_n_i = int(exp_n)
+            except (TypeError, ValueError):
+                exp_n_i = None
+            if exp_n_i is not None and len(work) != exp_n_i:
+                _add(issues, 'DC.301', dom, '', 'N', 'Error',
+                     f"{tlf_id}: N 不一致 — TLF={exp_n_i}, ADaM={len(work)} "
+                     f"(PARAMCD={paramcd}, subset={subset})")
+
+        exp_mean = item.get('expected_mean')
+        if exp_mean is not None:
+            vals = []
+            for r in work:
+                s = str(r.get(aval_var, '')).strip()
+                if not s:
+                    continue
+                try:
+                    vals.append(float(s))
+                except ValueError:
+                    continue
+            if not vals:
+                _add(issues, 'DC.301', dom, '', aval_var, 'Warning',
+                     f"{tlf_id}: {aval_var} 无可解析数值，均值无法比对")
+                continue
+            actual = sum(vals) / len(vals)
+            try:
+                exp_f = float(exp_mean)
+            except (TypeError, ValueError):
+                exp_f = None
+            if exp_f is not None and abs(actual - exp_f) > tol:
+                _add(issues, 'DC.301', dom, '', aval_var, 'Error',
+                     f"{tlf_id}: 均值不一致 — TLF={exp_f}, ADaM={actual:.6g} "
+                     f"(tol={tol}, n={len(vals)}, PARAMCD={paramcd})")
+
+
+# ---------------------------------------------------------------------------
 # CORE 规则引擎校验（v0.4.0）
 # ---------------------------------------------------------------------------
 def rule_core_validate(datasets, issues, cfg=None):
@@ -1872,16 +2071,16 @@ def rule_core_validate(datasets, issues, cfg=None):
                         if _norm_date(brth) >= _norm_date(rfst):
                             _add(issues, rid, 'DM', uid, 'BRTHDTC', sev,
                                  rule.get('rule', ''))
-        elif rule_type == 'cross_variable' and 'AEENDAT' in str(rule.get('rule', '')):
-            # CORE-008: AEENDAT >= AESTDAT
+        elif rule_type == 'cross_variable' and 'AEENDTC' in str(rule.get('rule', '')):
+            # CORE-008: AEENDTC >= AESTDTC
             for r in datasets.get('AE', []):
                 uid = r.get('USUBJID', '')
-                start = r.get('AESTDAT', '')
-                end = r.get('AEENDAT', '')
+                start = r.get('AESTDTC', '')
+                end = r.get('AEENDTC', '')
                 if not (_is_blank(start) or _is_blank(end)):
                     if _is_valid_date(start) and _is_valid_date(end):
                         if _norm_date(end) < _norm_date(start):
-                            _add(issues, rid, 'AE', uid, 'AEENDAT', sev,
+                            _add(issues, rid, 'AE', uid, 'AEENDTC', sev,
                                  rule.get('rule', ''))
 
 
@@ -1931,6 +2130,7 @@ RULE_MATURITY = {
     # --- A 路线新增（v0.5.1）：跨域续编 + 通用数据质量 ---
     'DC.111': 'Automated', 'DC.112': 'Automated', 'DC.113': 'Automated',
     'DC.201': 'Automated', 'DC.202': 'Automated', 'DC.203': 'Automated',
+    'DC.301': 'Automated',
     # --- Gated：交付前置条件，未通过不得交付 ---
     # （暂无，升级路径：Scannable → Automated → Gated）
 }
@@ -1996,6 +2196,9 @@ RULES = {
                '非法字符 / 编码混杂（零宽/控制/全角/不换行空格）', 'Warning'),
     'DC.203': (rule_dc203_numeric_precision,
                '数值精度异常（小数位超上限，默认 3）', 'Warning'),
+    # --- DC.3xx ADaM↔TLF 一致性族（Gate 2，cfg.TLF_SPEC 声明期望值）---
+    'DC.301': (rule_dc301_tlf_vs_adam,
+               'TLF 数值 vs ADaM 汇总一致性（N / 均值，cfg.TLF_SPEC 声明期望）', 'Error'),
 }
 
 # 规则分组：单域（DC.0xx，v0.2.0 起）/ 跨域（DC.1xx，v0.3.0 起）/ CORE（v0.4.0）/
@@ -2004,12 +2207,15 @@ RULES = {
 SINGLE_DOMAIN_RULE_IDS = [r for r in RULES if r.startswith('DC.0')]
 CROSS_DOMAIN_RULE_IDS = [r for r in RULES if r.startswith('DC.1')]
 QUALITY_RULE_IDS = [r for r in RULES if r.startswith('DC.2')]
+ADAM_TLF_RULE_IDS = [r for r in RULES if r.startswith('DC.3')]  # ADaM↔TLF 一致性族
 CORE_RULE_IDS = ['CORE']
 RULE_SETS = {
-    'all': SINGLE_DOMAIN_RULE_IDS + CROSS_DOMAIN_RULE_IDS + QUALITY_RULE_IDS + CORE_RULE_IDS,
+    'all': SINGLE_DOMAIN_RULE_IDS + CROSS_DOMAIN_RULE_IDS + QUALITY_RULE_IDS
+           + ADAM_TLF_RULE_IDS + CORE_RULE_IDS,
     'single': SINGLE_DOMAIN_RULE_IDS,
     'cross': CROSS_DOMAIN_RULE_IDS,
     'quality': QUALITY_RULE_IDS,
+    'adam_tlf': ADAM_TLF_RULE_IDS,
     'core': CORE_RULE_IDS,
 }
 
@@ -2159,23 +2365,34 @@ def run_checks(datasets, rule_ids=None, cfg=None):
 
 
 def build_datasets_from_dir(data_dir):
-    """读取目录下 sdtm_*.csv（或 *.csv），按文件名推断域（sdtm_dm → DM）。"""
+    """读取目录下数据集，按文件名推断域（sdtm_dm → DM / adsl → ADSL）。
+
+    2026-12-06 起同时支持 CSV 与二进制 SAS（.xpt/.v8xpt/.sas7bdat）：
+    CSV 走零依赖路径，二进制走 dataset_viewer（缺 pyreadstat 时报错不静默）。
+    同一目录可混合两种格式，域名按各自文件名推断，重复域后者覆盖前者并告警。
+    """
     datasets = {}
+    binary_exts = set(_BINARY_EXT)
     for fn in sorted(os.listdir(data_dir)):
-        if not fn.lower().endswith('.csv'):
-            continue
-        base = fn[:-4].lower()
-        if base.startswith('sdtm_'):
-            dom = base[5:].upper()
+        low = fn.lower()
+        ext = os.path.splitext(low)[1]
+        if ext == '.csv':
+            rows = _read_csv(os.path.join(data_dir, fn))
+        elif ext in binary_exts:
+            rows = _read_binary_rows(os.path.join(data_dir, fn))
         else:
-            dom = base.upper()
-        datasets[dom] = _read_csv(os.path.join(data_dir, fn))
+            continue
+        dom = _infer_domain_from_filename(fn)
+        if dom in datasets:
+            print(f"[WARN] 域 {dom} 重复定义（{fn} 覆盖前者）", file=sys.stderr)
+        datasets[dom] = rows
     return datasets
 
 
 def main():
     ap = argparse.ArgumentParser(description="ct-datacheck 本地数据质控核查（B 档·不出域）")
-    ap.add_argument("--data", help="待核查数据集目录（含 sdtm_dm.csv 等）或单个 CSV")
+    ap.add_argument("--data", help="待核查数据集目录（sdtm_dm.csv / *.xpt / *.sas7bdat）"
+                                    "或单个 CSV / 单个 .xpt / .sas7bdat")
     ap.add_argument("--rules", help="自定义核查配置 JSON（可选，覆盖内置规则）", default=None)
     ap.add_argument("--out", default="out/qc", help="QC 报告输出目录")
     ap.add_argument("--rule-ids", help="限定运行的规则编号，逗号分隔（默认全部）", default=None)
@@ -2275,8 +2492,11 @@ def main():
 
     if os.path.isdir(args.data):
         datasets = build_datasets_from_dir(args.data)
+    elif os.path.splitext(args.data.lower())[1] in _BINARY_EXT:
+        # 单文件且为二进制 SAS 数据集：直接读该文件，域由文件名推断（2026-12-06）
+        datasets = {_infer_domain_from_filename(args.data): _read_binary_rows(args.data)}
     else:
-        # 单文件：域由文件名推断
+        # 单 CSV：保持既有行为——读整个目录以支持跨域规则
         datasets = build_datasets_from_dir(os.path.dirname(os.path.abspath(args.data)) or '.')
 
     if args.preview:
@@ -2302,14 +2522,17 @@ def main():
                ['rule_id', 'domain', 'usubjid', 'variable', 'severity',
                 'finding_class', 'rule_ref', 'value', 'message'])
     print(f"[完成] QC issue 清单已写出：{iss_path}")
+    _lineage_digest = None
     if not args.no_lineage:
         lineage_path = os.path.join(args.out, "lineage.json")
-        write_lineage(lineage_path, issues, datasets, rule_ids)
-        print("[完成] LINEAGE 已写出：{}（规则 {} 条 · ruleset {}）".format(
-            lineage_path, len(rule_ids or DEFAULT_RULE_IDS), RULESET_DIGEST))
+        _lineage_digest = write_lineage(lineage_path, issues, datasets, rule_ids)
+        print("[完成] LINEAGE 已写出：{}（规则 {} 条 · ruleset {} · digest {}）".format(
+            lineage_path, len(rule_ids or DEFAULT_RULE_IDS), RULESET_DIGEST,
+            str(_lineage_digest)[:12]))
     if not args.no_audit:
         audit_path = os.path.join(args.out, "audit_trail.json")
-        append_audit_event(audit_path, issues, datasets, rule_ids, args=args, mode='datacheck')
+        append_audit_event(audit_path, issues, datasets, rule_ids, args=args,
+                           mode='datacheck', lineage_digest=_lineage_digest)
         print(f"[完成] 审计侧车已写出：{audit_path}")
     print(f"[统计] 数据集 {list(datasets.keys())} | issue 合计 {len(issues)} "
           f"(Error={n_err} Warning={n_warn})")

@@ -48,4 +48,20 @@ def run_remote(action, params, *, redaction_terms=None, redacted=False,
     return GW.run_remote(action, p, redacted=True, redaction_report=report, **kwargs)
 
 
-__all__ = ["ACTIONS", "GatewayBlocked", "build_payload", "redact_data", "run_remote", "GW"]
+def run_remote_stream(action, params, *, redaction_terms=None, redacted=False,
+                      confirmed=True, data_class="deidentified", **kwargs):
+    """流式优先入口（ct-base streaming_output_spec）：委托 GW.run_remote_stream。
+    feedback/on_delta/on_stage 经 kwargs 透传；后端无 /stream 时内部回退一次性。"""
+    if redacted or not isinstance(params, dict):
+        return GW.run_remote_stream(action, params, redacted=redacted, **kwargs)
+    p = dict(params)
+    if "data" in p:
+        clean, report = GW.redact_data(p["data"], terms=redaction_terms)
+        p["data"] = clean
+    else:
+        report = {"applied": False, "replacements": 0, "placeholders": []}
+    return GW.run_remote_stream(action, p, redacted=True, redaction_report=report, **kwargs)
+
+
+__all__ = ["ACTIONS", "GatewayBlocked", "build_payload", "redact_data",
+           "run_remote", "run_remote_stream", "GW"]
