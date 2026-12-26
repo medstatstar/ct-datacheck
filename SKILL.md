@@ -285,3 +285,19 @@ delay_adjusted_log_time；strict_coding_coverage；generative_precompute_risk_no
 
 运行自测：`python scripts/dq_10class_three_tier_check.py --self-test`
 <!-- /auto-improve:IMP-1224-02-doc -->
+
+<!-- auto-improve:IMP-1225-03-doc -->
+### 逐步 CORE 合规闸门（scripts/stepwise_conformance_gate.py）
+
+数据集准备流水线每步产出即过 CDISC CORE 校验：合规裁决唯一归属 CORE，AI 仅执行 procedure 不得自判合规；每条规则钉引到唯一步骤（跨步重复报错）；空检查/跳过不得计为通过，一律计为缺口；单步失败须阻断并向下游传播；AI 修复建议必须人工 accept 后方可回写。依据 CDISC India Day 2026 Pumas-AI ADNCA 实践（17 步 / 92 条规则）。
+
+运行自测：`python scripts/stepwise_conformance_gate.py --self-test`
+<!-- /auto-improve:IMP-1225-03-doc -->
+
+<!-- auto-improve:IMP-1209-03-doc -->
+### 公共程序复用检查（scripts/code_reuse_check.py）
+
+检测同一函数名跨文件重复实现（`duplicate_implementation`），以及函数体与已验证公共模块高度相似（相似度 ≥0.8）却未 import 该模块的「重写而非复用」（`reinvent_without_reuse`）；输出 `reuse_rate` 复用率与待合并清单。要求优先复用已验证宏/函数而非重写，依据 unnecessary reimplementation 的复用优先原则。
+
+运行自测：`python scripts/code_reuse_check.py --self-test`
+<!-- /auto-improve:IMP-1209-03-doc -->

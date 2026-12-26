@@ -58,6 +58,15 @@ SEMANTIC_FIELDS: Dict[str, Dict[str, Any]] = {
         "allowed": ["not_reported", "ambiguous", "abstract_only", "figure_estimated"],
         "desc": "不确定性标记；figure_estimated 是否拦截由消费技能策略决定",
     },
+    # 2026-12-25：镇痛/脱落敏感领域的方法学语义标注（源自第三方镇痛 Meta 提取表）
+    "imputation_method": {
+        "allowed": ["bocf", "locf", "wocf", "wlcof", "mi", "complete_case", "none", "unknown"],
+        "desc": "缺失值填补方法：bocf/locf/wocf/wlcof(最差结转)/mi(多重插补)/complete_case/none",
+    },
+    "rescue_medication": {
+        "allowed": ["yes", "no", "unknown"],
+        "desc": "是否允许救援用药（镇痛试验结局解释关键协变量）",
+    },
 }
 
 # ---------------------------------------------------------------------------
@@ -70,6 +79,10 @@ DOMAIN_BASELINE_COVARIATES: Dict[str, List[str]] = {
     "respiratory": ["age", "sex_male_pct", "fev1_pct_pred", "exacerbation_history", "ics_laba_use"],
     "autoimmune": ["age", "sex_male_pct", "crp", "das28", "pasi"],
     "infection": ["age", "sex_male_pct", "viral_load", "cd4_count"],
+    # 2026-12-25：镇痛/疼痛领域（源自第三方镇痛 Meta 提取表的基线与方法学变量）
+    "analgesia": ["age", "sex_male_pct", "baseline_pain_score", "pain_scale",
+                  "baseline_pain_criteria", "rescue_medication_allowed",
+                  "imputation_method", "route_of_administration"],
 }
 
 DOMAIN_ALIASES: Dict[str, str] = {
@@ -79,6 +92,8 @@ DOMAIN_ALIASES: Dict[str, str] = {
     "呼吸": "respiratory", "copd": "respiratory", "asthma": "respiratory", "respiratory": "respiratory",
     "自身免疫": "autoimmune", "免疫": "autoimmune", "autoimmune": "autoimmune",
     "感染": "infection", "infectious": "infection", "infection": "infection",
+    "镇痛": "analgesia", "疼痛": "analgesia", "术后疼痛": "analgesia",
+    "analgesia": "analgesia", "pain": "analgesia", "postoperative pain": "analgesia",
 }
 
 # ---------------------------------------------------------------------------
