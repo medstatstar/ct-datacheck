@@ -105,3 +105,10 @@ _local_archive/
 
 # ── 内部规范文档（ct-base 单一真源，含内部平台名，不随技能包发布）──
 references/language_policy.md
+
+# 2026-12-26: 派生图标冗余 + 未引用的 Coze 网关三件套
+assets/icon_4x.png
+assets/icon_8x.png
+adapters/coze_r_gateway.py
+adapters/coze_r_gateway_client.py
+adapters/coze_r_gateway_configs.json
