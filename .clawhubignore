@@ -112,3 +112,20 @@ assets/icon_8x.png
 adapters/coze_r_gateway.py
 adapters/coze_r_gateway_client.py
 adapters/coze_r_gateway_configs.json
+
+# 2026-12-26: B 档有价值资产全部上移 V2 后端，本地只留调用接口
+references/pinnacle21_validation_rules/
+references/rule_registry.json
+references/core_rules_cache.json
+references/custom_rules.json
+references/value_level_rules.json
+references/model_rules.json
+references/cdisc_zh_terms.json
+references/mapping_spec.json
+references/define2-1-0.xsl
+references/clinical_ranges.json
+references/issue_classification_taxonomy.json
+references/p21_rule_map.json
+references/rule_schema.json
+references/adam_rule_contracts.yaml
+references/adam_version_pin.json
